@@ -1,0 +1,286 @@
+#include "MainWindow.h"
+
+#include "QToolKit.h"
+
+MainWindow::MainWindow(QWidget *parent)
+	: QMainWindow(parent)
+	, ui(new Ui::MainWindow())
+{
+	setting = Settings::GetInstance();
+	toolkitManager = ToolKitManager::GetInstance();
+
+	//--------------------------设置UI--------------------------
+	ui->setupUi(this);
+
+	ui->displayFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
+	ui->statusFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
+	ui->gridLayout->setColumnStretch(0, 6);
+	ui->gridLayout->setColumnStretch(1, 4);
+	ui->gridLayout->setRowStretch(0, 9);
+	ui->gridLayout->setRowStretch(1, 1);
+
+	//渲染窗口部分
+	qvtkWidget = new QVTKOpenGLNativeWidget();
+	renderWindow = new RenderWindow();
+	qvtkWidget->setRenderWindow(renderWindow->Get());
+	QGridLayout* displayGrid = new QGridLayout(ui->displayFrame);
+	displayGrid->addWidget(qvtkWidget);
+	ui->displayFrame->setLayout(displayGrid);
+	InitRenderWindow();
+
+	//控制选项卡部分
+	mainTabWidget = ui->controlWidget;
+
+
+
+	//信息栏部分
+	statusWidget =  new QStatusWidget();
+	QGridLayout* statusGrid = new QGridLayout(ui->statusFrame);
+	statusGrid->addWidget(statusWidget);
+	ui->statusFrame->setLayout(statusGrid);
+
+	//---------------------连接QAction和槽函数-------------------
+	ConnectActionAndSlot();
+
+}
+
+MainWindow::~MainWindow()
+{
+	delete ui;
+}
+
+void MainWindow::rotateSlot()
+{
+	QToolKit* rotateTool = new QToolKit(this, "RotateTool");
+	rotateTool->show();
+}
+
+void MainWindow::translateSlot()
+{
+	QToolKit* translateTool = new QToolKit(this, "TranslateTool");
+	translateTool->show();
+}
+
+void MainWindow::scaleSlot()
+{
+	QToolKit* scaleTool = new QToolKit(this, "ScaleTool");
+	scaleTool->show();
+}
+
+void MainWindow::Render(int tag)
+{
+	polyDataStorage = PolyDataStorage::GetInstance();
+	Actor* actor = new Actor();
+	if (tag == 0)		//获取vtkPolyData
+	{
+		actor->SetInput(polyDataStorage->Get());
+	}
+	else if (tag == 1)	//获取vtkPolyDataCollection
+	{
+		actor->SetInput(polyDataStorage->GetCollection());
+	}
+	else if (tag == 2)	//获取vector<vtkPolyData*>
+	{
+		actor->SetInput(polyDataStorage->GetCurvePaths());
+	}
+	Window *win = new Window();
+	actor->SetRandomColorOn();
+	win->AddActor(actor->GetActor());
+	win->DisplayCoordinateSystem(true);
+	win->DisplayPrintPlatform();
+	win->SetBackgroundColor(1, 1, 1);
+
+	renderWindow->Init();
+	renderWindow->Add(win->GetRenderer());
+}
+
+void MainWindow::newProjectSlot()
+{
+}
+
+
+void MainWindow::clearPlatformSlot()
+{
+	this->InitRenderWindow();
+	setting->SetAllFlagEnable(false);
+}
+
+void MainWindow::frontViewSlot()
+{
+	renderWindow->FrontView();
+}
+
+void MainWindow::leftViewSlot()
+{
+	renderWindow->LeftView();
+}
+
+void MainWindow::topViewSlot()
+{
+	renderWindow->TopView();
+}
+
+void MainWindow::resetViewSlot()
+{
+	renderWindow->ResetView();
+}
+
+void MainWindow::displaySurfaceSlot()
+{
+	renderWindow->DisplaySurface();
+}
+
+void MainWindow::displayWireframeSlot()
+{
+	renderWindow->DisplayWireframe();
+}
+
+void MainWindow::controlFunctionSlot()
+{
+
+}
+
+void MainWindow::processStateSlot()
+{
+
+}
+
+void MainWindow::setParameterSlot()
+{
+
+}
+
+void MainWindow::saveParameterSlot()
+{
+
+}
+
+void MainWindow::loadParameterSlot()
+{
+
+}
+
+void MainWindow::aboutSlot()
+{
+
+}
+
+
+void MainWindow::ConnectActionAndSlot()
+{
+	//连接工具栏
+	QObject::connect(ui->actionNewProject, SIGNAL(triggered()), this, SLOT(newProjectSlot()));
+	QObject::connect(ui->actionOpen_File, SIGNAL(triggered()), this, SLOT(openFileSlot()));
+	QObject::connect(ui->actionCurrentFile, SIGNAL(triggered()), this, SLOT(currentFileSlot()));
+	QObject::connect(ui->actionSavaProject, SIGNAL(triggered()), this, SLOT(saveProjectSlot()));
+	QObject::connect(ui->actionUndo, SIGNAL(triggered()), this, SLOT(undoSlot()));
+	QObject::connect(ui->actionRedo, SIGNAL(triggered()), this, SLOT(redoSlot()));
+	QObject::connect(ui->actionReload, SIGNAL(triggered()), this, SLOT(reloadSlot()));
+	QObject::connect(ui->actionRotate, SIGNAL(triggered()), this, SLOT(rotateSlot()));
+	QObject::connect(ui->actionTranslate, SIGNAL(triggered()), this, SLOT(translateSlot()));
+	QObject::connect(ui->actionScale, SIGNAL(triggered()), this, SLOT(scaleSlot()));
+	QObject::connect(ui->actionClear, SIGNAL(triggered()), this, SLOT(clearPlatformSlot()));
+	QObject::connect(ui->actionFrontView, SIGNAL(triggered()), this, SLOT(frontViewSlot()));
+	QObject::connect(ui->actionLeftView, SIGNAL(triggered()), this, SLOT(leftViewSlot()));
+	QObject::connect(ui->actionTopView, SIGNAL(triggered()), this, SLOT(topViewSlot()));
+	QObject::connect(ui->actionResetView, SIGNAL(triggered()), this, SLOT(resetViewSlot()));
+	QObject::connect(ui->actionDisplayFace, SIGNAL(triggered()), this, SLOT(displaySurfaceSlot()));
+	QObject::connect(ui->actionDisplayWireFrame, SIGNAL(triggered()), this, SLOT(displayWireframeSlot()));
+	QObject::connect(ui->actionControlFunction, SIGNAL(triggered()), this, SLOT(controlFunctionSlot()));
+	QObject::connect(ui->actionProcessState, SIGNAL(triggered()), this, SLOT(processStateSlot()));
+	QObject::connect(ui->actionParameterSetting, SIGNAL(triggered()), this, SLOT(setParameterSlot()));
+	QObject::connect(ui->actionSaveParameter, SIGNAL(triggered()), this, SLOT(saveParameterSlot()));
+	QObject::connect(ui->actionLoadParameter, SIGNAL(triggered()), this, SLOT(loadParameterSlot()));
+	QObject::connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(aboutSlot()));
+}
+
+void MainWindow::InitRenderWindow()
+{
+	Window *win = new Window();
+	win->SetBackgroundColor(1, 1, 1);
+	win->DisplayPrintPlatform();
+	win->DisplayCoordinateSystem(true);
+	////窗口渲染
+	renderWindow->Init();
+	renderWindow->Add(win->GetRenderer());
+}
+
+void MainWindow::ReloadMesh()
+{
+	polyDataStorage = PolyDataStorage::GetInstance();
+
+	Actor* actor = new Actor();
+	actor->SetInput(polyDataStorage->Get(0));
+	actor->SetRandomColorOn();
+
+	Window* win = new Window();
+	win->AddActor(actor->GetActor());
+	win->DisplayCoordinateSystem(true);
+	win->DisplayPrintPlatform();
+	win->SetBackgroundColor(1, 1, 1);
+
+	renderWindow->Init();
+	renderWindow->Add(win->GetRenderer());
+}
+
+void MainWindow::UpdateWidgetEnable()
+{
+	//工具控件
+	ui->actionRotate->setEnabled((setting->GetEnableToolkit()));
+	ui->actionScale->setEnabled(setting->GetEnableToolkit());
+	ui->actionTranslate->setEnabled(setting->GetEnableToolkit());
+	ui->actionReload->setEnabled(setting->GetEnableToolkit());
+
+}
+
+void MainWindow::paintEvent(QPaintEvent* event)
+{
+	UpdateWidgetEnable();
+}
+
+void MainWindow::openFileSlot()
+{
+	QString filename = QFileDialog::getOpenFileName(this, tr("Open Stl File"), "D:/", tr("Model(*.stl);;All File(*.*)"));
+	if (filename.isEmpty())
+	{
+		QMessageBox::warning(this, "Warning!", "Failed to open stl file");
+	}
+	else
+	{
+		FileReader *reader = new FileReader();
+		reader->SetFileName(filename.toStdString());
+		reader->StlRead();
+		
+		polyDataStorage = PolyDataStorage::GetInstance();
+		polyDataStorage->Add(reader->GetPolyData());
+
+		this->Render(0);
+
+		setting->SetEnableToolkit(true);
+		setting->SetEnableSlicer(true);
+	}
+}
+
+void MainWindow::currentFileSlot()
+{
+}
+
+void MainWindow::saveProjectSlot()
+{
+}
+
+void MainWindow::undoSlot()
+{
+}
+
+void MainWindow::redoSlot()
+{
+}
+
+void MainWindow::reloadSlot()
+{
+	ReloadMesh();
+	setting->SetAllFlagEnable(false);
+	setting->SetEnableToolkit(true);
+	setting->SetEnableSlicer(true);
+}

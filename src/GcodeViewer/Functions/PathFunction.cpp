@@ -1,0 +1,84 @@
+#include "PathFunction.h"
+
+#include "MainWindow.h"
+
+PathFunction::PathFunction()
+{
+	this->setting = Settings::GetInstance();
+	//初始化本文
+	SetTypeName("路径类型");
+	SetFirstButtonName("路径规划");
+	//类型声明填充
+	AddType("等宽度路径规划", UniformPlanner);
+	AddType("变宽度路径规划", VariablePlanner);
+
+	//初始化默认切片器
+	SetIndex(UniformPlanner);
+	//填充信息
+	AddParameter("是否Remesh", 1, CLFDM::checkbox);
+	AddParameter("是否Smooth", 1, CLFDM::checkbox);
+	AddParameter("是否Subdivision", 0, CLFDM::checkbox);
+	AddParameter("路径宽度", 0.4, CLFDM::spinbox, 0.2, 0.6, 0.1);
+	AddParameter("路径样式", 0, CLFDM::combobox);
+	AddPatern("交替样式", 0);
+	AddPatern("边界样式", 1);
+	AddPatern("轴向样式", 2);
+}
+
+PathFunction::~PathFunction()
+{
+	delete path;
+}
+
+void PathFunction::UpdateParameter(int index, double value)
+{
+	BaseFunction::UpdateParameter(index, value);
+}
+
+//TODO:增加了路径规划器后，需要增加if else语句
+void PathFunction::Execute()
+{
+	switch (GetIndex())
+	{
+	case UniformPlanner:
+	{
+		ExecuteUniformPlanner();
+		break;
+	}
+	case VariablePlanner:
+	{
+		ExecuteVariablePlanner();
+		break;
+	}
+	default:
+		break;
+	}
+	setting->SetEnableSupport(true);
+	return;
+}
+
+void PathFunction::Recover()
+{
+	BaseFunction::Recover();
+	setting->SetEnableSupport(false);
+}
+
+void PathFunction::ExecuteUniformPlanner()
+{
+	//初始化路径规划器
+	path = new PathPlanningFilter();
+	//读取参数
+	path->SetSettings(setting);
+	//执行路径规划
+	polyDataStorage = PolyDataStorage::GetInstance();
+	path->Filter(polyDataStorage->GetCurveLayers());
+	//存储结果
+	polyDataStorage->SetCurvePaths(path->GetPathsPolyData());
+	polyDataStorage->SetCurveData(path->GetPrintPaths());
+	polyDataStorage->Add(path->GetOutputData());
+}
+
+void PathFunction::ExecuteVariablePlanner()
+{
+	return;
+}

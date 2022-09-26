@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/GcodeViewer"/>
+    <qresource prefix="/MainWindow">
+        <file>images/open.png</file>
+    </qresource>
+</RCC>

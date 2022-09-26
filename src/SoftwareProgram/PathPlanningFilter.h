@@ -1,0 +1,86 @@
+#pragma once
+#include "FunctionFilter.h"
+#include "GeodeticFieldFilter.h"
+#include "IsoContourFilter.h"
+#include "GeneratePathFilter.h"
+//#include <vtkIsotropicDiscreteRemeshing.h>
+#include <vtkPolyDataCollection.h>
+#include <vtkFeatureEdges.h>
+#include <vtkActorCollection.h>
+#include <vtkPlane.h>
+#include <vtkCutter.h>
+#include <vtkLoopSubdivisionFilter.h>
+#include <vtkPolyDataConnectivityFilter.h>
+#include <vtkButterflySubdivisionFilter.h>
+
+#define REMESH_BEFORE_PLANNER
+
+class PathPlanningFilter : public FunctionFilter
+{
+public:
+    PathPlanningFilter();
+    /*
+    * @brief 根据各层切片进行路径规划
+    * @param input:各层切片集合
+    */
+    void Filter(vtkPolyDataCollection* input);
+    //获取各层路径规划的可视化结果对象
+    vtkActorCollection* GetPaths();
+    //对切片执行Smooth(默认开启，在Remesh前执行)
+    void SetSmoothOn(bool flag);
+    //计算测地距离场前Remesh（默认开启）
+    void SetRemeshOn(bool flag);
+    //路径规划前细化（默认关闭，在Remesh操作后执行）
+    void SetSubdivision(bool flag);
+    //设置路径相连,默认false
+    void isVisualizeThePath(bool flag);
+
+    //获取所有层的打印路径，层次:层——路径——路径点
+    vector<vector<pathNode>> GetPrintPaths();
+    //所有层的路径polyData集合（每层polydata都是用线连接起来的路径）
+    vector<vtkPolyData*> GetPathsPolyData();
+
+protected:
+    /*
+    * @brief 设置路径规划模式为边界
+    * @param layer:当前层
+    * @return 用于生成测地距离场的参考边界
+    */
+    vtkPolyData* SetPathModeToBoundary(vtkPolyData* layer);
+    /*
+    * @brief 设置路径规划模式为X轴(穿过AABB的中间)
+    * @param layer:当前层
+    * @return 用于生成测地距离场的参考边界
+    */
+    vtkPolyData* SetPathModeToXaxis(vtkPolyData* layer);
+    /*
+    * @brief 设置路径规划模式为Y轴(穿过AABB的中间)
+    * @param layer:当前层
+    * @return 用于生成测地距离场的参考边界
+    */
+    vtkPolyData* SetPathModeToYaxis(vtkPolyData* layer);
+
+    
+    
+private:
+    vtkPolyDataCollection* layers; //各层切片
+
+    vtkActorCollection* paths; //各层路径规划Actor
+
+    Utility* u = Utility::GetInstance();
+
+    bool isSmoothOn = true;
+
+    bool isRemeshOn = true;
+
+    bool isSubdivision = false;
+
+    bool isPathVisualize = false;
+
+    vector<vector<pathNode>> printPaths; //所有层的打印路径，层次:层——路径——路径点
+    
+    vector<list<list<pathNode>>> linkedPaths; //所有层的链接路径，层次:层——路径集合——单条路径——路径点
+
+    vector<vtkPolyData*> pathsPolyData; //所有层的路径polyData集合
+};
+
