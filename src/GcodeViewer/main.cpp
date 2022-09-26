@@ -1,4 +1,4 @@
-#include <QApplication>
+#include <qapplication.h>
 #include "MainWindow.h"
 
 #include <vtkGenericOpenGLRenderWindow.h>

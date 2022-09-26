@@ -1,9 +1,9 @@
 #pragma once
-#include "./Functions/BaseFunction.h"
-#include "./Functions/SliceFunction.h"
-#include "./Functions/PathFunction.h"
-#include "./Functions/SupportFunction.h"
-#include "./Functions/GcodeFunction.h"
+#include "Functions/BaseFunction.h"
+#include "Functions/SliceFunction.h"
+#include "Functions/PathFunction.h"
+#include "Functions/SupportFunction.h"
+#include "Functions/GcodeFunction.h"
 
 //功能卡管理器
 class FunctionManager
