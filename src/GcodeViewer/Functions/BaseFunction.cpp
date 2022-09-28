@@ -117,6 +117,13 @@ void BaseFunction::UpdateParameter(string key, double value)
 	setting->add(key, std::to_string(value));
 }
 
+string BaseFunction::GetParameterName(int row)
+{
+	auto l = GetParameterList();
+	auto n = l[row];
+	return n.name;
+}
+
 vector<ParamNode> BaseFunction::GetParameterList()
 {
 	return paramList[index];

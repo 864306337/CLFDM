@@ -50,8 +50,9 @@ public:
 	//操作参数
 	void AddParameter(string key, double value , paramType type, double minv = 0, double maxv = 0, double step = 0);
 	//更新函数，必须在子类中重写，实现数据同步到参数管理器中的功能
-	virtual void UpdateParameter(int index, double value);
+	virtual void UpdateParameter(int row, double value);
 	virtual void UpdateParameter(string key, double value);
+	virtual string GetParameterName(int row);
 	//读取工具参数
 	vector<ParamNode> GetParameterList();
 	//执行操作,必须重写

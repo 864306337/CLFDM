@@ -20,6 +20,7 @@ QControlFunction::QControlFunction(QWidget* parent, string funcName, MainWindow*
 	mw = winRef;
 	//获取功能
 	func = functionManager->Get(funcName);
+	functionName = funcName;
 	//根据功能类型填充
 	SetupUI();
 }
@@ -262,4 +263,63 @@ void QControlFunction::SetupButtonWidget()
 	SetExecuteButtonEnable(true);
 	QObject::connect(ui->executeButton, SIGNAL(clicked()), this, SLOT(executeSlot()));
 	QObject::connect(ui->recoverButton, SIGNAL(clicked()), this, SLOT(recoverSlot()));
+}
+
+void QControlFunction::SyncParameter()
+{
+	//获取参数集
+	Settings* setting = Settings::GetInstance();
+	//获取layout并遍历所有widget
+	QFormLayout* layout = qobject_cast<QFormLayout*>(paramWidgets->currentWidget()->layout());
+	int num = layout->count();
+	for (int i = 0; i < num; i++)
+	{
+		auto item = layout->itemAt(i);
+		//判断是否控件
+		if (item && item->widget())
+		{
+			//判断标签则跳过
+			string widgetType = item->widget()->metaObject()->className();
+			if (widgetType == "QLabel")
+			{
+				continue;
+			}
+			//获取参数名称
+			int index = layout->indexOf(item);
+			if (index = -1)
+			{
+				continue;
+			}
+			int row;
+			QFormLayout::ItemRole role;
+			layout->getItemPosition(index, &row, &role);
+			string name = func->GetParameterName(row);
+			//同步参数显示数值
+			if (widgetType == "QDoubleSpinBox")
+			{
+				QDoubleSpinBox* w = qobject_cast<QDoubleSpinBox*>(item->widget());
+				w->setValue(setting->get<double>(name));
+			}
+			else if (widgetType == "QComboBox")
+			{
+				QComboBox* w = qobject_cast<QComboBox*>(item->widget());
+				w->setCurrentIndex(int(setting->get<double>(name)));
+			}
+			else if (widgetType == "QLineEdit")
+			{
+				QLineEdit* w = qobject_cast<QLineEdit*>(item->widget());
+				w->setText(QString::fromStdString(setting->get<string>(name)));
+			}
+			else if (widgetType == "QCheckBox")
+			{
+				QCheckBox* w = qobject_cast<QCheckBox*>(item->widget());
+				w->setChecked(setting->get<bool>(name));
+			}
+		}
+	}
+}
+
+void QControlFunction::painEvent(QPaintEvent* event)
+{
+	SyncParameter();
 }

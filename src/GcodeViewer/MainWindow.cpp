@@ -12,12 +12,12 @@ MainWindow::MainWindow(QWidget *parent)
 	//--------------------------设置UI--------------------------
 	ui->setupUi(this);
 
-	ui->displayFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
-	ui->statusFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
-	ui->gridLayout->setColumnStretch(0, 6);
-	ui->gridLayout->setColumnStretch(1, 4);
-	ui->gridLayout->setRowStretch(0, 9);
-	ui->gridLayout->setRowStretch(1, 1);
+	//ui->displayFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
+	//ui->statusFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
+	//ui->gridLayout->setColumnStretch(0, 6);
+	//ui->gridLayout->setColumnStretch(1, 4);
+	//ui->gridLayout->setRowStretch(0, 9);
+	//ui->gridLayout->setRowStretch(1, 1);
 
 	//渲染窗口部分
 	qvtkWidget = new QVTKOpenGLNativeWidget();
@@ -30,8 +30,6 @@ MainWindow::MainWindow(QWidget *parent)
 
 	//控制选项卡部分
 	mainTabWidget = ui->controlWidget;
-
-
 
 	//信息栏部分
 	statusWidget =  new QStatusWidget();
@@ -70,20 +68,9 @@ void MainWindow::scaleSlot()
 void MainWindow::Render(int tag)
 {
 	polyDataStorage = PolyDataStorage::GetInstance();
+	Window* win = new Window();
 	Actor* actor = new Actor();
-	if (tag == 0)		//获取vtkPolyData
-	{
-		actor->SetInput(polyDataStorage->Get());
-	}
-	else if (tag == 1)	//获取vtkPolyDataCollection
-	{
-		actor->SetInput(polyDataStorage->GetCollection());
-	}
-	else if (tag == 2)	//获取vector<vtkPolyData*>
-	{
-		actor->SetInput(polyDataStorage->GetCurvePaths());
-	}
-	Window *win = new Window();
+	actor->SetInput(polyDataStorage->Get());
 	actor->SetRandomColorOn();
 	win->AddActor(actor->GetActor());
 	win->DisplayCoordinateSystem(true);
