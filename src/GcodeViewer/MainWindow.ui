@@ -20,7 +20,7 @@
      <verstretch>0</verstretch>
     </sizepolicy>
    </property>
-   <widget class="QWidget" name="">
+   <widget class="QWidget" name="layoutWidget">
     <property name="geometry">
      <rect>
       <x>11</x>
@@ -29,9 +29,15 @@
       <height>661</height>
      </rect>
     </property>
+<<<<<<< HEAD
     <layout class="QHBoxLayout" name="horizontalLayout" stretch="2,1">
      <item>
       <layout class="QVBoxLayout" name="verticalLayout_2" stretch="4,1">
+=======
+    <layout class="QVBoxLayout" name="verticalLayout" stretch="9,1,0">
+     <item>
+      <layout class="QHBoxLayout" name="horizontalLayout" stretch="6,4">
+>>>>>>> e2e033a67309e34e5438b778ad5ff58d6ff6a0ba
        <item>
         <widget class="QGroupBox" name="groupBox_2">
          <property name="title">

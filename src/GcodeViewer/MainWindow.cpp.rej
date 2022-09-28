@@ -1,0 +1,10 @@
+diff a/src/GcodeViewer/MainWindow.cpp b/src/GcodeViewer/MainWindow.cpp	(rejected hunks)
+@@ -31,8 +31,6 @@
+ 	//����ѡ�����
+ 	mainTabWidget = ui->controlWidget;
+ 
+-
+-
+ 	//��Ϣ������
+ 	statusWidget =  new QStatusWidget();
+ 	QGridLayout* statusGrid = new QGridLayout(ui->statusFrame);

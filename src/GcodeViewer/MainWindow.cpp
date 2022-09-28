@@ -32,10 +32,7 @@ MainWindow::MainWindow(QWidget *parent)
 	// 控制选项卡部分
 	mainTabWidget = ui->controlWidget;
 
-
-
 	// 输出栏部分
-	
 
 	// 进度条栏
 	ui->progressBar_main->setValue(0);  // 初始设置为 0
@@ -90,20 +87,9 @@ void MainWindow::scaleSlot()
 void MainWindow::Render(int tag)
 {
 	polyDataStorage = PolyDataStorage::GetInstance();
+	Window* win = new Window();
 	Actor* actor = new Actor();
-	if (tag == 0)		//获取vtkPolyData
-	{
-		actor->SetInput(polyDataStorage->Get());
-	}
-	else if (tag == 1)	//获取vtkPolyDataCollection
-	{
-		actor->SetInput(polyDataStorage->GetCollection());
-	}
-	else if (tag == 2)	//获取vector<vtkPolyData*>
-	{
-		actor->SetInput(polyDataStorage->GetCurvePaths());
-	}
-	Window *win = new Window();
+	actor->SetInput(polyDataStorage->Get());
 	actor->SetRandomColorOn();
 	win->AddActor(actor->GetActor());
 	win->DisplayCoordinateSystem(true);

@@ -54,6 +54,10 @@ private:
 	void SetupParamWidgets();
 	//设置按键
 	void SetupButtonWidget();
+	//同步参数数据
+	void SyncParameter();
+	//重写绘图事件
+	void painEvent(QPaintEvent* event);
 
 private:
 	Ui::QControlFunctionClass *ui;
@@ -63,8 +67,7 @@ private:
 	PolyDataStorage* polyDataStorage;			//数据管理器
 	FunctionManager* functionManager;			//功能卡管理器
 
-
-
+	string functionName;						//功能卡名字
 	BaseFunction* func;							
 	MainWindow* mw;
 };
