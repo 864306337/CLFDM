@@ -12,14 +12,15 @@ MainWindow::MainWindow(QWidget *parent)
 	//--------------------------设置UI--------------------------
 	ui->setupUi(this);
 
-	ui->displayFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
-	ui->statusFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
-	ui->gridLayout->setColumnStretch(0, 6);
-	ui->gridLayout->setColumnStretch(1, 4);
-	ui->gridLayout->setRowStretch(0, 9);
-	ui->gridLayout->setRowStretch(1, 1);
+	//ui->displayFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
+	//ui->statusFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
+	//ui->gridLayout->setColumnStretch(0, 6);
+	//ui->gridLayout->setColumnStretch(1, 4);
+	//ui->gridLayout->setRowStretch(0, 9);
+	//ui->gridLayout->setRowStretch(1, 1);
 
-	//渲染窗口部分
+	
+	// 渲染窗口部分
 	qvtkWidget = new QVTKOpenGLNativeWidget();
 	renderWindow = new RenderWindow();
 	qvtkWidget->setRenderWindow(renderWindow->Get());
@@ -28,16 +29,32 @@ MainWindow::MainWindow(QWidget *parent)
 	ui->displayFrame->setLayout(displayGrid);
 	InitRenderWindow();
 
-	//控制选项卡部分
+	// 控制选项卡部分
 	mainTabWidget = ui->controlWidget;
 
 
 
-	//信息栏部分
-	statusWidget =  new QStatusWidget();
-	QGridLayout* statusGrid = new QGridLayout(ui->statusFrame);
-	statusGrid->addWidget(statusWidget);
-	ui->statusFrame->setLayout(statusGrid);
+	// 输出栏部分
+	
+
+	// 进度条栏
+	ui->progressBar_main->setValue(0);  // 初始设置为 0
+
+
+	/********************* 状态显示栏 ******************************/
+	// 固定状态栏高度
+	ui->statusBar->setFixedHeight(25);
+	// 去掉状态栏右下角的三角
+	ui->statusBar->setSizeGripEnabled(false);
+
+	// 永久消息
+	QLabel* labTitle = new QLabel;
+	labTitle->setText("JHL 3D Printing Team");
+	labTitle->setAlignment(Qt::AlignCenter);
+	ui->statusBar->addPermanentWidget(labTitle);
+	
+	// 显示临时消息
+	ui->statusBar->showMessage("Hello World", 2000);
 
 	//---------------------连接QAction和槽函数-------------------
 	ConnectActionAndSlot();
@@ -48,6 +65,9 @@ MainWindow::~MainWindow()
 {
 	delete ui;
 }
+
+// MainWindow 初始化过程
+
 
 void MainWindow::rotateSlot()
 {

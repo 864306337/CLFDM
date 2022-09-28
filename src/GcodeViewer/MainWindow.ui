@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1093</width>
-    <height>721</height>
+    <width>1099</width>
+    <height>755</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -23,46 +23,87 @@
    <widget class="QWidget" name="">
     <property name="geometry">
      <rect>
-      <x>9</x>
-      <y>9</y>
+      <x>11</x>
+      <y>12</y>
       <width>1081</width>
-      <height>651</height>
+      <height>661</height>
      </rect>
     </property>
-    <layout class="QVBoxLayout" name="verticalLayout" stretch="5,1,0">
+    <layout class="QHBoxLayout" name="horizontalLayout" stretch="2,1">
      <item>
-      <layout class="QHBoxLayout" name="horizontalLayout">
+      <layout class="QVBoxLayout" name="verticalLayout_2" stretch="4,1">
        <item>
-        <widget class="QFrame" name="displayFrame">
-         <property name="frameShape">
-          <enum>QFrame::StyledPanel</enum>
+        <widget class="QGroupBox" name="groupBox_2">
+         <property name="title">
+          <string>3D显示</string>
          </property>
-         <property name="frameShadow">
-          <enum>QFrame::Raised</enum>
-         </property>
+         <widget class="QFrame" name="displayFrame">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>10</y>
+            <width>711</width>
+            <height>501</height>
+           </rect>
+          </property>
+          <property name="frameShape">
+           <enum>QFrame::StyledPanel</enum>
+          </property>
+          <property name="frameShadow">
+           <enum>QFrame::Raised</enum>
+          </property>
+         </widget>
         </widget>
        </item>
        <item>
-        <widget class="QMainTabWidget" name="controlWidget" native="true"/>
+        <widget class="QGroupBox" name="groupBox">
+         <property name="title">
+          <string>输出</string>
+         </property>
+         <widget class="QPlainTextEdit" name="plainTextEdit_main_outputZone">
+          <property name="geometry">
+           <rect>
+            <x>10</x>
+            <y>20</y>
+            <width>691</width>
+            <height>101</height>
+           </rect>
+          </property>
+          <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </widget>
        </item>
       </layout>
      </item>
      <item>
-      <widget class="QFrame" name="statusFrame">
-       <property name="frameShape">
-        <enum>QFrame::StyledPanel</enum>
-       </property>
-       <property name="frameShadow">
-        <enum>QFrame::Raised</enum>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QProgressBar" name="progressBar">
-       <property name="value">
-        <number>0</number>
-       </property>
-      </widget>
+      <layout class="QVBoxLayout" name="verticalLayout">
+       <item>
+        <widget class="QGroupBox" name="groupBox_3">
+         <property name="title">
+          <string>配置</string>
+         </property>
+         <widget class="QMainTabWidget" name="controlWidget" native="true">
+          <property name="geometry">
+           <rect>
+            <x>0</x>
+            <y>20</y>
+            <width>351</width>
+            <height>601</height>
+           </rect>
+          </property>
+         </widget>
+        </widget>
+       </item>
+       <item>
+        <widget class="QProgressBar" name="progressBar_main">
+         <property name="value">
+          <number>0</number>
+         </property>
+        </widget>
+       </item>
+      </layout>
      </item>
     </layout>
    </widget>
@@ -72,7 +113,7 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1093</width>
+     <width>1099</width>
      <height>23</height>
     </rect>
    </property>
@@ -160,6 +201,7 @@
    <addaction name="actionDisplayFace"/>
    <addaction name="actionDisplayWireFrame"/>
   </widget>
+  <widget class="QStatusBar" name="statusBar"/>
   <action name="actionOpen_File">
    <property name="icon">
     <iconset resource="GcodeViewer.qrc">
