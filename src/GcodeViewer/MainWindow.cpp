@@ -9,7 +9,7 @@ MainWindow::MainWindow(QWidget *parent)
 	setting = Settings::GetInstance();
 	toolkitManager = ToolKitManager::GetInstance();
 
-	//--------------------------设置UI--------------------------
+	/*********************** 生成UI界面 *********************************/
 	ui->setupUi(this);
 
 	//ui->displayFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
@@ -19,9 +19,8 @@ MainWindow::MainWindow(QWidget *parent)
 	//ui->gridLayout->setRowStretch(0, 9);
 	//ui->gridLayout->setRowStretch(1, 1);
 
-	
-	// 渲染窗口部分
-	qvtkWidget = new QVTKOpenGLNativeWidget();
+	/*********************** 3D显示区部分 *******************************/
+	qvtkWidget = new QVTKOpenGLNativeWidget(); 
 	renderWindow = new RenderWindow();
 	qvtkWidget->setRenderWindow(renderWindow->Get());
 	QGridLayout* displayGrid = new QGridLayout(ui->displayFrame);
@@ -29,29 +28,33 @@ MainWindow::MainWindow(QWidget *parent)
 	ui->displayFrame->setLayout(displayGrid);
 	InitRenderWindow();
 
+	/********************** 配置栏部分 *******************************/
 	// 控制选项卡部分
 	mainTabWidget = ui->controlWidget;
 
-	// 输出栏部分
+	/********************** 输出栏部分 ******************************/
+	ui->plainTextEdit_main_outputZone->appendPlainText("Hello Wold!");
 
-	// 进度条栏
+	/********************** 进度条栏 *******************************/
+	// 显示进度
 	ui->progressBar_main->setValue(0);  // 初始设置为 0
 
 
 	/********************* 状态显示栏 ******************************/
 	// 固定状态栏高度
 	ui->statusBar->setFixedHeight(25);
+
 	// 去掉状态栏右下角的三角
 	ui->statusBar->setSizeGripEnabled(false);
 
-	// 永久消息
+	// 显示永久消息
 	QLabel* labTitle = new QLabel;
 	labTitle->setText("JHL 3D Printing Team");
 	labTitle->setAlignment(Qt::AlignCenter);
 	ui->statusBar->addPermanentWidget(labTitle);
 	
 	// 显示临时消息
-	ui->statusBar->showMessage("Hello World", 2000);
+	ui->statusBar->showMessage("Hello World", 5000);
 
 	//---------------------连接QAction和槽函数-------------------
 	ConnectActionAndSlot();
