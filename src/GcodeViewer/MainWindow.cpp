@@ -24,12 +24,11 @@ MainWindow::MainWindow(QWidget *parent)
 	renderWindow = new RenderWindow();
 	qvtkWidget->setRenderWindow(renderWindow->Get());
 	QGridLayout* displayGrid = new QGridLayout(ui->displayFrame);
-	displayGrid->addWidget(qvtkWidget);
+	displayGrid->addWidget(qvtkWidget);  
 	ui->displayFrame->setLayout(displayGrid);
 	InitRenderWindow();
 
 	/********************** 配置栏部分 *******************************/
-	// 控制选项卡部分
 	mainTabWidget = ui->controlWidget;
 
 	/********************** 输出栏部分 ******************************/
@@ -50,7 +49,6 @@ MainWindow::MainWindow(QWidget *parent)
 	// 显示永久消息
 	QLabel* labTitle = new QLabel;
 	labTitle->setText("JHL 3D Printing Team");
-	labTitle->setAlignment(Qt::AlignCenter);
 	ui->statusBar->addPermanentWidget(labTitle);
 	
 	// 显示临时消息
