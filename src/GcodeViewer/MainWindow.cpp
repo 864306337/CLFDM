@@ -169,7 +169,13 @@ void MainWindow::loadParameterSlot()
 
 void MainWindow::aboutSlot()
 {
+	
+}
 
+void MainWindow::editLayerSlot()
+{
+	LayerEditor* layerEditor = new LayerEditor(this);
+	layerEditor->show();
 }
 
 
@@ -199,6 +205,7 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionSaveParameter, SIGNAL(triggered()), this, SLOT(saveParameterSlot()));
 	QObject::connect(ui->actionLoadParameter, SIGNAL(triggered()), this, SLOT(loadParameterSlot()));
 	QObject::connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(aboutSlot()));
+	QObject::connect(ui->actionEditLayer, SIGNAL(triggered()), this, SLOT(editLayerSlot()));
 }
 
 void MainWindow::InitRenderWindow()

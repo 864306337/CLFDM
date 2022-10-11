@@ -27,6 +27,7 @@
 #include "Settings.h"
 #include <QMainTabWidget.h>
 #include <QStatusWidget.h>
+#include "LayerEditor.h"
 
 namespace Ui {
 	class MainWindow;
@@ -97,6 +98,8 @@ public slots:
 	void loadParameterSlot();
 	//关于五轴打印软件
 	void aboutSlot();
+	//修改曲面切片
+	void editLayerSlot();
 
 private:
 	//连接信号和槽

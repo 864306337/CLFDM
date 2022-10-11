@@ -4,6 +4,7 @@
 #include "vtkPolyDataCollection.h"
 #include "PlaneSlicer.h"
 #include "GeneratePathFilter.h"
+#include "vtkAutoInit.h"
 
 using namespace std;
 

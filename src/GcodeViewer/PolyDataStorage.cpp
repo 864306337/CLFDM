@@ -41,6 +41,10 @@ void PolyDataStorage::SetCurveLayers(vtkPolyDataCollection* input)
 
 vtkPolyDataCollection* PolyDataStorage::GetCurveLayers()
 {
+	if (!curveLayers)
+	{
+		return nullptr;
+	}
 	curveLayers->InitTraversal();
 	return curveLayers;
 }
