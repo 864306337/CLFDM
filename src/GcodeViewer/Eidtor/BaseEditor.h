@@ -6,8 +6,10 @@
 #include <QFormLayout>
 #include <QDialog>
 #include <QSpinBox>
+#include <QPushButton>
 
 #include <vtkRenderer.h>
+#include <vtkRenderWindow.h>
 #include <vtkGenericOpenGLRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkInteractorStyleTrackball.h>

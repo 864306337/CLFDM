@@ -1,5 +1,6 @@
 #include "LayerEditor.h"
 
+
 LayerEditor::LayerEditor(QWidget* parent) : QDialog(parent)
 {
 	//初始化数据
@@ -24,12 +25,13 @@ void LayerEditor::layerChangedSlot(int value)
 	int lower = slider->GetLowerValue();
 	int upper = slider->GetUpperValue();
 	//清空现有Actor
-	auto as = renderer->GetActors();
+	/*auto as = renderer->GetActors();
 	as->InitTraversal();
 	for (int i = 0; i < as->GetNumberOfItems(); i++)
 	{
 		renderer->RemoveActor(as->GetNextActor());
-	}
+	}*/
+	renderer->RemoveAllViewProps();
 	//重新加入新的Actor
 	actors->InitTraversal();
 	for (int i = 0; i < upper; i++)
@@ -40,29 +42,93 @@ void LayerEditor::layerChangedSlot(int value)
 			renderer->AddActor(a);
 		}
 	}
-	renderer->Render();
+	renderWindow->Render();
 }
 
 void LayerEditor::singleLayerSlot(int value)
 {
+	curId = value - 1;
 	//清空现有Actor
-	auto as = renderer->GetActors();
+	/*auto as = renderer->GetActors();
 	as->InitTraversal();
 	for (int i = 0; i < as->GetNumberOfItems(); i++)
 	{
 		renderer->RemoveActor(as->GetNextActor());
-	}
+	}*/
+	renderer->RemoveAllViewProps();
+	renderWindow->Render();
 	//重新加入新的Actor
 	actors->InitTraversal();
+	layers->InitTraversal();
 	for (int i = 0; i < value; i++)
 	{
 		auto a = actors->GetNextActor();
+		auto l = layers->GetNextItem();
 		if (i == value-1)
 		{
 			renderer->AddActor(a);
+			callback->SetCurrentLayer(l);
+			curLayer = l;
 		}
 	}
-	renderer->Render();
+	renderWindow->Render();
+}
+
+void LayerEditor::deleteSlot()
+{
+	if (!curLayer)
+		return;
+	//提取框选的面片ID
+	curLayer->BuildLinks();
+	auto ids = callback->GetSelectedIds();
+	if (!ids)
+	{
+		return;
+	}
+	for (int i = 0; i < ids->GetNumberOfValues(); i++)
+	{
+		//提取id
+		vtkIdType id = ids->GetValue(i);
+		//删除面片
+		curLayer->DeleteCell(id);
+	}
+	curLayer->RemoveDeletedCells();
+	curLayer->Modified();
+	//刷新渲染器
+	renderWindow->Render();
+}
+
+void LayerEditor::fillHoleSlot()
+{
+	if (!curLayer)
+		return;
+	vtkSmartPointer<vtkFillHolesFilter> fillHole = vtkSmartPointer<vtkFillHolesFilter>::New();
+	fillHole->SetInputData(curLayer);
+	fillHole->SetHoleSize(20);
+	fillHole->Update();
+	//替换原来的层片
+	curLayer->SetPoints(fillHole->GetOutput()->GetPoints());
+	curLayer->SetPolys(fillHole->GetOutput()->GetPolys());
+	curLayer->Modified();
+	//刷新窗口
+	renderWindow->Render();
+}
+
+void LayerEditor::smoothSlot()
+{
+	if (!curLayer)
+		return;
+	vtkSmartPointer<vtkSmoothPolyDataFilter> smooth = vtkSmartPointer<vtkSmoothPolyDataFilter>::New();
+	smooth->SetInputData(curLayer);
+	smooth->SetBoundarySmoothing(false);
+	smooth->SetNumberOfIterations(5);
+	smooth->Update();
+	//替换原来的层片
+	curLayer->SetPoints(smooth->GetOutput()->GetPoints());
+	curLayer->SetPolys(smooth->GetOutput()->GetPolys());
+	curLayer->Modified();
+	//刷新窗口
+	renderWindow->Render();
 }
 
 void LayerEditor::SetupUI()
@@ -79,6 +145,8 @@ void LayerEditor::SetupUI()
 	vtkwidget = new QVTKOpenGLNativeWidget();
 	vtkwidget->setMinimumSize(500, 400);
 	vtkwidget->setRenderWindow(renderWindow);
+	vtkwidget->interactor()->SetInteractorStyle(pick);
+	vtkwidget->interactor()->SetPicker(picker);
 	//创建双滑块滑动条
 	rangeSlider = new RangeSlider(Qt::Horizontal,RangeSlider::Option::DoubleHandles);
 	int minumun = 0;
@@ -104,9 +172,15 @@ void LayerEditor::SetupUI()
 	upperBox->setMaximum(maximun);
 	//创建单层显示盒
 	singleLayerBox = new QSpinBox();
-	singleLayerBox->setValue(0);
+	singleLayerBox->setValue(curId);
 	singleLayerBox->setMinimum(minumun);
 	singleLayerBox->setMaximum(maximun);
+	//创建删除面片按钮
+	deleteButton = new QPushButton(coder->toUnicode("删除面片"));
+	//创建填孔按钮
+	fillHoleButton = new QPushButton(coder->toUnicode("表面填孔"));
+	//创建平滑按钮
+	smoothButton = new QPushButton(coder->toUnicode("曲面平滑"));
 	//调整布局
 	QFormLayout* layout = new QFormLayout();
 	layout->addRow(label);
@@ -116,6 +190,9 @@ void LayerEditor::SetupUI()
 	layout->addRow(coder->toUnicode("低层："),lowwerBox);
 	layout->addRow(coder->toUnicode("高层："), upperBox);
 	layout->addRow(coder->toUnicode("单层："), singleLayerBox);
+	layout->addWidget(deleteButton);
+	layout->addWidget(fillHoleButton);
+	layout->addWidget(smoothButton);
 	this->setLayout(layout);
 
 	//绑定槽函数
@@ -126,6 +203,9 @@ void LayerEditor::SetupUI()
 	QObject::connect(rangeSlider, SIGNAL(lowerValueChanged(int)), this, SLOT(layerChangedSlot(int)));
 	QObject::connect(rangeSlider, SIGNAL(upperValueChanged(int)), this, SLOT(layerChangedSlot(int)));
 	QObject::connect(singleLayerBox, SIGNAL(valueChanged(int)), this, SLOT(singleLayerSlot(int)));
+	QObject::connect(deleteButton, SIGNAL(clicked()), this, SLOT(deleteSlot()));
+	QObject::connect(fillHoleButton, SIGNAL(clicked()), this, SLOT(fillHoleSlot()));
+	QObject::connect(smoothButton, SIGNAL(clicked()), this, SLOT(smoothSlot()));
 }
 
 void LayerEditor::SetupScene()
@@ -153,4 +233,57 @@ void LayerEditor::SetupScene()
 	renderWindow = vtkGenericOpenGLRenderWindow::New();
 	renderWindow->AddRenderer(renderer);
 
+	pick = vtkInteractorStyleRubberBandPick::New();
+	picker = vtkAreaPicker::New();
+	callback = vtkSmartPointer<vtkHightLightCallback>::New();
+	layers->InitTraversal();
+	callback->SetCurrentLayer(layers->GetNextItem());
+	callback->SetRenderer(renderer);
+	picker->AddObserver(vtkCommand::EndPickEvent, callback);
+}
+
+void LayerEditor::vtkHightLightCallback::Execute(vtkObject* caller, unsigned long, void*)
+{
+	vtkAreaPicker* areaPicker = static_cast<vtkAreaPicker*>(caller);
+	//切割区域
+	vtkPlanes* frustum = areaPicker->GetFrustum();
+	//提前标记id
+	vtkSmartPointer<vtkIdFilter> idFilter = vtkSmartPointer<vtkIdFilter>::New();
+	idFilter->SetInputData(cur);
+	idFilter->SetCellIdsArrayName("OriginalCellId");
+	idFilter->Update();
+	vtkNew<vtkExtractPolyDataGeometry> extractPolyDataGeometry;
+	extractPolyDataGeometry->SetInputConnection(idFilter->GetOutputPort());
+	extractPolyDataGeometry->SetImplicitFunction(frustum);
+	extractPolyDataGeometry->Update();
+	//把面片ID号提取出来，输出给编辑器用于删除面片
+	ids = dynamic_cast<vtkIdTypeArray*>(extractPolyDataGeometry->GetOutput()->GetCellData()->GetArray("OriginalCellId"));
+	//更新框选部分
+	mapper->SetInputConnection(extractPolyDataGeometry->GetOutputPort());
+	mapper->ScalarVisibilityOff();
+
+	actor->GetProperty()->SetColor(1, 0, 0);
+	actor->GetProperty()->SetPointSize(5);
+	actor->GetProperty()->SetRepresentationToWireframe();
+	
+	r->AddActor(actor);
+	cout << r->GetActors()->GetNumberOfItems() << endl;
+}
+
+void LayerEditor::vtkHightLightCallback::SetCurrentLayer(vtkPolyData* l)
+{
+	cur = l;
+}
+
+void LayerEditor::vtkHightLightCallback::SetRenderer(vtkRenderer* input)
+{
+	r = input;
+	mapper = vtkSmartPointer<vtkDataSetMapper>::New();
+	actor = vtkSmartPointer<vtkActor>::New();
+	actor->SetMapper(mapper);
+}
+
+vtkIdTypeArray* LayerEditor::vtkHightLightCallback::GetSelectedIds()
+{
+	return ids;
 }

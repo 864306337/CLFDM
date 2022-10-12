@@ -174,6 +174,12 @@ void MainWindow::aboutSlot()
 
 void MainWindow::editLayerSlot()
 {
+	polyDataStorage = PolyDataStorage::GetInstance();
+	if (!polyDataStorage->GetCurveLayers())
+	{
+		QMessageBox::warning(this,"warning","do curve slice first please!");
+		return;
+	}
 	LayerEditor* layerEditor = new LayerEditor(this);
 	layerEditor->show();
 }
