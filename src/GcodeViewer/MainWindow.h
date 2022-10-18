@@ -1,8 +1,9 @@
 #pragma once
 #include <QMainWindow>
+
 #include <QVTKOpenGLNativeWidget.h>
 #include <vtkRendererCollection.h>
-#include "ui_MainWindow.h"
+
 #include <QFileDialog>
 #include <QDialog>
 #include <QMessageBox>
@@ -10,24 +11,11 @@
 #include <QMdiSubWindow>
 #include <QVTKOpenGLNativeWidget.h>
 #include <RenderWindow.h>
-
-#include "QToolKit.h"
-#include <ToolKitManager.h>
-
-#include "Actor.h"
-#include "FileReader.h"
-#include "Window.h"
-#include "Animation.h"
-#include "SliceFilter.h"
-#include "PathPlanningFilter.h"
-#include "SupportStructurePlane.h"
-#include "PlaneSlicer.h"
-#include "GcodeWriter.h"
-#include "PolyDataStorage.h"
-#include "Settings.h"
 #include <QMainTabWidget.h>
 #include <QStatusWidget.h>
-#include "LayerEditor.h"
+#include <ToolKitManager.h>
+
+#include "QToolKit.h"
 
 namespace Ui {
 	class MainWindow;
@@ -40,6 +28,13 @@ class MainWindow : public QMainWindow
 public:
 	MainWindow(QWidget *parent = Q_NULLPTR);
 	~MainWindow();
+
+	Ui::MainWindow *ui;			//主界面ui
+
+	/*
+	@brief 信息栏输出
+	*/
+	void LOG(QString s);
 
 	/*
 	* @brief 更新渲染窗口
@@ -114,7 +109,6 @@ private:
 	void paintEvent(QPaintEvent* event);
 
 private:
-	Ui::MainWindow *ui;							//主界面ui
 	QVTKOpenGLNativeWidget* qvtkWidget;			//渲染窗口控件
 
 	RenderWindow* renderWindow;					//渲染窗口
