@@ -263,14 +263,61 @@ void MainWindow::paintEvent(QPaintEvent* event)
 
 void MainWindow::openFileSlot()
 {
-	QString filename = QFileDialog::getOpenFileName(this, tr("Open Stl File"), "D:/", tr("Model(*.stl);;All File(*.*)"));
+	
+	QString filename = QFileDialog::getOpenFileName(this, tr("Open File"), "D:/", tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
+	QFileInfo fileInfo(filename);
 	if (filename.isEmpty())
 	{
 		QMessageBox::warning(this, "Warning!", "Failed to open stl file");
 	}
 	else
 	{
-		FileReader *reader = new FileReader();
+		QString fileSuffix = fileInfo.suffix();
+
+		if (fileSuffix == "stl")
+		{
+			STLReader* reader = new STLReader(filename.toStdString());
+			reader->read();
+
+			polyDataStorage = PolyDataStorage::GetInstance();
+			polyDataStorage->Add(reader->GetPolyData());
+
+			this->Render(0);
+
+			setting->SetEnableToolkit(true);
+			setting->SetEnableSlicer(true);
+		}
+		else if (fileSuffix == "obj")
+		{
+			OBJReader* reader = new OBJReader(filename.toStdString());
+			reader->read();
+
+			polyDataStorage = PolyDataStorage::GetInstance();
+			polyDataStorage->Add(reader->GetPolyData());
+
+			this->Render(0);
+
+			setting->SetEnableToolkit(true);
+			setting->SetEnableSlicer(true);
+		}
+		else if (fileSuffix == "ply")
+		{
+			PLYReader* reader = new PLYReader(filename.toStdString());
+			reader->read();
+
+			polyDataStorage = PolyDataStorage::GetInstance();
+			polyDataStorage->Add(reader->GetPolyData());
+
+			this->Render(0);
+
+			setting->SetEnableToolkit(true);
+			setting->SetEnableSlicer(true);
+		}
+		else
+		{ 
+			cout << "Failed to Open File! Only Support .stl / .obj / .pyl !" << endl;
+		}
+		/*FileReader *reader = new FileReader();
 		reader->SetFileName(filename.toStdString());
 		reader->StlRead();
 		
@@ -280,7 +327,9 @@ void MainWindow::openFileSlot()
 		this->Render(0);
 
 		setting->SetEnableToolkit(true);
-		setting->SetEnableSlicer(true);
+		setting->SetEnableSlicer(true);*/
+
+
 	}
 }
 

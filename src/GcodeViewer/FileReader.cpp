@@ -4,8 +4,6 @@
 FileReader::FileReader()
 {
 	fileName = "";
-	stlReader = vtkSTLReader::New();
-	stlWriter = vtkSTLWriter::New();
 	polyData = vtkPolyData::New();
 	actor = vtkActor::New();
 	gcodeWriter = "";
@@ -17,8 +15,6 @@ FileReader::FileReader()
 FileReader::FileReader(std::string fileName)
 {
 	this->fileName = fileName;
-	stlReader = vtkSTLReader::New();
-	stlWriter = vtkSTLWriter::New();
 	polyData = vtkPolyData::New();
 	actor = vtkActor::New();
 	gcodeWriter = "";
@@ -40,45 +36,18 @@ void FileReader::SetOutputFileName(std::string fileName)
 	this->outputFileName = fileName;
 }
 
-bool FileReader::StlRead()
+bool FileReader::read()
 {
-	stlReader->SetFileName(fileName.c_str());
-	stlReader->Update();
-	//计算包围盒，然后位移，结果存入polyData
-	vtkPolyData* temp = stlReader->GetOutput();
-	double* bounds = temp->GetBounds();
-	double x = bounds[0] + (bounds[1] - bounds[0]) / 2;
-	double y = bounds[2] + (bounds[3] - bounds[2]) / 2;
-	double z = bounds[4];
-	double center[3] = { -x,-y,-z + step};
-	vtkTransform* trans = vtkTransform::New();
-	trans->Translate(center);
-	trans->Update();
-	//平移到坐标原点
-	vtkTransformPolyDataFilter* transFilter = vtkTransformPolyDataFilter::New();
-	transFilter->SetInputData(temp);
-	transFilter->SetTransform(trans);
-	transFilter->Update();
-	this->polyData = transFilter->GetOutput();
-	return true;
+	cout << "Wrong File Fromat! Only Support .stl / .obj / .ply " << endl;
+
+	return 0;
 }
 
-bool FileReader::StlWrite(vtkPolyData* output)
+bool FileReader::write()
 {
-	stlWriter->SetFileName(outputFileName.c_str());
-	stlWriter->SetInputData(output);
-	stlWriter->SetFileTypeToBinary();
-	stlWriter->Write();
-	return true;
-}
+	cout << "Wrong File Fromat! Only Support .stl / .obj / .ply " << endl;
 
-bool FileReader::StlWrite(std::string outfilename, vtkPolyData* output)
-{
-	stlWriter->SetFileName(outfilename.c_str());
-	stlWriter->SetInputData(output);
-	stlWriter->SetFileTypeToBinary();
-	stlWriter->Write();
-	return true;
+	return 0;
 }
 
 bool FileReader::GcodeRead()
@@ -118,13 +87,6 @@ bool FileReader::GcodeRead()
 	return true;
 }
 
-
-
-vtkSTLReader* FileReader::GetReader()
-{
-	return stlReader;
-}
-
 vtkPolyData* FileReader::GetPolyData()
 {
 	return polyData;
@@ -132,11 +94,6 @@ vtkPolyData* FileReader::GetPolyData()
 
 vtkActor* FileReader::GetActor()
 {
-	this->StlRead();
-	vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
-	mapper->SetInputConnection(stlReader->GetOutputPort());
-	actor->SetMapper(mapper);
-	actor->GetProperty()->SetColor(0.825, 0.825, 0.825);
 	return actor;
 }
 
@@ -208,4 +165,117 @@ void FileReader::GCommands(char* command)
 	default:
 		break;
 	}
+}
+
+
+/************************ STLReader *****************************/
+
+STLReader::STLReader()
+{
+	fileName = "";
+}
+
+STLReader::STLReader(std::string fileName)
+{
+	this->fileName = fileName;
+	stlReader = vtkSTLReader::New();
+	stlWriter = vtkSTLWriter::New();
+}
+
+bool STLReader::read()
+{
+	stlReader->SetFileName(fileName.c_str());
+	stlReader->Update();
+	//计算包围盒，然后位移，结果存入polyData
+	vtkPolyData* temp = stlReader->GetOutput();
+	double* bounds = temp->GetBounds();
+	double x = bounds[0] + (bounds[1] - bounds[0]) / 2;
+	double y = bounds[2] + (bounds[3] - bounds[2]) / 2;
+	double z = bounds[4];
+	double center[3] = { -x,-y,-z + this->GetSupportStep() };
+	vtkTransform* trans = vtkTransform::New();
+	trans->Translate(center);
+	trans->Update();
+	//平移到坐标原点
+	vtkTransformPolyDataFilter* transFilter = vtkTransformPolyDataFilter::New();
+	transFilter->SetInputData(temp);
+	transFilter->SetTransform(trans);
+	transFilter->Update();
+	polyData = transFilter->GetOutput();
+	return true;
+}
+
+/************************ OBJReader *****************************/
+
+OBJReader::OBJReader()
+{
+	this->fileName = "";
+}
+
+OBJReader::OBJReader(std::string fileName)
+{
+	this->fileName = fileName;
+	objReader = vtkOBJReader::New();
+	objWriter = vtkOBJWriter::New();
+}
+
+bool OBJReader::read()
+{
+	objReader->SetFileName(fileName.c_str());
+	objReader->Update();
+	//计算包围盒，然后位移，结果存入polyData
+	vtkPolyData* temp = objReader->GetOutput();
+	double* bounds = temp->GetBounds();
+	double x = bounds[0] + (bounds[1] - bounds[0]) / 2;
+	double y = bounds[2] + (bounds[3] - bounds[2]) / 2;
+	double z = bounds[4];
+	double center[3] = { -x,-y,-z + this->GetSupportStep() };
+	vtkTransform* trans = vtkTransform::New();
+	trans->Translate(center);
+	trans->Update();
+	//平移到坐标原点
+	vtkTransformPolyDataFilter* transFilter = vtkTransformPolyDataFilter::New();
+	transFilter->SetInputData(temp);
+	transFilter->SetTransform(trans);
+	transFilter->Update();
+	polyData = transFilter->GetOutput();
+	return true;
+}
+
+
+/************************ PLYReader *****************************/
+
+PLYReader::PLYReader()
+{
+	this->fileName = "";
+}
+
+PLYReader::PLYReader(std::string fileName)
+{
+	this->fileName = fileName;
+	plyReader = vtkPLYReader::New();
+	plyWriter = vtkPLYWriter::New();
+}
+
+bool PLYReader::read()
+{
+	plyReader->SetFileName(fileName.c_str());
+	plyReader->Update();
+	//计算包围盒，然后位移，结果存入polyData
+	vtkPolyData* temp = plyReader->GetOutput();
+	double* bounds = temp->GetBounds();
+	double x = bounds[0] + (bounds[1] - bounds[0]) / 2;
+	double y = bounds[2] + (bounds[3] - bounds[2]) / 2;
+	double z = bounds[4];
+	double center[3] = { -x,-y,-z + this->GetSupportStep() };
+	vtkTransform* trans = vtkTransform::New();
+	trans->Translate(center);
+	trans->Update();
+	//平移到坐标原点
+	vtkTransformPolyDataFilter* transFilter = vtkTransformPolyDataFilter::New();
+	transFilter->SetInputData(temp);
+	transFilter->SetTransform(trans);
+	transFilter->Update();
+	polyData = transFilter->GetOutput();
+	return true;
 }

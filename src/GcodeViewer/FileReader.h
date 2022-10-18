@@ -3,6 +3,10 @@
 #include<fstream>
 #include<vtkSTLReader.h>
 #include<vtkSTLWriter.h>
+#include<vtkOBJReader.h>
+#include<vtkOBJWriter.h>
+#include<vtkPLYReader.h>
+#include<vtkPLYWriter.h>
 #include<vtkPolyData.h>
 #include<vtkActor.h>
 #include <vtkDoubleArray.h>
@@ -21,16 +25,14 @@ public:
 	void SetFileName(std::string fileName);
 	//设置输出文件名，支持STL文件
 	void SetOutputFileName(std::string fileName);
-	//执行STL文件读取命令
-	bool StlRead();
-	//执行STL文件输出命令
-	bool StlWrite(vtkPolyData* output);
-	//执行STL文件输出命令
-	bool StlWrite(std::string outfilename, vtkPolyData* output);
 	//执行Gcode文件读取命令，读取顶点坐标和法向量
 	bool GcodeRead();
 
-	vtkSTLReader* GetReader();
+	// 执行读取文件
+	virtual bool read();
+	// 执行输出文件
+	virtual bool write();
+
 	vtkPolyData* GetPolyData();
 	vtkActor* GetActor();
 	//获取XYZ轴坐标值
@@ -44,17 +46,54 @@ public:
 protected:
 	void GCommands(char* command);
 
-private:
+protected:
 	std::string fileName;
 	std::string outputFileName;
-	vtkSTLReader* stlReader;
-	vtkSTLWriter* stlWriter;
-	std::string gcodeWriter;
 	vtkPolyData* polyData;
+
+private:
+	std::string gcodeWriter;
+	
 	vtkActor* actor;
 
 	vtkPoints* gcodePoints;
 	vtkDoubleArray* gcodeRotates;
 
 	double step = 0; //模型垫高的高度
+};
+
+class STLReader : public FileReader
+{
+public:
+	STLReader();
+	STLReader(std::string fileName);
+	virtual bool read();
+
+private:
+	vtkSTLReader* stlReader;
+	vtkSTLWriter* stlWriter;
+};
+
+class OBJReader : public FileReader
+{
+public:
+	OBJReader();
+	OBJReader(std::string fileName);
+	virtual bool read();
+
+private:
+	vtkOBJReader* objReader;
+	vtkOBJWriter* objWriter;
+};
+
+class PLYReader : public FileReader
+{
+public:
+	PLYReader();
+	PLYReader(std::string fileName);
+	virtual bool read();
+
+private:
+	vtkPLYReader* plyReader;
+	vtkPLYWriter* plyWriter;
 };
