@@ -116,6 +116,7 @@ private:
 private:
 	Ui::MainWindow *ui;							//主界面ui
 	QVTKOpenGLNativeWidget* qvtkWidget;			//渲染窗口控件
+	QTextCodec* coder;
 
 	RenderWindow* renderWindow;					//渲染窗口
 	QMainTabWidget* mainTabWidget;				//控制选项卡

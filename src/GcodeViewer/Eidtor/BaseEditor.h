@@ -4,6 +4,7 @@
 #include <QSlider>
 #include <QVTKOpenGLNativeWidget.h>
 #include <QFormLayout>
+#include <QGridLayout>
 #include <QDialog>
 #include <QSpinBox>
 #include <QPushButton>

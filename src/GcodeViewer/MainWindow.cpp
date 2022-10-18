@@ -8,6 +8,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
 	setting = Settings::GetInstance();
 	toolkitManager = ToolKitManager::GetInstance();
+	coder = QTextCodec::codecForName("GBK");
 
 	/*********************** 生成UI界面 *********************************/
 	ui->setupUi(this);
@@ -21,6 +22,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 	/*********************** 3D显示区部分 *******************************/
 	qvtkWidget = new QVTKOpenGLNativeWidget(); 
+	qvtkWidget->setMinimumSize(600, 400);
 	renderWindow = new RenderWindow();
 	qvtkWidget->setRenderWindow(renderWindow->Get());
 	QGridLayout* displayGrid = new QGridLayout(ui->displayFrame);
@@ -77,6 +79,7 @@ void MainWindow::translateSlot()
 {
 	QToolKit* translateTool = new QToolKit(this, "TranslateTool");
 	translateTool->show();
+	Render();
 }
 
 void MainWindow::scaleSlot()
@@ -177,7 +180,7 @@ void MainWindow::editLayerSlot()
 	polyDataStorage = PolyDataStorage::GetInstance();
 	if (!polyDataStorage->GetCurveLayers())
 	{
-		QMessageBox::warning(this,"warning","do curve slice first please!");
+		QMessageBox::warning(this, "Warning",coder->toUnicode("请先执行曲面切片"));
 		return;
 	}
 	LayerEditor* layerEditor = new LayerEditor(this);

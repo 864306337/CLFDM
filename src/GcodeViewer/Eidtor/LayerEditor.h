@@ -11,17 +11,14 @@
 #include <vtkAreaPicker.h>
 #include <vtkCallbackCommand.h>
 #include <vtkCommand.h>
-#include <vtkProp3DCollection.h>
 #include <vtkExtractPolyDataGeometry.h>
 #include <vtkPlanes.h>
 #include <vtkDataSetMapper.h>
-#include <vtkCellIterator.h>
-#include <vtkCellArray.h>
-#include <vtkCellLocator.h>
 #include <vtkIdFilter.h>
 #include <vtkIdTypeArray.h>
 #include <vtkFillHolesFilter.h>
 #include <vtkSmoothPolyDataFilter.h>
+#include <vtkAppendPolyData.h>
 
 //创建切片编辑对话框
 class LayerEditor : public QDialog, public BaseEditor
@@ -31,6 +28,8 @@ class LayerEditor : public QDialog, public BaseEditor
 public:
 	LayerEditor(QWidget* parent = nullptr);
 	~LayerEditor();
+
+	void reject();
 
 public slots:
 	//层号更改后重新渲染
@@ -43,6 +42,8 @@ public slots:
 	void fillHoleSlot();
 	//平滑
 	void smoothSlot();
+	//确认修改并将结果存入显示数据缓存中
+	void Complete();
 public:
 	//定义回调函数——区域选择然后高亮
 	class vtkHightLightCallback : public vtkCommand
@@ -65,7 +66,8 @@ protected:
 	//初始化界面
 	void SetupUI();
 	//初始化场景
-	void SetupScene();								
+	void SetupScene();	
+	
 
 private:
 	QLabel* label;									//信息标签
@@ -87,7 +89,6 @@ private:
 	vtkRenderer* renderer;							//渲染器
 	vtkGenericOpenGLRenderWindow* renderWindow;		//渲染窗口
 	vtkRenderWindowInteractor* iren;				//交互器
-	vtkInteractorStyleTrackball* ball;				//交互类型
 	vtkInteractorStyleRubberBandPick* pick;			//交互类型
 	vtkAreaPicker* picker;							//区域拾取器
 	vtkSmartPointer<vtkHightLightCallback> callback;//回调函数

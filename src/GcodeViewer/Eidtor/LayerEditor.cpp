@@ -1,4 +1,5 @@
 #include "LayerEditor.h"
+#include "MainWindow.h"
 
 
 LayerEditor::LayerEditor(QWidget* parent) : QDialog(parent)
@@ -16,7 +17,17 @@ LayerEditor::LayerEditor(QWidget* parent) : QDialog(parent)
 
 LayerEditor::~LayerEditor()
 {
+	actors->Delete();
+	renderer->Delete();
+	renderWindow->Delete();
+	pick->Delete();
+	picker->Delete();
+}
 
+void LayerEditor::reject()
+{
+	Complete();
+	QDialog::reject();
 }
 
 void LayerEditor::layerChangedSlot(int value)
@@ -24,13 +35,6 @@ void LayerEditor::layerChangedSlot(int value)
 	auto slider = qobject_cast<RangeSlider*>(sender());
 	int lower = slider->GetLowerValue();
 	int upper = slider->GetUpperValue();
-	//清空现有Actor
-	/*auto as = renderer->GetActors();
-	as->InitTraversal();
-	for (int i = 0; i < as->GetNumberOfItems(); i++)
-	{
-		renderer->RemoveActor(as->GetNextActor());
-	}*/
 	renderer->RemoveAllViewProps();
 	//重新加入新的Actor
 	actors->InitTraversal();
@@ -49,12 +53,6 @@ void LayerEditor::singleLayerSlot(int value)
 {
 	curId = value - 1;
 	//清空现有Actor
-	/*auto as = renderer->GetActors();
-	as->InitTraversal();
-	for (int i = 0; i < as->GetNumberOfItems(); i++)
-	{
-		renderer->RemoveActor(as->GetNextActor());
-	}*/
 	renderer->RemoveAllViewProps();
 	renderWindow->Render();
 	//重新加入新的Actor
@@ -138,7 +136,7 @@ void LayerEditor::SetupUI()
 	this->setMinimumSize(512, 512);
 	this->setBaseSize(600, 500);
 	//创建描述标签
-	label = new QLabel(coder->toUnicode("切片编辑器"));
+	label = new QLabel(coder->toUnicode("切片编辑器（按R键切换 浏览模式 和 框选模式）"));
 	//初始化场景
 	SetupScene();
 	//创建一个VTK窗口
@@ -182,18 +180,32 @@ void LayerEditor::SetupUI()
 	//创建平滑按钮
 	smoothButton = new QPushButton(coder->toUnicode("曲面平滑"));
 	//调整布局
-	QFormLayout* layout = new QFormLayout();
-	layout->addRow(label);
-	layout->addRow(vtkwidget);
-	layout->addRow(layerLabel);
-	layout->addRow(rangeSlider);
-	layout->addRow(coder->toUnicode("低层："),lowwerBox);
-	layout->addRow(coder->toUnicode("高层："), upperBox);
-	layout->addRow(coder->toUnicode("单层："), singleLayerBox);
-	layout->addWidget(deleteButton);
-	layout->addWidget(fillHoleButton);
-	layout->addWidget(smoothButton);
-	this->setLayout(layout);
+	QGridLayout* layout = new QGridLayout(this);
+	layout->addWidget(label, 0, 0);
+	layout->addWidget(vtkwidget, 1, 0);
+	layout->addWidget(layerLabel, 2, 0);
+	layout->addWidget(rangeSlider, 3, 0);
+	QHBoxLayout* hbox1 = new QHBoxLayout();
+	hbox1->addWidget(new QLabel(coder->toUnicode("低层：")), 1);
+	hbox1->addWidget(lowwerBox, 1);
+	hbox1->addSpacing(2);
+	layout->addLayout(hbox1, 4, 0);
+	QHBoxLayout* hbox2 = new QHBoxLayout();
+	hbox2->addWidget(new QLabel(coder->toUnicode("高层：")), 1);
+	hbox2->addWidget(upperBox, 1);
+	hbox2->addSpacing(2);
+	layout->addLayout(hbox2, 5, 0);
+	QHBoxLayout* hbox3 = new QHBoxLayout();
+	hbox3->addWidget(new QLabel(coder->toUnicode("指定层：")), 1);
+	hbox3->addWidget(singleLayerBox, 1);
+	hbox3->addSpacing(2);
+	layout->addLayout(hbox3, 6, 0);
+	QHBoxLayout* hbox4 = new QHBoxLayout();
+	hbox4->addWidget(deleteButton, 1);
+	hbox4->addWidget(fillHoleButton, 1);
+	hbox4->addWidget(smoothButton, 1);
+	layout->addLayout(hbox4, 7, 0);
+	//this->setLayout(layout);
 
 	//绑定槽函数
 	QObject::connect(rangeSlider, SIGNAL(lowerValueChanged(int)), lowwerBox, SLOT(setValue(int)));
@@ -206,6 +218,7 @@ void LayerEditor::SetupUI()
 	QObject::connect(deleteButton, SIGNAL(clicked()), this, SLOT(deleteSlot()));
 	QObject::connect(fillHoleButton, SIGNAL(clicked()), this, SLOT(fillHoleSlot()));
 	QObject::connect(smoothButton, SIGNAL(clicked()), this, SLOT(smoothSlot()));
+
 }
 
 void LayerEditor::SetupScene()
@@ -240,6 +253,21 @@ void LayerEditor::SetupScene()
 	callback->SetCurrentLayer(layers->GetNextItem());
 	callback->SetRenderer(renderer);
 	picker->AddObserver(vtkCommand::EndPickEvent, callback);
+}
+
+void LayerEditor::Complete()
+{
+	polyDataStorage->Add(layers);
+	vtkSmartPointer<vtkAppendPolyData> append = vtkSmartPointer<vtkAppendPolyData>::New();
+	layers->InitTraversal();
+	for (int i = 0; i < layers->GetNumberOfItems(); i++)
+	{
+		append->AddInputData(layers->GetNextItem());
+	}
+	append->Update();
+	polyDataStorage->Add(append->GetOutput());
+	MainWindow* mw = qobject_cast<MainWindow*>(this->parentWidget());
+	mw->Render();
 }
 
 void LayerEditor::vtkHightLightCallback::Execute(vtkObject* caller, unsigned long, void*)
