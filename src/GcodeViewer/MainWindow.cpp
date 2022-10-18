@@ -14,7 +14,7 @@
 #include "PolyDataStorage.h"
 #include "Settings.h"
 #include "LayerEditor.h"
-
+#include "Logging.h"
 
 
 static MainWindow* mw;
@@ -31,6 +31,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 	// 窗口指针
 	mw = this;
+	logging_init(this);
 
 	/*********************** 3D显示区部分 *******************************/
 	qvtkWidget = new QVTKOpenGLNativeWidget(); 
@@ -82,7 +83,7 @@ MainWindow::~MainWindow()
 // 信息栏输出内容
 void MainWindow::LOG(QString s)
 {
-	ui->plainTextEdit_main_outputZone->appendPlainText("Hello Wold!");
+	ui->plainTextEdit_main_outputZone->appendPlainText(s);
 }
 
 
