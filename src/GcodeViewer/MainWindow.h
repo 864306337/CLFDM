@@ -34,7 +34,7 @@ public:
 	/*
 	@brief 信息栏输出
 	*/
-	void LOG(QString s);
+	void LOG(string s);
 
 	/*
 	* @brief 更新渲染窗口

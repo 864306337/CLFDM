@@ -5,6 +5,7 @@
 
 #include "PolyDataStorage.h"
 #include "Settings.h"
+#include "Logging.h"
 
 using namespace std;
 

@@ -26,6 +26,7 @@ SliceFunction::~SliceFunction()
 
 void SliceFunction::Execute()
 {
+	LOG("¿ªÊ¼ÇĞÆ¬...");
 	switch (GetIndex())
 	{
 	case UniformSlicer:
@@ -42,6 +43,7 @@ void SliceFunction::Execute()
 		break;
 	}
 	setting->SetEnablePlanner(true);
+	LOG("½áÊøÇĞÆ¬...");
 	return;
 }
 

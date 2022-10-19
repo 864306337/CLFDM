@@ -1,8 +1,9 @@
 #pragma once
+#include <string>
 
-#include <MainWindow.h>
+class MainWindow;
 
 void logging_init(MainWindow* mwin);
 
-void LOG(QString str);
+void LOG(std::string str);
 

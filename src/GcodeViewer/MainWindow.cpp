@@ -48,7 +48,7 @@ MainWindow::MainWindow(QWidget *parent)
 	mainTabWidget = ui->controlWidget;
 
 	/********************** 输出栏部分 ******************************/
-	ui->plainTextEdit_main_outputZone->appendPlainText("Hello Wold!");
+	ui->plainTextEdit_main_outputZone->appendPlainText(coder->toUnicode("准备就绪"));
 
 	/********************** 进度条栏 *******************************/
 	// 显示进度
@@ -68,7 +68,7 @@ MainWindow::MainWindow(QWidget *parent)
 	ui->statusBar->addPermanentWidget(labTitle);
 	
 	// 显示临时消息
-	ui->statusBar->showMessage("Hello World", 5000);
+	ui->statusBar->showMessage(coder->toUnicode("准备就绪"), 5000);
 
 	//---------------------连接QAction和槽函数-------------------
 	ConnectActionAndSlot();
@@ -83,9 +83,9 @@ MainWindow::~MainWindow()
 // MainWindow 初始化过程
 
 // 信息栏输出内容
-void MainWindow::LOG(QString s)
+void MainWindow::LOG(string s)
 {
-	ui->plainTextEdit_main_outputZone->appendPlainText(s);
+	ui->plainTextEdit_main_outputZone->appendPlainText(coder->toUnicode(s.c_str()));
 }
 
 
@@ -309,6 +309,7 @@ void MainWindow::openFileSlot()
 
 			setting->SetEnableToolkit(true);
 			setting->SetEnableSlicer(true);
+			LOG("成功打开STL三维模型");
 		}
 		else if (fileSuffix == "obj")
 		{
@@ -322,6 +323,7 @@ void MainWindow::openFileSlot()
 
 			setting->SetEnableToolkit(true);
 			setting->SetEnableSlicer(true);
+			LOG("成功打开OBJ三维模型");
 		}
 		else if (fileSuffix == "ply")
 		{
@@ -335,6 +337,7 @@ void MainWindow::openFileSlot()
 
 			setting->SetEnableToolkit(true);
 			setting->SetEnableSlicer(true);
+			LOG("成功打开PLY三维模型");
 		}
 		else
 		{
