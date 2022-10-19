@@ -1,6 +1,23 @@
 #include "MainWindow.h"
-
+#include "ui_MainWindow.h"
 #include "QToolKit.h"
+
+#include "Actor.h"
+#include "FileReader.h"
+#include "Window.h"
+#include "Animation.h"
+#include "SliceFilter.h"
+#include "PathPlanningFilter.h"
+#include "SupportStructurePlane.h"
+#include "PlaneSlicer.h"
+#include "GcodeWriter.h"
+#include "PolyDataStorage.h"
+#include "Settings.h"
+#include "LayerEditor.h"
+#include "Logging.h"
+
+
+static MainWindow* mw;
 
 MainWindow::MainWindow(QWidget *parent)
 	: QMainWindow(parent)
@@ -13,12 +30,9 @@ MainWindow::MainWindow(QWidget *parent)
 	/*********************** 生成UI界面 *********************************/
 	ui->setupUi(this);
 
-	//ui->displayFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
-	//ui->statusFrame->setStyleSheet("QWidget{background:#ff0000;}QWidget:hover{background:#00ff00;}");
-	//ui->gridLayout->setColumnStretch(0, 6);
-	//ui->gridLayout->setColumnStretch(1, 4);
-	//ui->gridLayout->setRowStretch(0, 9);
-	//ui->gridLayout->setRowStretch(1, 1);
+	// 窗口指针
+	mw = this;
+	logging_init(this);
 
 	/*********************** 3D显示区部分 *******************************/
 	qvtkWidget = new QVTKOpenGLNativeWidget(); 
@@ -67,6 +81,12 @@ MainWindow::~MainWindow()
 }
 
 // MainWindow 初始化过程
+
+// 信息栏输出内容
+void MainWindow::LOG(QString s)
+{
+	ui->plainTextEdit_main_outputZone->appendPlainText(s);
+}
 
 
 void MainWindow::rotateSlot()
@@ -263,15 +283,18 @@ void MainWindow::paintEvent(QPaintEvent* event)
 
 void MainWindow::openFileSlot()
 {
-	
+	// 获取需要打开的文件
 	QString filename = QFileDialog::getOpenFileName(this, tr("Open File"), "D:/", tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
 	QFileInfo fileInfo(filename);
+
+	// 判断文件是否读取成功
 	if (filename.isEmpty())
 	{
-		QMessageBox::warning(this, "Warning!", "Failed to open stl file");
+		QMessageBox::warning(this, "Warning!", "Failed to open file");
 	}
 	else
 	{
+		// 判断文件后缀
 		QString fileSuffix = fileInfo.suffix();
 
 		if (fileSuffix == "stl")
@@ -314,20 +337,9 @@ void MainWindow::openFileSlot()
 			setting->SetEnableSlicer(true);
 		}
 		else
-		{ 
-			cout << "Failed to Open File! Only Support .stl / .obj / .pyl !" << endl;
+		{
+			QMessageBox::warning(this, "Warning!", "Failed to Open File! Only Support .stl / .obj / .pyl !");
 		}
-		/*FileReader *reader = new FileReader();
-		reader->SetFileName(filename.toStdString());
-		reader->StlRead();
-		
-		polyDataStorage = PolyDataStorage::GetInstance();
-		polyDataStorage->Add(reader->GetPolyData());
-
-		this->Render(0);
-
-		setting->SetEnableToolkit(true);
-		setting->SetEnableSlicer(true);*/
 
 
 	}

@@ -16,6 +16,8 @@
 #include <vtkTransform.h>
 #include <vtkTransformPolyDataFilter.h>
 
+#include <Logging.h>
+
 class FileReader {
 public:
 	FileReader();
