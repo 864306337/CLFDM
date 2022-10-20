@@ -1,5 +1,9 @@
 #include "SupportFunction.h"
 
+#include "QtConcurrent/qtconcurrentrun.h"
+
+#include "Logging.h"
+
 SupportFunction::SupportFunction()
 {
 	setting = Settings::GetInstance();
@@ -42,16 +46,17 @@ SupportFunction::~SupportFunction()
 
 void SupportFunction::Execute()
 {
+	LOG("开始生成支撑结构......");
 	switch (GetIndex())
 	{
 	case PlaneSupport:
 	{
-		ExecutePlane();
+		QtConcurrent::run(this, &SupportFunction::ExecutePlane);
 		break;
 	}
 	case GridSupport:
 	{
-		ExecuteGrid();
+		QtConcurrent::run(this, &SupportFunction::ExecuteGrid);
 		break;
 	}
 	default:

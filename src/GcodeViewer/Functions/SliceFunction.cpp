@@ -1,5 +1,7 @@
 #include "SliceFunction.h"
 
+#include "QtConcurrent/qtconcurrentrun.h"
+
 SliceFunction::SliceFunction()
 {
 	this->setting = Settings::GetInstance();
@@ -24,6 +26,11 @@ SliceFunction::~SliceFunction()
 	delete slicer;
 }
 
+void algorithm()
+{
+	
+}
+
 void SliceFunction::Execute()
 {
 	LOG("开始切片...");
@@ -31,19 +38,20 @@ void SliceFunction::Execute()
 	{
 	case UniformSlicer:
 	{
-		ExecuteUniformSlicer();
+		// ExecuteUniformSlicer();
+		QtConcurrent::run(this, &SliceFunction::ExecuteUniformSlicer);
 		break;
 	}
 	case VariableSlicer:
 	{
-		ExecuteVariableSlicer();
+		QtConcurrent::run(this, &SliceFunction::ExecuteVariableSlicer);
 		break;
 	}
 	default:
 		break;
 	}
 	setting->SetEnablePlanner(true);
-	LOG("结束切片...");
+	
 	return;
 }
 
@@ -69,6 +77,8 @@ void SliceFunction::ExecuteUniformSlicer()
 	//存储结果
 	polyDataStorage->SetCurveLayers(slicer->GetResultLayers());
 	polyDataStorage->Add(slicer->GetResultLayersData());
+
+	LOG("结束切片...");
 }
 
 void SliceFunction::ExecuteVariableSlicer()

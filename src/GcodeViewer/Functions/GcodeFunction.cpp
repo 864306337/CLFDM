@@ -1,7 +1,10 @@
 #include "GcodeFunction.h"
+#include "QtConcurrent/qtconcurrentrun.h"
+#include "Logging.h"
 
 GcodeFunction::GcodeFunction()
 {
+	gcode = new GcodeWriter;
 	setting = Settings::GetInstance();
 	SetTypeName("生成Gcode文件");
 	SetFirstButtonName("生成Gcode");
@@ -30,6 +33,7 @@ GcodeFunction::~GcodeFunction()
 
 void GcodeFunction::Execute()
 {
+	LOG("开始保存gcode文件......");
 	QString filename = QFileDialog::getSaveFileName(nullptr, QObject::tr("Save Gcode File"), "D:/", QObject::tr("Gcode(*.gcode)"));
 	if (filename.isEmpty())
 	{
@@ -37,7 +41,9 @@ void GcodeFunction::Execute()
 		return;
 	}
 	setting->add("Gcode文件路径", filename.toStdString());
-	if (ExecuteGcodeWriter())
+
+	QFuture<bool> res = QtConcurrent::run(this, &GcodeFunction::ExecuteGcodeWriter);
+	if (res.result())
 	{
 		QMessageBox::warning(nullptr, "Success!", "Generate Gcode Done!");
 	}

@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "ui_MainWindow.h"
 #include "QToolKit.h"
+#include "QtConcurrent/qtconcurrentrun.h"
 
 #include "Actor.h"
 #include "FileReader.h"
@@ -53,7 +54,6 @@ MainWindow::MainWindow(QWidget *parent)
 	/********************** 进度条栏 *******************************/
 	// 显示进度
 	ui->progressBar_main->setValue(0);  // 初始设置为 0
-
 
 	/********************* 状态显示栏 ******************************/
 	// 固定状态栏高度

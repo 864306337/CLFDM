@@ -1,6 +1,9 @@
 #include "PathFunction.h"
 
 #include "MainWindow.h"
+#include "QtConcurrent/qtconcurrentrun.h"
+
+#include "Logging.h"
 
 PathFunction::PathFunction()
 {
@@ -38,16 +41,17 @@ void PathFunction::UpdateParameter(int index, double value)
 //TODO:增加了路径规划器后，需要增加if else语句
 void PathFunction::Execute()
 {
+	LOG("开始路径规划......");
 	switch (GetIndex())
 	{
 	case UniformPlanner:
 	{
-		ExecuteUniformPlanner();
+		QtConcurrent::run(this, &PathFunction::ExecuteUniformPlanner);
 		break;
 	}
 	case VariablePlanner:
 	{
-		ExecuteVariablePlanner();
+		QtConcurrent::run(this, &PathFunction::ExecuteVariablePlanner);
 		break;
 	}
 	default:
