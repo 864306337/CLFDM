@@ -57,7 +57,7 @@ void PathFunction::Execute()
 	default:
 		break;
 	}
-	setting->SetEnableSupport(true);
+	
 	return;
 }
 
@@ -80,9 +80,13 @@ void PathFunction::ExecuteUniformPlanner()
 	polyDataStorage->SetCurvePaths(path->GetPathsPolyData());
 	polyDataStorage->SetCurveData(path->GetPrintPaths());
 	polyDataStorage->Add(path->GetOutputData());
+
+	setting->SetEnableSupport(true);
 }
 
 void PathFunction::ExecuteVariablePlanner()
 {
+	setting->SetEnableSupport(true);
+
 	return;
 }

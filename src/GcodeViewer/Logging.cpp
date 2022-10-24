@@ -13,3 +13,9 @@ void LOG(string str)
 	mw->LOG(str);
 }
 
+
+void setProgressBar(int val)
+{
+	progressValue = val;
+}
+

@@ -1,6 +1,9 @@
 #include "SliceFunction.h"
 
-#include "QtConcurrent/qtconcurrentrun.h"
+#include <QTime>
+#include <QtConcurrent>
+
+#include "Logging.h"
 
 SliceFunction::SliceFunction()
 {
@@ -26,14 +29,10 @@ SliceFunction::~SliceFunction()
 	delete slicer;
 }
 
-void algorithm()
-{
-	
-}
-
 void SliceFunction::Execute()
 {
 	LOG("开始切片...");
+
 	switch (GetIndex())
 	{
 	case UniformSlicer:
@@ -50,7 +49,6 @@ void SliceFunction::Execute()
 	default:
 		break;
 	}
-	setting->SetEnablePlanner(true);
 	
 	return;
 }
@@ -66,19 +64,42 @@ void SliceFunction::UpdateParameter(int index, double value)
 	BaseFunction::UpdateParameter(index, value);
 }
 
+void printTime(int a)
+{
+	string tim = to_string(a);
+	string res = "初始化切片器用时：";
+	res += tim;
+	LOG(res);
+}
+
+
 void SliceFunction::ExecuteUniformSlicer()
 {
+	QTime tim1;
 	//初始化切片器
+	tim1.start();
 	slicer = new SliceFilter();
 	slicer->SetSettings(setting);
+	int a = tim1.elapsed();
+	printTime(a);
+
 	//执行切片
+	tim1.restart();
 	polyDataStorage = PolyDataStorage::GetInstance();
 	slicer->Filter(polyDataStorage->Get());
+	a = tim1.elapsed();
+	printTime(a);
+	
 	//存储结果
+	tim1.restart();
 	polyDataStorage->SetCurveLayers(slicer->GetResultLayers());
 	polyDataStorage->Add(slicer->GetResultLayersData());
+	a = tim1.elapsed();
+	printTime(a);
 
 	LOG("结束切片...");
+
+	setting->SetEnablePlanner(true);
 }
 
 void SliceFunction::ExecuteVariableSlicer()

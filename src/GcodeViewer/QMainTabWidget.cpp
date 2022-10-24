@@ -23,7 +23,7 @@ QMainTabWidget::~QMainTabWidget()
 void QMainTabWidget::SetupUI()
 {
 	//打印参数页面隐藏
-	ui->QFunctionTab->removeTab(0);
+	//ui->QFunctionTab->removeTab(0);
 	//创建曲面切片功能卡
 	AddFunctionTab(ui->slicerTab, "SliceFunction");
 	//创建路径规划功能卡

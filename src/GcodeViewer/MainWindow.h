@@ -7,6 +7,7 @@
 #include <QFileDialog>
 #include <QDialog>
 #include <QMessageBox>
+#include <QTimer>
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QVTKOpenGLNativeWidget.h>
@@ -30,6 +31,11 @@ public:
 	~MainWindow();
 
 	Ui::MainWindow *ui;			//主界面ui
+
+	/*
+	* @brief 定时器对象，可以外部直接控制定时器开关
+	*/
+	QTimer* oneSecTimer;
 
 	/*
 	@brief 信息栏输出
@@ -95,6 +101,8 @@ public slots:
 	void aboutSlot();
 	//修改曲面切片
 	void editLayerSlot();
+	//更新ui界面状态
+	void updateUI();
 
 private:
 	//连接信号和槽
@@ -119,4 +127,5 @@ private:
 	PolyDataStorage* polyDataStorage;			//模型管理器
 	Settings* setting;							//参数管理器
 	ToolKitManager* toolkitManager;				//工具管理器
+
 };

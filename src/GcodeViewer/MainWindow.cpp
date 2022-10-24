@@ -1,7 +1,7 @@
 #include "MainWindow.h"
 #include "ui_MainWindow.h"
 #include "QToolKit.h"
-#include "QtConcurrent/qtconcurrentrun.h"
+#include <QtConcurrent>
 
 #include "Actor.h"
 #include "FileReader.h"
@@ -19,6 +19,7 @@
 
 
 static MainWindow* mw;
+int progressValue = 0;
 
 MainWindow::MainWindow(QWidget *parent)
 	: QMainWindow(parent)
@@ -28,10 +29,14 @@ MainWindow::MainWindow(QWidget *parent)
 	toolkitManager = ToolKitManager::GetInstance();
 	coder = QTextCodec::codecForName("GBK");
 
+	/***********************   定时器   *********************************/
+	oneSecTimer = new QTimer;
+	oneSecTimer->start(1000);
+
 	/*********************** 生成UI界面 *********************************/
 	ui->setupUi(this);
 
-	// 窗口指针
+	/*********************** 窗口指针 用于调试及输出 *********************/
 	mw = this;
 	logging_init(this);
 
@@ -207,6 +212,11 @@ void MainWindow::editLayerSlot()
 	layerEditor->show();
 }
 
+void MainWindow::updateUI()
+{
+	ui->progressBar_main->setValue(progressValue);
+}
+
 
 void MainWindow::ConnectActionAndSlot()
 {
@@ -235,6 +245,9 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionLoadParameter, SIGNAL(triggered()), this, SLOT(loadParameterSlot()));
 	QObject::connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(aboutSlot()));
 	QObject::connect(ui->actionEditLayer, SIGNAL(triggered()), this, SLOT(editLayerSlot()));
+
+	// 1 秒 定时中断，用于刷新界面显示内容
+	QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
 }
 
 void MainWindow::InitRenderWindow()
@@ -309,6 +322,7 @@ void MainWindow::openFileSlot()
 
 			setting->SetEnableToolkit(true);
 			setting->SetEnableSlicer(true);
+
 			LOG("成功打开STL三维模型");
 		}
 		else if (fileSuffix == "obj")
