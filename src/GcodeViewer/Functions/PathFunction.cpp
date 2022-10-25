@@ -82,11 +82,16 @@ void PathFunction::ExecuteUniformPlanner()
 	polyDataStorage->Add(path->GetOutputData());
 
 	setting->SetEnableSupport(true);
+
+	renderUpdate = true;
+	LOG("结束路径规划...");
 }
 
 void PathFunction::ExecuteVariablePlanner()
 {
 	setting->SetEnableSupport(true);
 
+	renderUpdate = true;
+	LOG("结束路径规划...");
 	return;
 }

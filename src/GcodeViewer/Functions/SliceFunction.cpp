@@ -97,6 +97,8 @@ void SliceFunction::ExecuteUniformSlicer()
 	a = tim1.elapsed();
 	printTime(a);
 
+	renderUpdate = true;
+
 	LOG("½áÊøÇÐÆ¬...");
 
 	setting->SetEnablePlanner(true);

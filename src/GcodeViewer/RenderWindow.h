@@ -15,6 +15,7 @@ public:
     //内容控制功能
     void Init();
     bool Add(vtkRenderer* renderer);
+    void Render();
     vtkGenericOpenGLRenderWindow* Get();
     //摄像机视角功能
     void FrontView();

@@ -20,6 +20,7 @@
 
 static MainWindow* mw;
 int progressValue = 0;
+bool renderUpdate = false;
 
 MainWindow::MainWindow(QWidget *parent)
 	: QMainWindow(parent)
@@ -127,6 +128,8 @@ void MainWindow::Render(int tag)
 
 	renderWindow->Init();
 	renderWindow->Add(win->GetRenderer());
+	renderWindow->Render();
+	
 }
 
 void MainWindow::newProjectSlot()
@@ -215,6 +218,12 @@ void MainWindow::editLayerSlot()
 void MainWindow::updateUI()
 {
 	ui->progressBar_main->setValue(progressValue);
+
+	if (renderUpdate == true)
+	{
+		this->Render();
+		renderUpdate = false;
+	}
 }
 
 

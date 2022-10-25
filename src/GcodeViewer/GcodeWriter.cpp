@@ -1,4 +1,5 @@
 #include "GcodeWriter.h"
+#include "Logging.h"
 
 GcodeWriter::GcodeWriter()
 {
@@ -72,6 +73,7 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 		G1(gcoder, 4200, safepoint);
 		cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
 		this->GeneratePrintPathGcode(gcoder, paths[i]);
+		setProgressBar(i / paths.size() * 100);
 	}
 
 	//生成Gcode尾部信息

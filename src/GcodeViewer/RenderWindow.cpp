@@ -41,6 +41,11 @@ bool RenderWindow::Add(vtkRenderer* renderer)
 	
 }
 
+void RenderWindow::Render()
+{
+	window->Render();
+}
+
 vtkGenericOpenGLRenderWindow* RenderWindow::Get()
 {
 	return window;

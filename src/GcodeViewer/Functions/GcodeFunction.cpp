@@ -33,6 +33,7 @@ GcodeFunction::~GcodeFunction()
 
 void GcodeFunction::Execute()
 {
+	setProgressBar(0);
 	LOG("开始保存gcode文件......");
 	QString filename = QFileDialog::getSaveFileName(nullptr, QObject::tr("Save Gcode File"), "D:/", QObject::tr("Gcode(*.gcode)"));
 	if (filename.isEmpty())
@@ -43,6 +44,7 @@ void GcodeFunction::Execute()
 	setting->add("Gcode文件路径", filename.toStdString());
 
 	QFuture<bool> res = QtConcurrent::run(this, &GcodeFunction::ExecuteGcodeWriter);
+	
 	if (res.result())
 	{
 		QMessageBox::warning(nullptr, "Success!", "Generate Gcode Done!");
@@ -51,6 +53,7 @@ void GcodeFunction::Execute()
 	{
 		QMessageBox::warning(nullptr, "Error!", "Generate Gcode failed!");
 	}
+	setProgressBar(100);
 }
 
 void GcodeFunction::UpdateParameter(int index, double value)
@@ -63,5 +66,9 @@ bool GcodeFunction::ExecuteGcodeWriter()
 	polyDataStorage = PolyDataStorage::GetInstance();
 	gcode = new GcodeWriter();
 	gcode->SetSettings(setting);
-	return gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
+	bool flag = gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
+
+	renderUpdate = true;
+	LOG("结束生成Gcode文件...");
+	return flag;
 }

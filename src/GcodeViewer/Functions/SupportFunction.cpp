@@ -47,6 +47,7 @@ SupportFunction::~SupportFunction()
 void SupportFunction::Execute()
 {
 	LOG("开始生成支撑结构......");
+	setProgressBar(0);
 	switch (GetIndex())
 	{
 	case PlaneSupport:
@@ -92,6 +93,11 @@ void SupportFunction::ExecutePlane()
 	slicer->Filter(plane->GetSupportStructure());
 	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
+	setProgressBar(100);
+
+	renderUpdate = true;
+
+	LOG("结束生成支撑结构...");
 }
 
 void SupportFunction::ExecuteGrid()
@@ -110,4 +116,8 @@ void SupportFunction::ExecuteGrid()
 	slicer->Filter(grid->GetSupportStructure());
 	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
+	setProgressBar(100);
+
+	renderUpdate = true;
+	LOG("结束生成支撑结构...");
 }
