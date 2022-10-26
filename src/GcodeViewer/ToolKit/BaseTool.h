@@ -26,10 +26,22 @@ public:
 	void SetTitle(string input);
 	//获取标题
 	string GetTitle();
+	//设置执行按钮文本
+	void SetExecuteText(string text);
+	//获取执行按钮文本
+	string GetExecuteText();
+	//设置还原按钮文本
+	void SetRecoverText(string text);
+	//获取还原按钮文本
+	string GetRecoverText();
 	//加入工具参数
 	void AddParameter(string key, double value);
 	//读取工具参数
 	vector<pair<string, double>> GetParameterList();
+	//加入显示的文本
+	void AddText(string t);
+	//读取文本
+	string GetText();
 
 protected:
 	PolyDataStorage* polyDataStorage;		//数据管理器
@@ -38,6 +50,8 @@ private:
 	string title;							//工具标题
 	string description;						//工具描述
 	vector<pair<string, double>> parameterList;		//工具参数
-	
+	string executeText = "执行";			//执行按钮文本
+	string recoverText = "还原";			//还原按钮文本
+	string text;							//文本
 };
 

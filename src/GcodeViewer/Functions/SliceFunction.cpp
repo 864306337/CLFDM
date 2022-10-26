@@ -81,7 +81,6 @@ void SliceFunction::ExecuteUniformSlicer()
 	slicer = new SliceFilter();
 	slicer->SetSettings(setting);
 	int a = tim1.elapsed();
-	printTime(a);
 
 	//Ö´ÐÐÇÐÆ¬
 	tim1.restart();
@@ -95,7 +94,6 @@ void SliceFunction::ExecuteUniformSlicer()
 	polyDataStorage->SetCurveLayers(slicer->GetResultLayers());
 	polyDataStorage->Add(slicer->GetResultLayersData());
 	a = tim1.elapsed();
-	printTime(a);
 
 	renderUpdate = true;
 

@@ -747,7 +747,7 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		else
 		{
 			double distance = sqrt(math->Distance2BetweenPoints(gnodes[i].q, gnodes[i - 1].q));
-			G1(gcoder, gnodes[i].p, out_A, out_B, gnodes[i].length, gnodes[i].speed, distance);
+			G1(gcoder, gnodes[i].p, out_A, out_B, gnodes[i].length, gnodes[i].speed);
 		}
 	}
 

@@ -38,9 +38,9 @@ void PathFunction::UpdateParameter(int index, double value)
 	BaseFunction::UpdateParameter(index, value);
 }
 
-//TODO:增加了路径规划器后，需要增加if else语句
 void PathFunction::Execute()
 {
+	setProgressBar(0);
 	LOG("开始路径规划......");
 	switch (GetIndex())
 	{
@@ -84,6 +84,7 @@ void PathFunction::ExecuteUniformPlanner()
 	setting->SetEnableSupport(true);
 
 	renderUpdate = true;
+	setProgressBar(100);
 	LOG("结束路径规划...");
 }
 
@@ -92,6 +93,7 @@ void PathFunction::ExecuteVariablePlanner()
 	setting->SetEnableSupport(true);
 
 	renderUpdate = true;
+	setProgressBar(100);
 	LOG("结束路径规划...");
 	return;
 }

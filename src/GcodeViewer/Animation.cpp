@@ -161,7 +161,7 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	}
 	renderer->SetBackground(1, 1, 1);
 	renWin->AddRenderer(renderer);
-	renWin->SetSize(1024, 1024);
+	renWin->SetSize(600, 400);
 	iren->SetRenderWindow(renWin);
 	vtkInteractorStyleTrackballCamera* style =vtkInteractorStyleTrackballCamera::New();
 	iren->SetInteractorStyle(style);

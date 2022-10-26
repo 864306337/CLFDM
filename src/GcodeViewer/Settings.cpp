@@ -91,6 +91,7 @@ void Settings::ReadJson()
 	for (auto iter = list.begin(); iter != list.end(); iter++)
 	{
 		auto key = (*iter).c_str();
+		this->add(key, root[key].asString());
 		switch (hash_compile_time(key))
 		{
 		case "filament_diameter"_hash:

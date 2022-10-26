@@ -14,6 +14,7 @@
 #include <QValidator>
 #include <QTextCodec>
 #include <QCheckBox>
+#include <QTextEdit>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class QToolKitClass; };

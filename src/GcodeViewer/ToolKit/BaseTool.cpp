@@ -48,6 +48,26 @@ string BaseTool::GetTitle()
 	return title;
 }
 
+void BaseTool::SetExecuteText(string text)
+{
+	executeText = text;
+}
+
+string BaseTool::GetExecuteText()
+{
+	return executeText;
+}
+
+void BaseTool::SetRecoverText(string text)
+{
+	recoverText = text;
+}
+
+string BaseTool::GetRecoverText()
+{
+	return recoverText;
+}
+
 void BaseTool::AddParameter(string key, double value)
 {
 	parameterList.push_back(pair<string, double>(key, value));
@@ -56,4 +76,14 @@ void BaseTool::AddParameter(string key, double value)
 vector<pair<string, double>> BaseTool::GetParameterList()
 {
 	return parameterList;
+}
+
+void BaseTool::AddText(string t)
+{
+	text = t;
+}
+
+string BaseTool::GetText()
+{
+	return text;
 }

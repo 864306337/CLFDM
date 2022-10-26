@@ -8,6 +8,7 @@
 #include "Settings.h"
 
 
+
 class MainWindow;
 
 constexpr int SLICER_TAB = 1;
@@ -47,9 +48,10 @@ private:
 	void UpdataTabState();
 	//重写绘图事件
 	void paintEvent(QPaintEvent* event);
-	//增加功能卡
+	//增加功能卡(一个选项卡只能增加一次)
 	void AddFunctionTab(QWidget* tab, string func);
-	
+	//增加整个控件(一个选项卡只能增加一次)
+	void AddTabWidget(QWidget* tab, QWidget* widget);
 
 
 public:

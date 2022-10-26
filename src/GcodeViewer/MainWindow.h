@@ -101,6 +101,8 @@ public slots:
 	void aboutSlot();
 	//修改曲面切片
 	void editLayerSlot();
+	//打开Gcode文件
+	void openGcodeSlot();
 	//更新ui界面状态
 	void updateUI();
 

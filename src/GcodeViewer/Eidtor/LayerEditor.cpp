@@ -295,7 +295,6 @@ void LayerEditor::vtkHightLightCallback::Execute(vtkObject* caller, unsigned lon
 	actor->GetProperty()->SetRepresentationToWireframe();
 	
 	r->AddActor(actor);
-	cout << r->GetActors()->GetNumberOfItems() << endl;
 }
 
 void LayerEditor::vtkHightLightCallback::SetCurrentLayer(vtkPolyData* l)

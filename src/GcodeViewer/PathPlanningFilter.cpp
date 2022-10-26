@@ -1,4 +1,5 @@
 #include "PathPlanningFilter.h"
+#include "Logging.h"
 
 PathPlanningFilter::PathPlanningFilter()
 {
@@ -146,6 +147,7 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 		//按顺序存储该层信息
 		this->printPaths.push_back(gpath.GetPrintPath());
 		this->linkedPaths.push_back(gpath.GetLinkedPaths());
+		setProgressBar(i / layers->GetNumberOfItems() * 100);
 	}
 }
 

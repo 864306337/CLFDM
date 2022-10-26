@@ -73,21 +73,37 @@ void QToolKit::SetupUI()
 	QString description = coder->toUnicode(tool->GetDescription().c_str());
 	ui->discribleLabel->setText(description);
 	//添加参数
-	QFormLayout* layout = new QFormLayout();
 	auto paramList = tool->GetParameterList();
-	for (auto iter = paramList.begin(); iter != paramList.end(); iter++)
+	//参数列表中参数数量>0则填充参数
+	if (paramList.size() > 0)		
 	{
-		QLabel* paramLabel = new QLabel();
-		paramLabel->setText(QString::fromStdString(iter->first) + ":");
+		QFormLayout* layout = new QFormLayout();
+		for (auto iter = paramList.begin(); iter != paramList.end(); iter++)
+		{
+			QLabel* paramLabel = new QLabel();
+			paramLabel->setText(QString::fromStdString(iter->first) + ":");
 
-		QLineEdit* paramEdit = new QLineEdit();
-		paramEdit->setText(QString::number(iter->second, 'f', 2));
+			QLineEdit* paramEdit = new QLineEdit();
+			paramEdit->setText(QString::number(iter->second, 'f', 2));
 
-		QObject::connect(paramEdit, SIGNAL(textChanged(const QString&)), this, SLOT(updataParamSlot(const QString&)));
+			QObject::connect(paramEdit, SIGNAL(textChanged(const QString&)), this, SLOT(updataParamSlot(const QString&)));
 
-		layout->addRow(paramLabel, paramEdit);
+			layout->addRow(paramLabel, paramEdit);
+		}
+		ui->paramScrollWidget->setLayout(layout);
 	}
-	ui->paramScrollWidget->setLayout(layout);
+	//参数列表中参数量=0则提取文本信息
+	else
+	{
+		QGridLayout* layout = new QGridLayout();
+		QTextEdit* textEdit = new QTextEdit();
+		textEdit->setText(coder->toUnicode(tool->GetText().c_str()));
+		layout->addWidget(textEdit);
+		ui->paramScrollWidget->setLayout(layout);
+	}
+	//设置按钮本文
+	ui->executeButton->setText(coder->toUnicode(tool->GetExecuteText().c_str()));
+	ui->recoverButton->setText(coder->toUnicode(tool->GetRecoverText().c_str()));
 	//绑定按钮的信号与槽
 	QObject::connect(ui->executeButton, SIGNAL(clicked()), this, SLOT(executeSlot()));
 	QObject::connect(ui->recoverButton, SIGNAL(clicked()), this, SLOT(recoverSlot()));

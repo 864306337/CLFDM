@@ -1,5 +1,6 @@
 #include "QMainTabWidget.h"
 #include "MainWindow.h"
+#include "QParamSettingWidget.h"
 
 QMainTabWidget::QMainTabWidget(QWidget *parent)
 	: QWidget(parent)
@@ -22,8 +23,9 @@ QMainTabWidget::~QMainTabWidget()
 
 void QMainTabWidget::SetupUI()
 {
-	//打印参数页面隐藏
-	//ui->QFunctionTab->removeTab(0);
+	//打印参数功能卡
+	auto paramWidget = new QParamSettingWidget();
+	AddTabWidget(ui->paramTab, paramWidget);
 	//创建曲面切片功能卡
 	AddFunctionTab(ui->slicerTab, "SliceFunction");
 	//创建路径规划功能卡
@@ -72,5 +74,12 @@ void QMainTabWidget::AddFunctionTab(QWidget* tab, string func)
 	QGridLayout* grid = new QGridLayout();
 	QControlFunction* control = new QControlFunction(nullptr, func, mw);
 	grid->addWidget(control);
+	tab->setLayout(grid);
+}
+
+void QMainTabWidget::AddTabWidget(QWidget* tab, QWidget* widget)
+{
+	QGridLayout* grid = new QGridLayout();
+	grid->addWidget(widget);
 	tab->setLayout(grid);
 }

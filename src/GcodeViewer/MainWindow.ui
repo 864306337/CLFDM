@@ -106,6 +106,8 @@
     <addaction name="actionOpen_File"/>
     <addaction name="actionCurrentFile"/>
     <addaction name="actionSavaProject"/>
+    <addaction name="separator"/>
+    <addaction name="actionOpenGcode"/>
    </widget>
    <widget class="QMenu" name="menuEdit">
     <property name="title">
@@ -331,6 +333,14 @@
   <action name="actionEditLayer">
    <property name="text">
     <string>编辑曲面切片</string>
+   </property>
+  </action>
+  <action name="actionOpenGcode">
+   <property name="text">
+    <string>打开Gcode文件</string>
+   </property>
+   <property name="toolTip">
+    <string>打开Gcode文件，浏览Gcode内容并生成打印动画模拟</string>
    </property>
   </action>
  </widget>

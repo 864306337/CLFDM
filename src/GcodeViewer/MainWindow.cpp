@@ -15,6 +15,7 @@
 #include "PolyDataStorage.h"
 #include "Settings.h"
 #include "LayerEditor.h"
+#include "GcodeEditor.h"
 #include "Logging.h"
 
 
@@ -215,6 +216,12 @@ void MainWindow::editLayerSlot()
 	layerEditor->show();
 }
 
+void MainWindow::openGcodeSlot()
+{
+	GcodeEditor* gcodeEditor = new GcodeEditor(this);
+	gcodeEditor->show();
+}
+
 void MainWindow::updateUI()
 {
 	ui->progressBar_main->setValue(progressValue);
@@ -254,6 +261,7 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionLoadParameter, SIGNAL(triggered()), this, SLOT(loadParameterSlot()));
 	QObject::connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(aboutSlot()));
 	QObject::connect(ui->actionEditLayer, SIGNAL(triggered()), this, SLOT(editLayerSlot()));
+	QObject::connect(ui->actionOpenGcode, SIGNAL(triggered()), this, SLOT(openGcodeSlot()));
 
 	// 1 秒 定时中断，用于刷新界面显示内容
 	QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
