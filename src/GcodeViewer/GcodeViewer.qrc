@@ -2,5 +2,19 @@
     <qresource prefix="/GcodeViewer"/>
     <qresource prefix="/MainWindow">
         <file>images/open.png</file>
+        <file>images/open_project.png</file>
+        <file>images/clear.png</file>
+        <file>images/editor.png</file>
+        <file>images/flat.png</file>
+        <file>images/layers.png</file>
+        <file>images/new_project.png</file>
+        <file>images/options.png</file>
+        <file>images/reload.png</file>
+        <file>images/save.png</file>
+        <file>images/wire.png</file>
+        <file>images/info.png</file>
+        <file>images/points.png</file>
+        <file>images/snapshot.png</file>
+        <file>images/view_raster.png</file>
     </qresource>
 </RCC>

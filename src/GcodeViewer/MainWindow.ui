@@ -174,14 +174,12 @@
    </attribute>
    <addaction name="actionNewProject"/>
    <addaction name="actionOpen_File"/>
-   <addaction name="actionCurrentFile"/>
+   <addaction name="actionOpenGcode"/>
    <addaction name="actionSavaProject"/>
    <addaction name="separator"/>
    <addaction name="actionReload"/>
-   <addaction name="actionRotate"/>
-   <addaction name="actionScale"/>
-   <addaction name="actionTranslate"/>
    <addaction name="actionClear"/>
+   <addaction name="actionEditLayer"/>
    <addaction name="separator"/>
    <addaction name="actionDisplayFace"/>
    <addaction name="actionDisplayWireFrame"/>
@@ -200,6 +198,9 @@
    </property>
    <property name="statusTip">
     <string>Open a .stl model file</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
    </property>
   </action>
   <action name="actionScale">
@@ -236,8 +237,15 @@
    </property>
   </action>
   <action name="actionNewProject">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/new_project.png</normaloff>:/MainWindow/images/new_project.png</iconset>
+   </property>
    <property name="text">
     <string>新建项目</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
    </property>
   </action>
   <action name="actionCurrentFile">
@@ -246,8 +254,15 @@
    </property>
   </action>
   <action name="actionSavaProject">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/save.png</normaloff>:/MainWindow/images/save.png</iconset>
+   </property>
    <property name="text">
     <string>保存项目</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
    </property>
   </action>
   <action name="actionUndo">
@@ -261,13 +276,27 @@
    </property>
   </action>
   <action name="actionReload">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/reload.png</normaloff>:/MainWindow/images/reload.png</iconset>
+   </property>
    <property name="text">
     <string>重新加载模型</string>
    </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
+   </property>
   </action>
   <action name="actionClear">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/clear.png</normaloff>:/MainWindow/images/clear.png</iconset>
+   </property>
    <property name="text">
     <string>清空平台</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
    </property>
   </action>
   <action name="actionFrontView">
@@ -291,13 +320,27 @@
    </property>
   </action>
   <action name="actionDisplayFace">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/flat.png</normaloff>:/MainWindow/images/flat.png</iconset>
+   </property>
    <property name="text">
     <string>显示表面</string>
    </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
+   </property>
   </action>
   <action name="actionDisplayWireFrame">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/wire.png</normaloff>:/MainWindow/images/wire.png</iconset>
+   </property>
    <property name="text">
     <string>显示线框</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
    </property>
   </action>
   <action name="actionControlFunction">
@@ -331,16 +374,30 @@
    </property>
   </action>
   <action name="actionEditLayer">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/layers.png</normaloff>:/MainWindow/images/layers.png</iconset>
+   </property>
    <property name="text">
     <string>编辑曲面切片</string>
    </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
+   </property>
   </action>
   <action name="actionOpenGcode">
+   <property name="icon">
+    <iconset resource="GcodeViewer.qrc">
+     <normaloff>:/MainWindow/images/open_project.png</normaloff>:/MainWindow/images/open_project.png</iconset>
+   </property>
    <property name="text">
     <string>打开Gcode文件</string>
    </property>
    <property name="toolTip">
     <string>打开Gcode文件，浏览Gcode内容并生成打印动画模拟</string>
+   </property>
+   <property name="iconVisibleInMenu">
+    <bool>false</bool>
    </property>
   </action>
  </widget>
