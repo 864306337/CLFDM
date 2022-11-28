@@ -99,8 +99,12 @@ public slots:
 	void loadParameterSlot();
 	//关于五轴打印软件
 	void aboutSlot();
-	//修改曲面切片
+	//曲面切片编辑器
 	void editLayerSlot();
+	//打印路径编辑器
+	void editPathSlot();
+	//支撑结构编辑器
+	void editSupportSlot();
 	//打开Gcode文件
 	void openGcodeSlot();
 	//更新ui界面状态

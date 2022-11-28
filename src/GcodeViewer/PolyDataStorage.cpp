@@ -81,6 +81,26 @@ vector<vector<pathNode>> PolyDataStorage::GetCurveData()
 	return curveData;
 }
 
+void PolyDataStorage::SetSupportStructure(vtkPolyData* input)
+{
+	supportStructure = input;
+}
+
+vtkPolyData* PolyDataStorage::GetSupportStructure()
+{
+	return supportStructure;
+}
+
+void PolyDataStorage::SetSupportSlice(vtkPolyData* input)
+{
+	supportSlice = input;
+}
+
+vtkPolyData* PolyDataStorage::GetSupportSlice()
+{
+	return supportSlice;
+}
+
 void PolyDataStorage::SetPlaneData(vector<vector<vector<PlaneNode>>> data)
 {
 	planeData = data;
@@ -114,6 +134,11 @@ void PolyDataStorage::Add(vtkPolyDataCollection* collection)
 	polyDataCollecitonContainer.push_back(collection);
 }
 
+void PolyDataStorage::Add(vector<vtkPolyData*> vectors)
+{
+	vectorContainer.push_back(vectors);
+}
+
 void PolyDataStorage::Undo()
 {
 	curPointer = curPointer - 1;
@@ -139,6 +164,11 @@ vtkPolyData* PolyDataStorage::Get(int index)
 vtkPolyDataCollection* PolyDataStorage::GetCollection()
 {
 	return polyDataCollecitonContainer[polyDataCollecitonContainer.size() - 1];
+}
+
+vector<vtkPolyData*> PolyDataStorage::GetVector()
+{
+	return vectorContainer[vectorContainer.size()-1];
 }
 
 vtkPolyData* PolyDataStorage::GetCurrent()

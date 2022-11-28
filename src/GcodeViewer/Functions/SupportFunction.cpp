@@ -89,9 +89,11 @@ void SupportFunction::ExecutePlane()
 	//生成支撑结构
 	plane->SetLayer(layers->GetNextItem());
 	plane->GenerateSupportStructure();
+	polyDataStorage->SetSupportStructure(plane->GetSupportStructure());
 	//支撑结构平面切片
 	slicer->Filter(plane->GetSupportStructure());
 	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
+	polyDataStorage->SetSupportSlice(slicer->GetOutputData());
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
 	setProgressBar(100);
 
@@ -112,9 +114,11 @@ void SupportFunction::ExecuteGrid()
 	//生成支撑结构
 	grid->SetLayer(layers->GetNextItem());
 	grid->GenerateSupportStructure();
+	polyDataStorage->SetSupportStructure(grid->GetSupportStructure());
 	//支撑结构平面切片
 	slicer->Filter(grid->GetSupportStructure());
 	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
+	polyDataStorage->SetSupportSlice(slicer->GetOutputData());
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
 	setProgressBar(100);
 

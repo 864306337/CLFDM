@@ -1,5 +1,6 @@
 #include "LayerEditor.h"
 #include "MainWindow.h"
+#include "PathEditor.h"
 
 
 LayerEditor::LayerEditor(QWidget* parent) : QDialog(parent)
@@ -133,10 +134,10 @@ void LayerEditor::SetupUI()
 {
 	QTextCodec* coder = QTextCodec::codecForName("GBK");
 	//设置界面
-	this->setMinimumSize(512, 512);
+	this->setMinimumSize(500, 500);
 	this->setBaseSize(600, 500);
 	//创建描述标签
-	label = new QLabel(coder->toUnicode("切片编辑器（按R键切换 浏览模式 和 框选模式）"));
+	label = new QLabel(coder->toUnicode("切片编辑器(按R键切换 浏览模式 和 框选模式)"));
 	//初始化场景
 	SetupScene();
 	//创建一个VTK窗口

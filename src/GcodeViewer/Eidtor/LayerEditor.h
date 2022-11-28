@@ -44,7 +44,7 @@ public slots:
 	void smoothSlot();
 	//确认修改并将结果存入显示数据缓存中
 	void Complete();
-public:
+protected:
 	//定义回调函数——区域选择然后高亮
 	class vtkHightLightCallback : public vtkCommand
 	{

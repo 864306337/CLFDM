@@ -16,6 +16,8 @@
 #include "Settings.h"
 #include "LayerEditor.h"
 #include "GcodeEditor.h"
+#include "PathEditor.h"
+#include "SupportEditor.h"
 #include "Logging.h"
 
 
@@ -216,6 +218,30 @@ void MainWindow::editLayerSlot()
 	layerEditor->show();
 }
 
+void MainWindow::editPathSlot()
+{
+	polyDataStorage = PolyDataStorage::GetInstance();
+	if (polyDataStorage->GetCurvePaths().size() == 0)
+	{
+		QMessageBox::warning(this, "Warning", coder->toUnicode("请先执行路径规划"));
+		return;
+	}
+	PathEditor* pathEditor = new PathEditor(this);
+	pathEditor->show();
+}
+
+void MainWindow::editSupportSlot()
+{
+	polyDataStorage = PolyDataStorage::GetInstance();
+	if (!polyDataStorage->GetSupportStructure())
+	{
+		QMessageBox::warning(this, "Warning", coder->toUnicode("请先生成支撑结构"));
+		return;
+	}
+	SupportEditor* supportEditor = new SupportEditor(this);
+	supportEditor->show();
+}
+
 void MainWindow::openGcodeSlot()
 {
 	GcodeEditor* gcodeEditor = new GcodeEditor(this);
@@ -261,8 +287,10 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionLoadParameter, SIGNAL(triggered()), this, SLOT(loadParameterSlot()));
 	QObject::connect(ui->actionAbout, SIGNAL(triggered()), this, SLOT(aboutSlot()));
 	QObject::connect(ui->actionEditLayer, SIGNAL(triggered()), this, SLOT(editLayerSlot()));
+	QObject::connect(ui->actionEditPath, SIGNAL(triggered()), this, SLOT(editPathSlot()));
+	QObject::connect(ui->actionEditSupport, SIGNAL(triggered()), this, SLOT(editSupportSlot()));
 	QObject::connect(ui->actionOpenGcode, SIGNAL(triggered()), this, SLOT(openGcodeSlot()));
-
+	
 	// 1 秒 定时中断，用于刷新界面显示内容
 	QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
 }

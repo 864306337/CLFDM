@@ -124,6 +124,8 @@
     <addaction name="actionClear"/>
     <addaction name="separator"/>
     <addaction name="actionEditLayer"/>
+    <addaction name="actionEditPath"/>
+    <addaction name="actionEditSupport"/>
    </widget>
    <widget class="QMenu" name="menuView">
     <property name="title">
@@ -398,6 +400,16 @@
    </property>
    <property name="iconVisibleInMenu">
     <bool>false</bool>
+   </property>
+  </action>
+  <action name="actionEditPath">
+   <property name="text">
+    <string>编辑曲面路径</string>
+   </property>
+  </action>
+  <action name="actionEditSupport">
+   <property name="text">
+    <string>支撑结构编辑器</string>
    </property>
   </action>
  </widget>
