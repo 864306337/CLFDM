@@ -119,7 +119,6 @@ void PathEditor::deleteSlot()
 	int index = 0;
 	for (auto iter = neiPoints.begin(); iter != neiPoints.end(); iter++)
 	{
-		cout << (*iter) << endl;
 		if (index == 0)
 		{
 			preId = (*iter);

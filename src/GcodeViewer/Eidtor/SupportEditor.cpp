@@ -15,16 +15,22 @@ SupportEditor::SupportEditor(QWidget* parent) : QDialog(parent)
 
 SupportEditor::~SupportEditor()
 {
+	mapper->Delete();
+	actorSupport->Delete();
+	renderer->Delete();
+	renderWindow->Delete();
+	pick->Delete();
+
 }
 
 void SupportEditor::reject()
 {
+	Complete();
 	QDialog::reject();
 }
 
 void SupportEditor::viewSupportSlot()
 {
-	//support = polyDataStorage->GetSupportStructure();
 	mapper->SetInputData(support);
 	actorSupport->SetMapper(mapper);
 	actorSupport->Modified();
@@ -33,7 +39,6 @@ void SupportEditor::viewSupportSlot()
 
 void SupportEditor::viewSliceSlot()
 {
-	//slice = polyDataStorage->GetSupportSlice();
 	mapper->SetInputData(slice);
 	actorSupport->SetMapper(mapper);
 	actorSupport->Modified();
@@ -42,12 +47,46 @@ void SupportEditor::viewSliceSlot()
 
 void SupportEditor::deleteSlot()
 {
-
+	if(!support)
+	{
+		return;
+	}
+	vtkIdTypeArray* selectedCellIds = callback->GetSelectedCellIds();
+	if (selectedCellIds->GetNumberOfValues() == 0)
+	{
+		return;
+	}
+	for (int i = 0; i < selectedCellIds->GetNumberOfValues(); i++)
+	{
+		vtkIdType cellId = selectedCellIds->GetValue(i);
+		support->DeleteCell(cellId);
+	}
+	support->RemoveDeletedCells();
+	support->Modified();
+	renderWindow->Render();
 }
 
 void SupportEditor::resliceSlot()
 {
+	if (!support)
+	{
+		return;
+	}
+	slicer->SetSettings(setting);
+	slicer->Filter(support);
+	slice = slicer->GetOutputData();
+	viewSliceSlot();
+}
 
+void SupportEditor::Complete()
+{
+	polyDataStorage->SetSupportStructure(support);
+	polyDataStorage->SetSupportSlice(slice);
+	vtkSmartPointer<vtkPolyData> result = slicer->GetWholeSlicePolyData(
+		polyDataStorage->GetPolyDataVector(), setting->get <double>("支撑垫高"));
+	polyDataStorage->Add(result);
+	MainWindow* mw = qobject_cast<MainWindow*>(this->parentWidget());
+	mw->Render();
 }
 
 void SupportEditor::SetupUI()
@@ -64,6 +103,7 @@ void SupportEditor::SetupUI()
 	vtkwidget->setMinimumSize(500, 400);
 	vtkwidget->setRenderWindow(renderWindow);
 	vtkwidget->interactor()->SetInteractorStyle(pick);
+	vtkwidget->interactor()->SetPicker(picker);
 	//创建按钮
 	viewSupportButton = new QPushButton(coder->toUnicode("显示支撑"));
 	viewSupportButton->setToolTip(coder->toUnicode("显示生成的支撑结构"));
@@ -89,7 +129,7 @@ void SupportEditor::SetupUI()
 	QObject::connect(viewSupportButton, SIGNAL(clicked()), this, SLOT(viewSupportSlot()));
 	QObject::connect(viewSliceButton, SIGNAL(clicked()), this, SLOT(viewSliceSlot()));
 	QObject::connect(deleteButton, SIGNAL(clicked()), this, SLOT(deleteSlot()));
-	QObject::connect(resliceButton, SIGNAL(clicked()), this, SLOT(resliceButton()));
+	QObject::connect(resliceButton, SIGNAL(clicked()), this, SLOT(resliceSlot()));
 
 }
 
@@ -106,14 +146,62 @@ void SupportEditor::SetupScene()
 	actorSupport = vtkActor::New();
 	renderer = vtkRenderer::New();
 	mapper->SetInputData(support);
+	mapper->ScalarVisibilityOff();
 	actorSupport->SetMapper(mapper);
+	actorSupport->GetProperty()->SetColor(0, 1, 0);
 	renderer->AddActor(actorSupport);
 	renderer->SetBackground(1, 1, 1);
-	renderer->SetUseSSAO(1);
-	renderer->SetUseShadows(1);
 	renderWindow = vtkGenericOpenGLRenderWindow::New();
 	renderWindow->AddRenderer(renderer);
 	//交互方式设置
 	pick = vtkInteractorStyleRubberBandPick::New();
+	picker = vtkCellPicker::New();
+	callback = vtkSmartPointer<vtkHightLightCallback>::New();
+	callback->SetCurrentSupport(support);
+	callback->SetRenderer(renderer);
+	picker->AddObserver(vtkCommand::EndPickEvent, callback);
+	//初始化切片器
+	slicer = new PlaneSlicer();
+}
 
+void SupportEditor::vtkHightLightCallback::Execute(vtkObject* caller, unsigned long, void*)
+{
+	vtkCellPicker* cellPicker = static_cast<vtkCellPicker*>(caller);
+	vtkIdType selectedCellId = cellPicker->GetCellId();
+	vtkSmartPointer<vtkIdFilter> idFilter = vtkSmartPointer<vtkIdFilter>::New();
+	idFilter->SetInputData(cur);
+	idFilter->CellIdsOn();
+	idFilter->SetCellIdsArrayName("CellIds");
+	idFilter->Update();
+
+	vtkSmartPointer<vtkPolyDataConnectivityFilter> connectivity = vtkSmartPointer<vtkPolyDataConnectivityFilter>::New();
+	connectivity->SetInputConnection(idFilter->GetOutputPort());
+	connectivity->SetExtractionModeToCellSeededRegions();
+	connectivity->AddSeed(selectedCellId);
+	connectivity->Update();
+
+	vtkSmartPointer<vtkPolyData> selectedRegion = connectivity->GetOutput();
+	ids = dynamic_cast<vtkIdTypeArray*>(selectedRegion->GetCellData()->GetArray("CellIds"));
+	submapper->SetInputConnection(connectivity->GetOutputPort());
+	submapper->ScalarVisibilityOff();
+	subactor->GetProperty()->SetColor(1, 0, 0);
+	r->AddActor(subactor);
+}
+
+void SupportEditor::vtkHightLightCallback::SetCurrentSupport(vtkPolyData* input)
+{
+	cur = input;
+}
+
+void SupportEditor::vtkHightLightCallback::SetRenderer(vtkRenderer* input)
+{
+	r = input;
+	submapper = vtkSmartPointer<vtkDataSetMapper>::New();
+	subactor = vtkSmartPointer<vtkActor>::New();
+	subactor->SetMapper(submapper);
+}
+
+vtkSmartPointer<vtkIdTypeArray> SupportEditor::vtkHightLightCallback::GetSelectedCellIds()
+{
+	return ids;
 }
