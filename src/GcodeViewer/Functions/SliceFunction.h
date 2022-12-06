@@ -1,6 +1,7 @@
 #pragma once
 #include "BaseFunction.h"
 #include "SliceFilter.h"
+#include "VariableSliceFilter.h"
 
 #define UniformSlicer 0
 #define VariableSlicer 1
@@ -22,5 +23,6 @@ private:
 
 private:
 	SliceFilter* slicer;
+	VariableSliceFilter* variableSlicer;
 
 };

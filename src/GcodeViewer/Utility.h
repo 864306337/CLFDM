@@ -102,6 +102,7 @@ typedef CGAL::HalfedgeDS_decorator<HDS>  Decorator;
 typedef HDS::Halfedge_iterator           Iterator;
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+typedef K::Point_2 Point_2;
 typedef K::Point_3 Point_3;
 typedef K::Vector_3 Vector_3;
 typedef K::Segment_3 Segment_3;

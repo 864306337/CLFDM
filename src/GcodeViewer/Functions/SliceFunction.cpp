@@ -22,6 +22,18 @@ SliceFunction::SliceFunction()
 	AddParameter("下表面提取角度阈值", 20, CLFDM::spinbox, 0, 30, 1);
 	AddParameter("是否Remesh", 1, CLFDM::checkbox);
 	AddParameter("Remesh目标边长", 1.00, CLFDM::spinbox, 0.5, 2.5, 0.1);
+	
+	//初始化变层厚曲面切片器
+	SetIndex(VariableSlicer);
+	AddParameter("分层方法", 0, CLFDM::combobox, 0, 0, 0);
+	AddPatern("曲面参数化映射", 0);
+	AddPatern("纹理贴图映射", 1);
+	AddParameter("分层数量", 4, CLFDM::spinbox, 1, 10, 1);
+	AddParameter("上表面提取角度阈值", 20, CLFDM::spinbox, 0, 30, 1);
+	AddParameter("下表面提取角度阈值", 20, CLFDM::spinbox, 0, 30, 1);
+
+	//指定默认选项
+	SetIndex(UniformSlicer);
 }
 
 SliceFunction::~SliceFunction()
@@ -104,5 +116,20 @@ void SliceFunction::ExecuteUniformSlicer()
 
 void SliceFunction::ExecuteVariableSlicer()
 {
-	return;
+	//切片器初始化
+	variableSlicer = new VariableSliceFilter();
+	variableSlicer->SetSettings(setting);
+
+	//执行切片
+	polyDataStorage = PolyDataStorage::GetInstance();
+	variableSlicer->Filter(polyDataStorage->Get());
+	
+	//数据更新
+	polyDataStorage->SetCurveLayers(variableSlicer->GetResultLayers());
+	polyDataStorage->Add(variableSlicer->GetResultLayersData());
+
+	renderUpdate = true;
+	LOG("结束切片...");
+	setting->SetEnablePlanner(true);
+
 }
