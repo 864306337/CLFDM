@@ -158,6 +158,10 @@ void FileReader::GCommands(char* command)
 			}
 			command++;
 		}
+		if (a == 0 && b == 0)//跳过平面打印支撑的部分
+		{
+			break;
+		}
 		gcodePoints->InsertNextPoint(x, y, z);
 		gcodeRotates->InsertNextTuple2(a, b);
 		break;

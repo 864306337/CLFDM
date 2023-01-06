@@ -192,6 +192,7 @@ namespace
 
 				i++;
 			}
+			
 			_sleep(this->framerate);
 			this->renWin->Render();//ÖØÐÂäÖÈ¾
 
