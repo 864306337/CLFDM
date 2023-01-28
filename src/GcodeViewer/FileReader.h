@@ -1,22 +1,23 @@
 #pragma once
 #include<string>
 #include<fstream>
+#include <Logging.h>
+#include<vtkActor.h>
+#include<vtkPolyData.h>
 #include<vtkSTLReader.h>
 #include<vtkSTLWriter.h>
 #include<vtkOBJReader.h>
 #include<vtkOBJWriter.h>
 #include<vtkPLYReader.h>
 #include<vtkPLYWriter.h>
-#include<vtkPolyData.h>
-#include<vtkActor.h>
-#include <vtkDoubleArray.h>
-#include <vtkPolyDataMapper.h>
-#include <vtkSmartPointer.h>
 #include <vtkProperty.h>
 #include <vtkTransform.h>
+#include <vtkLineSource.h>
+#include <vtkDoubleArray.h>
+#include <vtkSmartPointer.h>
+#include <vtkPolyDataMapper.h>
 #include <vtkTransformPolyDataFilter.h>
 
-#include <Logging.h>
 
 class FileReader {
 public:
@@ -29,7 +30,8 @@ public:
 	void SetOutputFileName(std::string fileName);
 	//执行Gcode文件读取命令，读取顶点坐标和法向量
 	bool GcodeRead();
-
+	//根据读取的Gcode数据生成模型(在GcodeRead后执行)
+	vtkSmartPointer<vtkPolyData> GcodeToModel();
 	// 执行读取文件
 	virtual bool read();
 	// 执行输出文件
@@ -47,7 +49,7 @@ public:
 	double GetSupportStep();
 protected:
 	void GCommands(char* command);
-
+	vtkSmartPointer<vtkPolyData> RotateModel(vtkPolyData* poly, double* axis1, double angle1, double* axis2, double angle2, bool isInverse = false);
 protected:
 	std::string fileName;
 	std::string outputFileName;

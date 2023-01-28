@@ -87,6 +87,59 @@ bool FileReader::GcodeRead()
 	return true;
 }
 
+vtkSmartPointer<vtkPolyData> FileReader::GcodeToModel()
+{
+	vtkPoints* gcodeXYZ = gcodePoints;
+	vtkDoubleArray* gcodeAB = gcodeRotates;
+	double x[3] = { 1,0,0 };
+	double y[3] = { 0,1,0 };
+	double z[3] = { 0,0,1 };
+	//初始化模型顶点数据集
+	vtkPoints* pathPoints = vtkPoints::New();
+	vtkSmartPointer<vtkPolyData> tmpdata = vtkSmartPointer<vtkPolyData>::New();
+	tmpdata->SetPoints(pathPoints);
+
+	for (int i = 0; i < gcodeXYZ->GetNumberOfPoints(); i++)
+	{
+
+		double rotate[2];
+		gcodeAB->GetTuple(i, rotate);
+		double A = rotate[0];
+		double B = rotate[1];
+
+		if (i > 0)
+		{
+			double pre_rotate[2];
+			gcodeAB->GetTuple(i - 1, pre_rotate);
+
+			double pre_A = pre_rotate[0];
+			double pre_B = pre_rotate[1];
+
+			tmpdata = RotateModel(tmpdata, x, pre_A, y, pre_B, true);
+			
+		}
+		tmpdata = RotateModel(tmpdata, x, A, y, B);
+		
+		double p[3];
+		gcodeXYZ->GetPoint(i, p);
+		tmpdata->GetPoints()->InsertNextPoint(p);
+		tmpdata->Modified();
+	}
+	double pre_rotate[2];
+	gcodeAB->GetTuple(gcodeAB->GetNumberOfTuples() - 1, pre_rotate);
+
+	double pre_A = pre_rotate[0];
+	double pre_B = pre_rotate[1];
+
+	tmpdata = RotateModel(tmpdata, x, pre_A, y, pre_B, true);
+	//生成连线模型
+	vtkSmartPointer<vtkLineSource> line = vtkSmartPointer<vtkLineSource>::New();
+	line->SetPoints(tmpdata->GetPoints());
+	line->Update();
+
+	return line->GetOutput();
+}
+
 vtkPolyData* FileReader::GetPolyData()
 {
 	return polyData;
@@ -169,6 +222,28 @@ void FileReader::GCommands(char* command)
 	default:
 		break;
 	}
+}
+
+vtkSmartPointer<vtkPolyData> FileReader::RotateModel(vtkPolyData* poly, double* axis1, double angle1, double* axis2, double angle2, bool isInverse)
+{
+	angle1 = (angle1 / vtkMath::Pi()) * 180;
+	angle2 = (angle2 / vtkMath::Pi()) * 180;
+
+	vtkSmartPointer<vtkTransform> retrans = vtkSmartPointer<vtkTransform>::New();
+	retrans->RotateWXYZ(angle1, axis1);
+	retrans->RotateWXYZ(angle2, axis2);
+	retrans->Update();
+	if (isInverse == true)
+	{
+		retrans->Inverse();
+		retrans->Update();
+	}
+
+	vtkSmartPointer<vtkTransformPolyDataFilter> retransform = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+	retransform->SetTransform(retrans);
+	retransform->SetInputData(poly);
+	retransform->Update();
+	return retransform->GetOutput();
 }
 
 
