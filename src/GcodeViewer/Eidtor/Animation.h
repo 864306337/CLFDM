@@ -1,13 +1,15 @@
 #pragma once
 #include "Window.h"
-
+#include <vtkDoubleArray.h>
 #include <vtkAnimationScene.h>
 #include <vtkAnimationCue.h>
 #include <vtkLineSource.h>
 #include <vtkConeSource.h>
 #include <vtkTransformPolyDataFilter.h>
+#include <vtkTransform.h>
 #include <vtkLine.h>
 #include <vtkTubeFilter.h>
+#include <Windows.h>
 
 namespace
 {
@@ -25,46 +27,57 @@ namespace
 	public:
 		vtkTypeMacro(vtkLineAnimationCue, vtkAnimationCue);
 		static vtkLineAnimationCue* New();
-		vtkRenderer* renderer;
-		vtkRenderWindow* renWin;
-		vtkPoints* points;
-		vtkLineSource* line;
-		vtkPoints* inputPoints;
-		vtkDoubleArray* inputRotates;
+		vtkSmartPointer<vtkRenderer> renderer;
+		vtkSmartPointer<vtkRenderWindow> renWin;
+		vtkSmartPointer<vtkPoints> points;
+		vtkSmartPointer<vtkLineSource> line;
+		vtkSmartPointer<vtkPoints> inputPoints;
+		vtkSmartPointer<vtkDoubleArray> inputRotates;
 
-		vtkConeSource* nozzle;
-		vtkDataArray* nozzleRotates;
-		vtkPlaneSource* plane;
-		vtkPlaneSource* origin_plane;
+		vtkSmartPointer<vtkConeSource> nozzle;
+		vtkSmartPointer<vtkDataArray> nozzleRotates;
+		vtkSmartPointer<vtkPlaneSource> plane;
+		vtkSmartPointer<vtkPlaneSource> origin_plane;
 		PlaneParam param;
-		vtkLineSource* path;
-		vtkPoints* pathPoints;
-		vtkCellArray* pathCells;
-
-		vtkTubeFilter* tube;
+		vtkSmartPointer<vtkLineSource> path;
+		vtkSmartPointer<vtkPoints> pathPoints;
+		vtkSmartPointer<vtkCellArray> pathCells;
+		vtkSmartPointer<vtkPolyData> tmpdata = vtkSmartPointer<vtkPolyData>::New();
+		vtkSmartPointer<vtkTubeFilter> tube;
 		int i = 0;
 		float framerate = 0;
 		bool isTube = false;
+		bool isNozzleTrack = false;
 
 	protected:
 		vtkLineAnimationCue()
 		{
-			this->renderer = nullptr;
-			this->renWin = nullptr;
-			this->points = nullptr;
-			this->line = nullptr;
-			this->inputPoints = nullptr;
-			this->inputRotates = nullptr;
-			this->nozzle = nullptr;
-			this->nozzleRotates = nullptr;
-			this->plane = nullptr;
-			this->origin_plane = nullptr;
-			this->path = nullptr;
-			this->pathPoints = nullptr;
-			this->pathCells = nullptr;
-			this->tube = nullptr;
+			
+		}
+		//旋转功能
+		vtkSmartPointer<vtkPolyData> RotateModel(vtkPolyData* poly, double* axis1, double angle1, double* axis2, double angle2, bool isInverse)
+		{
+			angle1 = (angle1 / vtkMath::Pi()) * 180;
+			angle2 = (angle2 / vtkMath::Pi()) * 180;
+
+			vtkSmartPointer<vtkTransform> retrans = vtkSmartPointer<vtkTransform>::New();
+			retrans->RotateWXYZ(angle1, axis1);
+			retrans->RotateWXYZ(angle2, axis2);
+			retrans->Update();
+			if (isInverse == true)
+			{
+				retrans->Inverse();
+				retrans->Update();
+			}
+
+			vtkSmartPointer<vtkTransformPolyDataFilter> retransform = vtkSmartPointer<vtkTransformPolyDataFilter>::New();
+			retransform->SetTransform(retrans);
+			retransform->SetInputData(poly);
+			retransform->Update();
+			return retransform->GetOutput();
 		}
 
+		//帧功能
 		virtual void TickInternal(double currenttime, double deltatime, double clocktime) //在每一帧调用的重新绘制函数
 		{
 
@@ -74,8 +87,11 @@ namespace
 				//----------------------------------增量连接喷嘴轨迹---------------------------------------
 				double p[3];
 				this->inputPoints->GetPoint(i, p);
-				this->points->InsertNextPoint(p);
-				this->line->Modified();
+				if (isNozzleTrack)
+				{
+					this->points->InsertNextPoint(p);
+					this->line->Modified();
+				}
 
 				//----------------------------------更新打印沉积路径---------------------------------------
 				if (this->inputRotates != nullptr && this->inputRotates->GetNumberOfTuples() > i)
@@ -86,11 +102,6 @@ namespace
 					double A = rotate[0];
 					double B = rotate[1];
 
-					A = (A / math->Pi()) * 180;
-					B = (B / math->Pi()) * 180;
-
-					vtkPolyData* tmpdata = vtkPolyData::New();
-					tmpdata->SetPoints(pathPoints);
 					if (i > 0)
 					{
 						double pre_rotate[2];
@@ -99,46 +110,16 @@ namespace
 						double pre_A = pre_rotate[0];
 						double pre_B = pre_rotate[1];
 
-						pre_A = (pre_A / math->Pi()) * 180;
-						pre_B = (pre_B / math->Pi()) * 180;
-
-						vtkTransform* retrans = vtkTransform::New();
-						retrans->RotateWXYZ(pre_A, x);
-						retrans->RotateWXYZ(pre_B, y);
-						retrans->Update();
-						retrans->Inverse();
-						retrans->Update();
-
-						vtkTransformPolyDataFilter* retransform = vtkTransformPolyDataFilter::New();
-						retransform->SetTransform(retrans);
-						retransform->SetInputData(tmpdata);
-						retransform->Update();
-						tmpdata->GetPoints()->DeepCopy(retransform->GetOutput()->GetPoints());
-
-						retrans->Delete();
-						retransform->Delete();
+						tmpdata = RotateModel(tmpdata, x, pre_A, y, pre_B, true);
 					}
-
-					vtkTransform* trans = vtkTransform::New();
-					trans->RotateWXYZ(A, x);
-					trans->RotateWXYZ(B, y);
-					trans->Update();
-
-					vtkTransformPolyDataFilter* transform = vtkTransformPolyDataFilter::New();
-					transform->SetTransform(trans);
-					transform->SetInputData(tmpdata);
-					transform->Update();
-
-					this->pathPoints->DeepCopy(transform->GetOutput()->GetPoints());
-
-					trans->Delete();
-					tmpdata->Delete();
-					transform->Delete();
-
+					//增量插入顶点路径
+					tmpdata = RotateModel(tmpdata, x, A, y, B, false);
+					tmpdata->GetPoints()->InsertNextPoint(p);
+					tmpdata->Modified();
+					this->pathPoints->InsertNextPoint(p);	//这行已经作用不大
+					this->path->SetPoints(tmpdata->GetPoints());
+					this->path->Modified();
 				}
-				vtkIdType id = this->pathPoints->InsertNextPoint(p);
-				this->path->SetPoints(this->pathPoints);
-				this->path->Modified();
 
 				//-----------------------------------更新沉积管道模型
 				if (this->isTube)
@@ -162,7 +143,6 @@ namespace
 					this->Modified();
 				}
 
-
 				//-----------------------------------更新旋转平台-------------------------------------------
 				if (this->inputRotates != nullptr && this->inputRotates->GetNumberOfTuples() > i)
 				{
@@ -172,30 +152,16 @@ namespace
 					double A = rotate[0];
 					double B = rotate[1];
 
-					A = (A / math->Pi()) * 180;
-					B = (B / math->Pi()) * 180;
+					vtkSmartPointer<vtkPolyData> tmpPlane = RotateModel(origin_plane->GetOutput(), x, A, y, B, false);
 
-					vtkTransform* trans = vtkTransform::New();
-					trans->RotateWXYZ(A, x);
-					trans->RotateWXYZ(B, y);
-					trans->Update();
-
-					vtkTransformPolyDataFilter* transform = vtkTransformPolyDataFilter::New();
-					transform->SetTransform(trans);
-					transform->SetInputConnection(origin_plane->GetOutputPort());
-					transform->Update();
-
-					plane->GetOutput()->SetPoints(transform->GetOutput()->GetPoints());
-					trans->Delete();
-					transform->Delete();
+					plane->GetOutput()->SetPoints(tmpPlane->GetPoints());
 				}
 
 				i++;
 			}
-			
-			_sleep(this->framerate);
+			Sleep(this->framerate);
 			this->renWin->Render();//重新渲染
-
+			
 		}
 	private:
 		double x[3] = { 1,0,0 };
@@ -242,12 +208,12 @@ public:
 	//设置可视化帧率（喷头一秒移动多少个顶点）
 	void SetFrameRate(int framePerSecone);
 private:
-	vtkRenderer* renderer;
-	vtkRenderWindow* renWin;
-	vtkRenderWindowInteractor* iren;
+	vtkSmartPointer<vtkRenderer> renderer;
+	vtkSmartPointer<vtkRenderWindow> renWin;
+	vtkSmartPointer<vtkRenderWindowInteractor> iren;
 
-	vtkAnimationScene* scene;
-	vtkLineAnimationCue* cue1;
+	vtkSmartPointer<vtkAnimationScene> scene;
+	vtkSmartPointer<vtkLineAnimationCue> cue1;
 
 	bool isVisualizeRotatedPlatform = true;
 	bool isVisualizeNozzleTrack = false;

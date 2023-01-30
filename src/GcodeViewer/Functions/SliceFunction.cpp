@@ -90,21 +90,21 @@ void SliceFunction::ExecuteUniformSlicer()
 	QTime tim1;
 	//初始化切片器
 	tim1.start();
-	slicer = new SliceFilter();
+	slicer = new SliceStrategy(UniformSlice);
 	slicer->SetSettings(setting);
 	int a = tim1.elapsed();
 
 	//执行切片
 	tim1.restart();
 	polyDataStorage = PolyDataStorage::GetInstance();
-	slicer->Filter(polyDataStorage->Get());
+	slicer->Execute(polyDataStorage->Get());
 	a = tim1.elapsed();
 	printTime(a);
 	
 	//存储结果
 	tim1.restart();
-	polyDataStorage->SetCurveLayers(slicer->GetResultLayers());
-	polyDataStorage->Add(slicer->GetResultLayersData());
+	polyDataStorage->SetCurveLayers(slicer->GetLayers());
+	polyDataStorage->Add(slicer->GetLayersPolyData());
 	a = tim1.elapsed();
 
 	renderUpdate = true;
@@ -117,19 +117,19 @@ void SliceFunction::ExecuteUniformSlicer()
 void SliceFunction::ExecuteVariableSlicer()
 {
 	//切片器初始化
-	variableSlicer = new VariableSliceFilter();
-	variableSlicer->SetSettings(setting);
+	slicer = new SliceStrategy(VariableSlice);
+	slicer->SetSettings(setting);
 
 	//执行切片
 	polyDataStorage = PolyDataStorage::GetInstance();
-	variableSlicer->Filter(polyDataStorage->Get());
+	slicer->Execute(polyDataStorage->Get());
 	
 	//数据更新
-	polyDataStorage->SetCurveLayers(variableSlicer->GetResultLayers());
-	polyDataStorage->Add(variableSlicer->GetResultLayersData());
+	polyDataStorage->SetCurveLayers(slicer->GetLayers());
+	polyDataStorage->Add(slicer->GetLayersPolyData());
 
 	renderUpdate = true;
 	LOG("结束切片...");
 	setting->SetEnablePlanner(true);
-
 }
+

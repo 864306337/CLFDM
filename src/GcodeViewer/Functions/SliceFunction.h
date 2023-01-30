@@ -1,11 +1,14 @@
 #pragma once
 #include "BaseFunction.h"
-#include "SliceFilter.h"
-#include "VariableSliceFilter.h"
+#include "SliceStrategy/SliceStrategy.h"
 
 #define UniformSlicer 0
 #define VariableSlicer 1
 
+class QUniformSlicer;
+class QVariableSlicer;
+
+//曲面切片功能卡
 class SliceFunction : public BaseFunction
 {
 public:
@@ -22,7 +25,21 @@ private:
 	void ExecuteVariableSlicer();
 
 private:
-	SliceFilter* slicer;
-	VariableSliceFilter* variableSlicer;
+	SliceStrategy* slicer;
+};
 
+//等层厚切片器(多线程)
+class QUniformSlicer : public QObject
+{
+	QOBJECT
+public:
+	QUniformSlicer(QObject* parent = NULL);
+	~QUniformSlicer();
+
+public:
+	//执行
+	void execute();
+
+private:
+	SliceStrategy* slicer;
 };

@@ -61,6 +61,7 @@ void GcodeEditor::viewSlot()
 {
 	viewButton->setDisabled(1);
 	QMessageBox::about(NULL, "Warnning!", "This will take a few minutes, please wait.");
+	QObject::connect(pathReader, SIGNAL(resultReady()), this, SLOT(finishedViewSlot()));
 	emit playView(filename);
 }
 
@@ -72,6 +73,7 @@ void GcodeEditor::animSlot()
 void GcodeEditor::finishedViewSlot()
 {
 	viewButton->setEnabled(1);
+	QObject::disconnect(pathReader, SIGNAL(resultReady()), this, SLOT(finishedViewSlot()));
 }
 
 
@@ -122,10 +124,11 @@ void GcodeEditor::SetupThread()
 	
 	//绑定线程槽函数
 	QObject::connect(this, SIGNAL(playAnim(QString)), animPlayer, SLOT(play(QString)));
+	QObject::connect(animThread, SIGNAL(finished()), animThread, SLOT(deleteLater()));
 	QObject::connect(animThread, SIGNAL(finished()), animPlayer, SLOT(deleteLater()));
 	QObject::connect(this, SIGNAL(playView(QString)), pathReader, SLOT(play(QString)));
+	QObject::connect(viewThread, SIGNAL(finished()), viewThread, SLOT(deleteLater()));
 	QObject::connect(viewThread, SIGNAL(finished()), pathReader, SLOT(deleteLater()));
-	QObject::connect(pathReader, SIGNAL(resultReady()), this, SLOT(finishedViewSlot()));
 
 	//启动线程
 	animThread->start();

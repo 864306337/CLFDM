@@ -21,7 +21,7 @@
 class BaseEditor 
 {
 public:
-	BaseEditor(){};
+	virtual ~BaseEditor(){};
 
 public:
 	PolyDataStorage* polyDataStorage;

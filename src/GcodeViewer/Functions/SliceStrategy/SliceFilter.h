@@ -26,9 +26,9 @@ public:
 	* @param input:输入原模型
 	* @return 切片结果集
 	*/
-	void Filter(vtkPolyData* input);
+	virtual void Filter(vtkPolyData* input);
 	//更改设置
-	void SetSettings(Settings* input);
+	virtual void SetSettings(Settings* input);
 	//获取设置
 	Settings* GetSettings();
 	//获取切片结果集(从0开始遍历为从底层到高层)
@@ -36,8 +36,8 @@ public:
 	//获取偏置结果集(从0开始遍历为从底层到高层)
 	vector<vtkPolyData*> GetOffsetLayers();
 	//获取结果集(从0开始遍历为从底层到高层)
-	vtkPolyDataCollection* GetResultLayers();
-	vtkPolyData* GetResultLayersData();
+	virtual vtkPolyDataCollection* GetResultLayers();
+	virtual vtkPolyData* GetResultLayersData();
 	//获取原始模型上表面
 	vtkPolyData* GetTopSurface();
 	//获取原始模型下表面

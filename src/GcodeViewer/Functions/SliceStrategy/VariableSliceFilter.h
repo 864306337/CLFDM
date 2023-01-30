@@ -36,7 +36,7 @@ public:
     * @param input: 完整输入模型
     * @return 切片结果
     */
-    void Filter(vtkPolyData* input);
+    virtual void Filter(vtkPolyData* input);
     //获取原始模型包围盒用于生成贴图
     void SetInput(vtkPolyData* input);
     //设置上表面几何模型
@@ -66,11 +66,11 @@ public:
     //获取多层切片
     vtkSmartPointer<vtkPolyDataCollection> GetMultiLayers();
     //获取结果集(从0开始遍历为从底层到高层)
-    vtkPolyDataCollection* GetResultLayers();
+    virtual vtkPolyDataCollection* GetResultLayers();
     //获取结果单个完整模型(必须在GetResultLayers()函数后再执行)
-    vtkPolyData* GetResultLayersData();
+    virtual vtkPolyData* GetResultLayersData();
     //设置参数
-    void SetSettings(Settings* input);
+    virtual void SetSettings(Settings* input);
     
 protected:
     //计算三角形面积

@@ -4,22 +4,17 @@
 #include <QtConcurrent>
 
 #include "Actor.h"
-#include "FileReader.h"
 #include "Window.h"
+#include "Logging.h"
+#include "Settings.h"
 #include "Animation.h"
-#include "SliceFilter.h"
-#include "PathPlanningFilter.h"
-#include "SupportStructurePlane.h"
+#include "FileReader.h"
 #include "PlaneSlicer.h"
 #include "GcodeWriter.h"
+#include "EditorManager.h"
 #include "PolyDataStorage.h"
-#include "Settings.h"
-#include "LayerEditor.h"
-#include "GcodeEditor.h"
-#include "PathEditor.h"
-#include "SupportEditor.h"
-#include "Logging.h"
-
+#include "PathPlanningFilter.h"
+#include "SupportStructurePlane.h"
 
 static MainWindow* mw;
 int progressValue = 0;
@@ -214,7 +209,8 @@ void MainWindow::editLayerSlot()
 		QMessageBox::warning(this, "Warning",coder->toUnicode("请先执行曲面切片"));
 		return;
 	}
-	LayerEditor* layerEditor = new LayerEditor(this);
+	EditorManager* manager = EditorManager::Getinstance();
+	LayerEditor* layerEditor = static_cast<LayerEditor*>(manager->createEditor(this, layer_editor));
 	layerEditor->show();
 }
 
@@ -226,7 +222,8 @@ void MainWindow::editPathSlot()
 		QMessageBox::warning(this, "Warning", coder->toUnicode("请先执行路径规划"));
 		return;
 	}
-	PathEditor* pathEditor = new PathEditor(this);
+	EditorManager* manager = EditorManager::Getinstance();
+	PathEditor* pathEditor = static_cast<PathEditor*>(manager->createEditor(this, path_editor));
 	pathEditor->show();
 }
 
@@ -238,13 +235,16 @@ void MainWindow::editSupportSlot()
 		QMessageBox::warning(this, "Warning", coder->toUnicode("请先生成支撑结构"));
 		return;
 	}
-	SupportEditor* supportEditor = new SupportEditor(this);
+	EditorManager* manager = EditorManager::Getinstance();
+	SupportEditor* supportEditor = static_cast<SupportEditor*>(manager->createEditor(this, support_editor));
 	supportEditor->show();
 }
 
 void MainWindow::openGcodeSlot()
 {
-	GcodeEditor* gcodeEditor = new GcodeEditor(this);
+	EditorManager* manager = EditorManager::Getinstance();
+	GcodeEditor* gcodeEditor = static_cast<GcodeEditor*>(manager->createEditor(this, gcode_editor));
+	gcodeEditor->setWindowModality(Qt::ApplicationModal);
 	gcodeEditor->show();
 }
 

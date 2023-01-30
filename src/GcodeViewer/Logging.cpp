@@ -19,3 +19,14 @@ void setProgressBar(int val)
 	progressValue = val;
 }
 
+Logger* Logger::GetInstance()
+{
+	return &logger;
+}
+
+void Logger::Logging(QString text)
+{
+	QObject::connect(&logger, SIGNAL(updateLog(QString)), mw, SLOT(updateLogSlot(QString)));
+
+	emit updateLog(text);
+}

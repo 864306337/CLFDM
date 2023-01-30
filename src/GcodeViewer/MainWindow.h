@@ -109,6 +109,8 @@ public slots:
 	void openGcodeSlot();
 	//更新ui界面状态
 	void updateUI();
+	//更新状态栏信息
+	void updateLogSlot(QString text);
 
 private:
 	//连接信号和槽

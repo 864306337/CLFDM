@@ -2,18 +2,18 @@
 
 Animation::Animation()
 {
-	renderer = vtkRenderer::New();
-	renWin = vtkRenderWindow::New();
-	iren = vtkRenderWindowInteractor::New();
-	scene = vtkAnimationScene::New();
-	cue1 = vtkLineAnimationCue::New();
+	renderer = vtkSmartPointer<vtkRenderer>::New();
+	renWin = vtkSmartPointer<vtkRenderWindow>::New();
+	iren = vtkSmartPointer<vtkRenderWindowInteractor>::New();
+	scene = vtkSmartPointer<vtkAnimationScene>::New();
+	cue1 = vtkSmartPointer<vtkLineAnimationCue>::New();
 }
 
-void Animation::SetWindow(Window *w)
+void Animation::SetWindow(Window* w)
 {
-	vtkActorCollection* actors = w->GetRenderer()->GetActors();
+	vtkSmartPointer<vtkActorCollection> actors = w->GetRenderer()->GetActors();
 	actors->InitTraversal();
-	for (int i = 0; i < actors->GetNumberOfItems(); i++) 
+	for (int i = 0; i < actors->GetNumberOfItems(); i++)
 	{
 		renderer->AddActor(actors->GetNextItem());
 	}
@@ -22,64 +22,64 @@ void Animation::SetWindow(Window *w)
 void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* nozzleRotate)
 {
 	//------------------------------路径模型--------------------------------------
-	vtkPoints* points = vtkPoints::New();
+	vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
 	points->InsertNextPoint(0, 0, 0);
 	points->InsertNextPoint(0.01, 0, 0);
 	points->InsertNextPoint(0.01, 0, 0);
-	vtkLineSource* line = vtkLineSource::New();
+	vtkSmartPointer<vtkLineSource> line = vtkSmartPointer<vtkLineSource>::New();
 	line->SetPoints(points);
 	line->Update();
-	vtkPolyDataMapper* mapper = vtkPolyDataMapper::New();
+	vtkSmartPointer<vtkPolyDataMapper> mapper = vtkSmartPointer<vtkPolyDataMapper>::New();
 	mapper->SetInputConnection(line->GetOutputPort());
-	vtkActor* trackactor = vtkActor::New();
+	vtkSmartPointer<vtkActor> trackactor = vtkSmartPointer<vtkActor>::New();
 	trackactor->SetMapper(mapper);
 	trackactor->GetProperty()->SetColor(1, 0, 0);
 	trackactor->GetProperty()->SetLineWidth(1);
 
 	//-------------------------------创建沉积路径-----------------------------------
-	vtkPoints* pathPoints = vtkPoints::New();
-	vtkCellArray* pathCells = vtkCellArray::New();
+	vtkSmartPointer<vtkPoints> pathPoints = vtkSmartPointer<vtkPoints>::New();
+	vtkSmartPointer<vtkCellArray> pathCells = vtkSmartPointer<vtkCellArray>::New();
 
 	pathPoints->InsertNextPoint(0, 0, 2);
 	pathPoints->InsertNextPoint(0, 0, 0);
-	
-	vtkLineSource* path = vtkLineSource::New();
+
+	vtkSmartPointer<vtkLineSource> path = vtkSmartPointer<vtkLineSource>::New();
 	path->SetPoints(pathPoints);
 	path->Update();
 
-	vtkPolyDataMapper* mapper3 = vtkPolyDataMapper::New();
+	vtkSmartPointer<vtkPolyDataMapper> mapper3 = vtkSmartPointer<vtkPolyDataMapper>::New();
 	mapper3->SetInputConnection(path->GetOutputPort());
-	vtkActor* pathactor = vtkActor::New();
+	vtkSmartPointer<vtkActor> pathactor = vtkSmartPointer<vtkActor>::New();
 	pathactor->SetMapper(mapper3);
 	pathactor->GetProperty()->SetColor(0, 0, 1);
 	pathactor->GetProperty()->SetLineWidth(1);
 
 	//-------------------------------创建沉积管道模型-----------------------------
-	vtkTubeFilter* tube = vtkTubeFilter::New();
+	vtkSmartPointer<vtkTubeFilter> tube = vtkSmartPointer<vtkTubeFilter>::New();
 	tube->SetInputData(path->GetOutput());
 	tube->SetNumberOfSides(10);
 	tube->SetRadius(this->diameter / 2);
 	tube->Update();
 
-	vtkPolyDataMapper* tubeMapper = vtkPolyDataMapper::New();
+	vtkSmartPointer<vtkPolyDataMapper> tubeMapper = vtkSmartPointer<vtkPolyDataMapper>::New();
 	tubeMapper->SetInputConnection(tube->GetOutputPort());
-	
-	vtkActor* tubeActor = vtkActor::New();
+
+	vtkSmartPointer<vtkActor> tubeActor = vtkSmartPointer<vtkActor>::New();
 	tubeActor->SetMapper(tubeMapper);
 	tubeActor->GetProperty()->SetColor(0, 0, 1);
 
 	//-------------------------------创建喷嘴-----------------------------------
-	vtkConeSource* nozzle = vtkConeSource::New();
+	vtkSmartPointer<vtkConeSource> nozzle = vtkSmartPointer<vtkConeSource>::New();
 	nozzle->SetHeight(this->nozzleHeight);
 	nozzle->SetRadius(this->nozzleHeight / 2);
 	nozzle->SetResolution(10);
 	nozzle->SetCenter(0, 0, this->nozzleHeight / 2);
 	nozzle->SetDirection(0, 0, -1);
 
-	
-	vtkPolyDataMapper* mapper1 = vtkPolyDataMapper::New();
+
+	vtkSmartPointer<vtkPolyDataMapper> mapper1 = vtkSmartPointer<vtkPolyDataMapper>::New();
 	mapper1->SetInputConnection(nozzle->GetOutputPort());
-	vtkActor* nozzleactor = vtkActor::New();
+	vtkSmartPointer<vtkActor> nozzleactor = vtkSmartPointer<vtkActor>::New();
 	nozzleactor->SetMapper(mapper1);
 	nozzleactor->GetProperty()->SetColor(0, 1, 0);
 
@@ -111,7 +111,7 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	double resolution_x = w / 10;
 	double resolution_y = h / 10;
 
-	vtkPlaneSource *plane = vtkPlaneSource::New();
+	vtkSmartPointer<vtkPlaneSource> plane = vtkSmartPointer<vtkPlaneSource>::New();
 	plane->SetCenter(center);
 	plane->SetOrigin(origin);
 	plane->SetNormal(normal);
@@ -120,7 +120,7 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	plane->SetResolution(resolution_x, resolution_y);
 	plane->Update();
 
-	vtkPlaneSource* origin_plane = vtkPlaneSource::New();
+	vtkSmartPointer<vtkPlaneSource> origin_plane = vtkSmartPointer<vtkPlaneSource>::New();
 	origin_plane->SetCenter(center);
 	origin_plane->SetOrigin(origin);
 	origin_plane->SetNormal(normal);
@@ -129,9 +129,9 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	origin_plane->SetResolution(resolution_x, resolution_y);
 	origin_plane->Update();
 
-	vtkPolyDataMapper* mapper2 = vtkPolyDataMapper::New();
+	vtkSmartPointer<vtkPolyDataMapper> mapper2 = vtkSmartPointer<vtkPolyDataMapper>::New();
 	mapper2->SetInputConnection(plane->GetOutputPort());
-	vtkActor* planeactor = vtkActor::New();
+	vtkSmartPointer<vtkActor> planeactor = vtkSmartPointer<vtkActor>::New();
 	planeactor->SetMapper(mapper2);
 	planeactor->GetProperty()->SetColor(1, 1, 1);
 
@@ -161,21 +161,21 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	}
 	renderer->SetBackground(1, 1, 1);
 	renWin->AddRenderer(renderer);
-	renWin->SetSize(600, 600);
+	renWin->SetSize(1024, 1024);
 	iren->SetRenderWindow(renWin);
-	vtkInteractorStyleTrackballCamera* style =vtkInteractorStyleTrackballCamera::New();
+	vtkSmartPointer<vtkInteractorStyleTrackballCamera> style = vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New();
 	iren->SetInteractorStyle(style);
 
 	//----------------------------------设置动画场景-----------------------
 	//设置动画参数
 	scene->SetModeToSequence();
-	scene->SetFrameRate(30);
+	//scene->SetFrameRate(30);
 	scene->SetStartTime(0);
-	scene->SetEndTime(ps->GetNumberOfPoints()/30);
+	scene->SetEndTime(ps->GetNumberOfPoints() / 30);
 	//scene->SetEndTime(600);
 	//设置动画实例参数
 	cue1->renderer = renderer;
-	cue1->renWin = this->renWin;
+	cue1->renWin = renWin;
 	cue1->points = points;
 	cue1->line = line;
 	cue1->nozzle = nozzle;
@@ -185,6 +185,7 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	cue1->plane = plane;
 	cue1->path = path;
 	cue1->pathPoints = pathPoints;
+	cue1->tmpdata->SetPoints(pathPoints);
 	cue1->pathCells = pathCells;
 	cue1->origin_plane = origin_plane;
 	cue1->param.center = center;
@@ -205,8 +206,6 @@ void Animation::Start()
 	scene->SetLoop(0);
 	scene->Play();
 	scene->Stop();
-
-	iren->Initialize();
 	iren->Start();
 }
 
@@ -235,3 +234,5 @@ void Animation::SetFrameRate(int framePerSecone)
 {
 	this->cue1->framerate = 1000 / framePerSecone;
 }
+
+
