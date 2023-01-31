@@ -147,7 +147,10 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 		//按顺序存储该层信息
 		this->printPaths.push_back(gpath.GetPrintPath());
 		this->linkedPaths.push_back(gpath.GetLinkedPaths());
-		setProgressBar(i / layers->GetNumberOfItems() * 100);
+		string str = "Progressing layer ";
+		str += to_string(i + 1);
+		LOG(QString::fromStdString(str));
+		ProgressBar(double(i) / double(layers->GetNumberOfItems()) * 100);
 	}
 }
 

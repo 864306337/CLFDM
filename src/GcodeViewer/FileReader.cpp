@@ -263,7 +263,7 @@ STLReader::STLReader(std::string fileName)
 
 bool STLReader::read()
 {
-	LOG("读取STL文件");
+	LOG("Load Model File...");
 	stlReader->SetFileName(fileName.c_str());
 	stlReader->Update();
 	//计算包围盒，然后位移，结果存入polyData

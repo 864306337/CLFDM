@@ -103,7 +103,6 @@ void PlaneSlicer::Filter(vtkPolyData* input)
 			layerPoints.push_back(pathPoints);													//存储单条路径
 		}
 		this->planPaths.push_back(layerPoints);													//存储单层路径
-		setProgressBar(i / layers.size() * 100);
 	}
 	
 }

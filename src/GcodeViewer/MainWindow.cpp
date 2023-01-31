@@ -87,10 +87,10 @@ MainWindow::~MainWindow()
 // MainWindow 初始化过程
 
 // 信息栏输出内容
-void MainWindow::LOG(string s)
-{
-	ui->plainTextEdit_main_outputZone->appendPlainText(coder->toUnicode(s.c_str()));
-}
+//void MainWindow::LOG(string s)
+//{
+//	ui->plainTextEdit_main_outputZone->appendPlainText(coder->toUnicode(s.c_str()));
+//}
 
 
 void MainWindow::rotateSlot()
@@ -259,6 +259,21 @@ void MainWindow::updateUI()
 	}
 }
 
+void MainWindow::updateLogSlot(QString text)
+{
+	ui->plainTextEdit_main_outputZone->appendPlainText(text);
+}
+
+void MainWindow::updateProgressBarSlot(double val)
+{
+	ui->progressBar_main->setValue(val);
+	if (renderUpdate == true)
+	{
+		this->Render();
+		renderUpdate = false;
+	}
+}
+
 
 void MainWindow::ConnectActionAndSlot()
 {
@@ -292,7 +307,7 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionOpenGcode, SIGNAL(triggered()), this, SLOT(openGcodeSlot()));
 	
 	// 1 秒 定时中断，用于刷新界面显示内容
-	QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
+	//QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
 }
 
 void MainWindow::InitRenderWindow()
@@ -368,7 +383,7 @@ void MainWindow::openFileSlot()
 			setting->SetEnableToolkit(true);
 			setting->SetEnableSlicer(true);
 
-			LOG("成功打开STL三维模型");
+			updateLogSlot("The STL model is successfully opened");
 		}
 		else if (fileSuffix == "obj")
 		{
@@ -382,7 +397,7 @@ void MainWindow::openFileSlot()
 
 			setting->SetEnableToolkit(true);
 			setting->SetEnableSlicer(true);
-			LOG("成功打开OBJ三维模型");
+			updateLogSlot("The OBJ model is successfully opened");
 		}
 		else if (fileSuffix == "ply")
 		{
@@ -396,7 +411,7 @@ void MainWindow::openFileSlot()
 
 			setting->SetEnableToolkit(true);
 			setting->SetEnableSlicer(true);
-			LOG("成功打开PLY三维模型");
+			updateLogSlot("The PLY model is successfully opened");
 		}
 		else
 		{

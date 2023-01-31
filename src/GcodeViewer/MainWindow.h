@@ -40,7 +40,7 @@ public:
 	/*
 	@brief 信息栏输出
 	*/
-	void LOG(string s);
+	/*void LOG(string s);*/
 
 	/*
 	* @brief 更新渲染窗口
@@ -111,7 +111,8 @@ public slots:
 	void updateUI();
 	//更新状态栏信息
 	void updateLogSlot(QString text);
-
+	//更新进度条信息
+	void updateProgressBarSlot(double val);
 private:
 	//连接信号和槽
 	void ConnectActionAndSlot();

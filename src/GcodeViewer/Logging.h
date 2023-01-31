@@ -8,22 +8,25 @@ extern bool renderUpdate;
 
 void logging_init(MainWindow* mwin);
 
-void LOG(std::string str);
+void LOG(QString str);
 
-void setProgressBar(int value);
-//
-//class Logger : public QObject
-//{
-//	Q_OBJECT
-//public:
-//	Logger(QObject* parent = NULL);
-//	~Logger();
-//	static Logger* GetInstance();
-//	static void Logging(QString text);
-//	
-//signals:
-//	void updateLog(QString text);
-//
-//private:
-//	static Logger logger;
-//};
+void ProgressBar(int value);
+
+//日志输出类
+class Logger : public QObject
+{
+	Q_OBJECT
+public:
+	~Logger() {};
+	static Logger* GetInstance()
+	{
+		static Logger logger;
+		return &logger;
+	}
+	void Logging(QString text);
+	void Progressing(double value);
+signals:
+	void updateLog(QString text);
+	void updateProgressBar(double val);
+
+};

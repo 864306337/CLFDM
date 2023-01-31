@@ -14,24 +14,24 @@ void SliceFilter::Filter(vtkPolyData* input)
 	this->polyData = input;
 	//-------------------------------提取表面------------------------------
 	//提取模型的上表面、下表面和侧面
-	setProgressBar(5);
+	ProgressBar(5);
 	extract.ExtractTopSurface(this->polyData);
 	extract.ExtractBottomSurface(extract.GetPolyData());
 	extract.ExtractSideSurface(extract.GetPolyData());
-	setProgressBar(15);
+	
 
 	this->topSurface = extract.GetTopSurface();
 	this->bottomSurface = extract.GetBottomSurface();
 
 	this->sideSurface = extract.GetSideSurface();
-	setProgressBar(20);
+	LOG("Complete surface extraction");
+	ProgressBar(20);
 	//------------------------------计算偏置方向----------------------------
 	//根据上下表面的面积决定偏置方向
 	vtkMassProperties* topMass = vtkMassProperties::New();
 	topMass->SetInputData(topSurface);
 	float topArea = topMass->GetSurfaceArea();
 	topMass->Delete();
-	setProgressBar(25);
 
 	vtkMassProperties* bottomMass = vtkMassProperties::New();
 	bottomMass->SetInputData(bottomSurface);
@@ -45,7 +45,9 @@ void SliceFilter::Filter(vtkPolyData* input)
 	{
 		this->offsetMode = 1;  //下表面面积更大-->底面向上偏置
 	}
-	setProgressBar(35);
+	LOG("Complete offset direction computed");
+	ProgressBar(40);
+	int progress = 40;
 	//-------------------------------开始偏置-------------------------------
 	//TODO:将以下改为对函数名的引用，可以简化代码
 	//顶面向下偏置
@@ -87,6 +89,12 @@ void SliceFilter::Filter(vtkPolyData* input)
 				top = u->RemeshByVCG(top, remeshParameter);
 #endif // REMESH_EVERY_LAYER
 			isContinue = u->SurfaceIntersection(top, sideSurface);
+			progress += 5;
+			vtkMath::ClampValue<int>(progress, 40, 80);
+			string current_layer_id = "Slice layer ";
+			current_layer_id += to_string(offsetLayers.size());
+			LOG(QString::fromStdString(current_layer_id));
+			ProgressBar(progress);
 		}
 		//根据偏置方向更改切片顺序:向下偏置时顺序为从高到低层，需要反转操作
 		reverse(offsetLayers.begin(), offsetLayers.end());
@@ -129,9 +137,15 @@ void SliceFilter::Filter(vtkPolyData* input)
 				bottom = u->RemeshByVCG(bottom, remeshParameter);
 #endif // REMESH_EVERY_LAYER
 			isContinue = u->SurfaceIntersection(bottom, sideSurface);
+			progress += 5;
+			vtkMath::ClampValue<int>(progress, 40, 80);
+			string current_layer_id = "Slice layer ";
+			current_layer_id += to_string(offsetLayers.size());
+			LOG(QString::fromStdString(current_layer_id));
+			ProgressBar(progress);
 		}
 	}
-	setProgressBar(55);
+	ProgressBar(80);
 	//-------------------------------切割偏置面------------------------------
 	//原模型对偏置面边缘切割
 	for (size_t i = 0; i < offsetLayers.size(); i++)
@@ -163,8 +177,8 @@ void SliceFilter::Filter(vtkPolyData* input)
 
 	}
 	this->numLayers = sliceLayers.size();
-
-	setProgressBar(70);
+	LOG("Complete clip operation");
+	ProgressBar(90);
 
 	//------------------------------孔洞检查--------------------------------
 	for (size_t i = 0; i < sliceLayers.size(); i++)
@@ -198,8 +212,8 @@ void SliceFilter::Filter(vtkPolyData* input)
 			this->layers->AddItem(sliceLayers[i]);
 		}
 	}
-
-	setProgressBar(100);
+	LOG("Complete hole filling");
+	ProgressBar(100);
 #ifdef EXPORT_LAYERS
 	cout << "输出各层模型" << endl;
 	this->ExportLayersPolyData();

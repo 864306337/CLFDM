@@ -40,8 +40,8 @@ void PathFunction::UpdateParameter(int index, double value)
 
 void PathFunction::Execute()
 {
-	setProgressBar(0);
-	LOG("开始路径规划......");
+	ProgressBar(0);
+	LOG("Begin Path Planning...");
 	switch (GetIndex())
 	{
 	case UniformPlanner:
@@ -84,8 +84,8 @@ void PathFunction::ExecuteUniformPlanner()
 	setting->SetEnableSupport(true);
 
 	renderUpdate = true;
-	setProgressBar(100);
-	LOG("结束路径规划...");
+	ProgressBar(100);
+	LOG("End Path Planning...");
 }
 
 void PathFunction::ExecuteVariablePlanner()
@@ -93,7 +93,7 @@ void PathFunction::ExecuteVariablePlanner()
 	setting->SetEnableSupport(true);
 
 	renderUpdate = true;
-	setProgressBar(100);
-	LOG("结束路径规划...");
+	ProgressBar(100);
+	LOG("End Path Planning...");
 	return;
 }

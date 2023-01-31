@@ -43,7 +43,7 @@ SliceFunction::~SliceFunction()
 
 void SliceFunction::Execute()
 {
-	LOG("开始切片...");
+	LOG("Begin Slice...");
 
 	switch (GetIndex())
 	{
@@ -79,9 +79,9 @@ void SliceFunction::UpdateParameter(int index, double value)
 void printTime(int a)
 {
 	string tim = to_string(a);
-	string res = "初始化切片器用时：";
+	string res = "Time: ";
 	res += tim;
-	LOG(res);
+	LOG(QString::fromStdString(res));
 }
 
 
@@ -109,8 +109,7 @@ void SliceFunction::ExecuteUniformSlicer()
 
 	renderUpdate = true;
 
-	LOG("结束切片...");
-
+	LOG("End Slice...");
 	setting->SetEnablePlanner(true);
 }
 
@@ -129,7 +128,7 @@ void SliceFunction::ExecuteVariableSlicer()
 	polyDataStorage->Add(slicer->GetLayersPolyData());
 
 	renderUpdate = true;
-	LOG("结束切片...");
+	LOG("End Slice...");
 	setting->SetEnablePlanner(true);
 }
 

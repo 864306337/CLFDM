@@ -72,8 +72,11 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 		gcoder << "G10" << endl;		//回抽
 		G1(gcoder, 4200, safepoint);
 		cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
+		string str = "Smooth the path of layer ";
+		str += to_string(i + 1);
+		LOG(QString::fromStdString(str));
 		this->GeneratePrintPathGcode(gcoder, paths[i]);
-		setProgressBar(i / paths.size() * 100);
+		ProgressBar(double(i) / double(paths.size()) * 100);
 	}
 
 	//生成Gcode尾部信息
