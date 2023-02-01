@@ -57,6 +57,7 @@ public:
 	void Add(vector<vtkPolyData*> vectors);
 	void Undo();
 	void Redo();
+	void Reload();
 
 	vtkPolyData* Get();
 	vtkPolyData* Get(int index);

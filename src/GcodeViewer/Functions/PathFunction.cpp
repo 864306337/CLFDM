@@ -64,7 +64,7 @@ void PathFunction::Execute()
 void PathFunction::Recover()
 {
 	BaseFunction::Recover();
-	setting->SetEnableSupport(false);
+	setting->PathRecoverButtonDependency();
 }
 
 void PathFunction::ExecuteUniformPlanner()
@@ -81,7 +81,7 @@ void PathFunction::ExecuteUniformPlanner()
 	polyDataStorage->SetCurveData(path->GetPrintPaths());
 	polyDataStorage->Add(path->GetOutputData());
 
-	setting->SetEnableSupport(true);
+	setting->PathExecuteButtonDependency();
 
 	renderUpdate = true;
 	ProgressBar(100);
@@ -90,7 +90,7 @@ void PathFunction::ExecuteUniformPlanner()
 
 void PathFunction::ExecuteVariablePlanner()
 {
-	setting->SetEnableSupport(true);
+	setting->PathExecuteButtonDependency();
 
 	renderUpdate = true;
 	ProgressBar(100);

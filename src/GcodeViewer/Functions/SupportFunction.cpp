@@ -63,13 +63,13 @@ void SupportFunction::Execute()
 	default:
 		break;
 	}
-	setting->SetEnableGcode(true);
+	setting->SupportExecuteButtonDependency();
 }
 
 void SupportFunction::Recover()
 {
 	BaseFunction::Recover();
-	setting->SetEnableGcode(false);
+	setting->SupportRecoverButtonDependency();
 }
 
 void SupportFunction::UpdateParameter(int index, double value)

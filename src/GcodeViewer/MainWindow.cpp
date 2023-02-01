@@ -96,12 +96,14 @@ MainWindow::~MainWindow()
 void MainWindow::rotateSlot()
 {
 	QToolKit* rotateTool = new QToolKit(this, "RotateTool");
+	rotateTool->setWindowModality(Qt::ApplicationModal);
 	rotateTool->show();
 }
 
 void MainWindow::translateSlot()
 {
 	QToolKit* translateTool = new QToolKit(this, "TranslateTool");
+	translateTool->setWindowModality(Qt::ApplicationModal);
 	translateTool->show();
 	Render();
 }
@@ -109,6 +111,7 @@ void MainWindow::translateSlot()
 void MainWindow::scaleSlot()
 {
 	QToolKit* scaleTool = new QToolKit(this, "ScaleTool");
+	scaleTool->setWindowModality(Qt::ApplicationModal);
 	scaleTool->show();
 }
 
@@ -127,7 +130,6 @@ void MainWindow::Render(int tag)
 	renderWindow->Init();
 	renderWindow->Add(win->GetRenderer());
 	renderWindow->Render();
-	
 }
 
 void MainWindow::newProjectSlot()
@@ -138,7 +140,7 @@ void MainWindow::newProjectSlot()
 void MainWindow::clearPlatformSlot()
 {
 	this->InitRenderWindow();
-	setting->SetAllFlagEnable(false);
+	setting->ClearPlatformDependency();
 }
 
 void MainWindow::frontViewSlot()
@@ -211,6 +213,7 @@ void MainWindow::editLayerSlot()
 	}
 	EditorManager* manager = EditorManager::Getinstance();
 	LayerEditor* layerEditor = static_cast<LayerEditor*>(manager->createEditor(this, layer_editor));
+	layerEditor->setWindowModality(Qt::ApplicationModal);
 	layerEditor->show();
 }
 
@@ -224,6 +227,7 @@ void MainWindow::editPathSlot()
 	}
 	EditorManager* manager = EditorManager::Getinstance();
 	PathEditor* pathEditor = static_cast<PathEditor*>(manager->createEditor(this, path_editor));
+	pathEditor->setWindowModality(Qt::ApplicationModal);
 	pathEditor->show();
 }
 
@@ -237,6 +241,7 @@ void MainWindow::editSupportSlot()
 	}
 	EditorManager* manager = EditorManager::Getinstance();
 	SupportEditor* supportEditor = static_cast<SupportEditor*>(manager->createEditor(this, support_editor));
+	supportEditor->setWindowModality(Qt::ApplicationModal);
 	supportEditor->show();
 }
 
@@ -328,6 +333,7 @@ void MainWindow::ReloadMesh()
 	Actor* actor = new Actor();
 	actor->SetInput(polyDataStorage->Get(0));
 	actor->SetRandomColorOn();
+	polyDataStorage->Reload();
 
 	Window* win = new Window();
 	win->AddActor(actor->GetActor());
@@ -345,7 +351,7 @@ void MainWindow::UpdateWidgetEnable()
 	ui->actionRotate->setEnabled((setting->GetEnableToolkit()));
 	ui->actionScale->setEnabled(setting->GetEnableToolkit());
 	ui->actionTranslate->setEnabled(setting->GetEnableToolkit());
-	ui->actionReload->setEnabled(setting->GetEnableToolkit());
+	ui->actionReload->setEnabled(setting->GetEnableReload());
 
 }
 
@@ -380,8 +386,7 @@ void MainWindow::openFileSlot()
 
 			this->Render(0);
 
-			setting->SetEnableToolkit(true);
-			setting->SetEnableSlicer(true);
+			setting->OpenFileButtonDependency();
 
 			updateLogSlot("The STL model is successfully opened");
 		}
@@ -395,8 +400,8 @@ void MainWindow::openFileSlot()
 
 			this->Render(0);
 
-			setting->SetEnableToolkit(true);
-			setting->SetEnableSlicer(true);
+			setting->OpenFileButtonDependency();
+
 			updateLogSlot("The OBJ model is successfully opened");
 		}
 		else if (fileSuffix == "ply")
@@ -409,8 +414,8 @@ void MainWindow::openFileSlot()
 
 			this->Render(0);
 
-			setting->SetEnableToolkit(true);
-			setting->SetEnableSlicer(true);
+			setting->OpenFileButtonDependency();
+
 			updateLogSlot("The PLY model is successfully opened");
 		}
 		else
@@ -441,7 +446,5 @@ void MainWindow::redoSlot()
 void MainWindow::reloadSlot()
 {
 	ReloadMesh();
-	setting->SetAllFlagEnable(false);
-	setting->SetEnableToolkit(true);
-	setting->SetEnableSlicer(true);
+	setting->ReloadButtonDependency();
 }

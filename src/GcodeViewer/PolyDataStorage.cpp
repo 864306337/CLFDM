@@ -151,6 +151,14 @@ void PolyDataStorage::Redo()
 	if (curPointer >= totalData) { curPointer = totalData - 1; }
 }
 
+void PolyDataStorage::Reload()
+{
+	if (polyDataContainer.size() > 1)
+	{
+		polyDataContainer.erase(polyDataContainer.begin() + 1, polyDataContainer.end());
+	}
+}
+
 vtkPolyData* PolyDataStorage::Get()
 {
 	return polyDataContainer[curPointer];

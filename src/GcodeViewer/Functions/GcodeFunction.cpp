@@ -44,7 +44,6 @@ void GcodeFunction::Execute()
 	setting->add("GcodeÎÄ¼þÂ·¾¶", filename.toStdString());
 
 	QFuture<bool> res = QtConcurrent::run(this, &GcodeFunction::ExecuteGcodeWriter);
-	ProgressBar(100);
 	if (res.result())
 	{
 		QMessageBox::warning(nullptr, "Success!", "Generate Gcode Done!");
@@ -53,7 +52,12 @@ void GcodeFunction::Execute()
 	{
 		QMessageBox::warning(nullptr, "Error!", "Generate Gcode failed!");
 	}
-	
+	setting->GcodeExecuteButtonDependency();
+}
+
+void GcodeFunction::Recover()
+{
+	setting->GcodeRecoverButtonDependency();
 }
 
 void GcodeFunction::UpdateParameter(int index, double value)
@@ -70,5 +74,6 @@ bool GcodeFunction::ExecuteGcodeWriter()
 
 	renderUpdate = true;
 	LOG("Generate Gcode File Completed...");
+	ProgressBar(100);
 	return flag;
 }

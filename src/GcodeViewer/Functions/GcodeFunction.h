@@ -12,6 +12,7 @@ public:
 	~GcodeFunction();
 
 	void Execute() override;
+	void Recover() override;
 	void UpdateParameter(int index, double value) override;
 
 private:

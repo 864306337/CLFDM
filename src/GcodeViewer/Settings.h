@@ -149,9 +149,44 @@ public:
     void SetEnableToolkit(bool flag);
     //获取工具箱标记
     bool GetEnableToolkit();
+    //设置重新加载标记
+    void SetEnableReload(bool flag);
+    //获取重新加载标记
+    bool GetEnableReload();
+    //设置执行按钮标记
+    void SetEnableExecute(bool flag);
+    //获取执行按钮标记
+    bool GetEnableExecute();
+    //设置还原按钮标记
+    void SetEnableRecover(bool flag);
+    //获取还原按钮标记
+    bool GetEnableRecover();
     //禁用所有标记
     void SetAllFlagEnable(bool flag);
 
+    //*************按键依赖逻辑**************
+    //打开文件按键依赖
+    void OpenFileButtonDependency();
+    //清空平台按键依赖
+    void ClearPlatformDependency();
+    //重新加载模型按键依赖
+    void ReloadButtonDependency();
+    //曲面切片功能开始切片按键依赖
+    void SliceExecutuButtonDependency();
+    //曲面切片功能还原按钮依赖
+    void SliceRecoverButtonDependency();
+    //路径规划功能规划按钮依赖
+    void PathExecuteButtonDependency();
+    //路径规划功能还原按钮依赖
+    void PathRecoverButtonDependency();
+    //支撑结构功能生成按钮依赖
+    void SupportExecuteButtonDependency();
+    //支撑结构功能还原按钮依赖
+    void SupportRecoverButtonDependency();
+    //Gcode功能生成按钮依赖
+    void GcodeExecuteButtonDependency();
+    //Gcode功能还原按钮依赖
+    void GcodeRecoverButtonDependency();
 private:
     //以map形式存储参数的键值对
     unordered_map<string, string> settings;
@@ -197,6 +232,10 @@ private:
     bool enableGcode = false;
     //工具控件使能标记
     bool enableToolkit = false;
-
+    //重新加载模型是能标记
+    bool enableReload = false;
+    //执行与还原按钮
+    bool enableExecute = true;
+    bool enableRecover = false;
 };
 

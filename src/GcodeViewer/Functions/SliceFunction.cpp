@@ -68,7 +68,7 @@ void SliceFunction::Execute()
 void SliceFunction::Recover()
 {
 	BaseFunction::Recover();
-	setting->SetEnablePlanner(false);
+	setting->SliceRecoverButtonDependency();
 }
 
 void SliceFunction::UpdateParameter(int index, double value)
@@ -110,7 +110,7 @@ void SliceFunction::ExecuteUniformSlicer()
 	renderUpdate = true;
 
 	LOG("End Slice...");
-	setting->SetEnablePlanner(true);
+	setting->SliceExecutuButtonDependency();
 }
 
 void SliceFunction::ExecuteVariableSlicer()
@@ -129,6 +129,6 @@ void SliceFunction::ExecuteVariableSlicer()
 
 	renderUpdate = true;
 	LOG("End Slice...");
-	setting->SetEnablePlanner(true);
+	setting->SliceExecutuButtonDependency();
 }
 

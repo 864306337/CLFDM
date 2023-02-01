@@ -370,6 +370,36 @@ bool Settings::GetEnableToolkit()
 	return enableToolkit;
 }
 
+void Settings::SetEnableReload(bool flag)
+{
+	enableReload = flag;
+}
+
+bool Settings::GetEnableReload()
+{
+	return enableReload;
+}
+
+void Settings::SetEnableExecute(bool flag)
+{
+	enableExecute = flag;
+}
+
+bool Settings::GetEnableExecute()
+{
+	return enableExecute;
+}
+
+void Settings::SetEnableRecover(bool flag)
+{
+	enableRecover = flag;
+}
+
+bool Settings::GetEnableRecover()
+{
+	return enableRecover;
+}
+
 void Settings::SetAllFlagEnable(bool flag)
 {
 	enableSlicer = flag;
@@ -377,4 +407,85 @@ void Settings::SetAllFlagEnable(bool flag)
 	enableSupport = flag;
 	enableGcode = flag;
 	enableToolkit = flag;
+	enableExecute = true;
+	enableRecover = false;
+}
+
+void Settings::OpenFileButtonDependency()
+{
+	SetEnableToolkit(true);
+	SetEnableSlicer(true);
+	SetEnableReload(true);
+}
+
+void Settings::ClearPlatformDependency()
+{
+	SetAllFlagEnable(false);
+}
+
+void Settings::ReloadButtonDependency()
+{
+	SetAllFlagEnable(false);
+	SetEnableToolkit(true);
+	SetEnableSlicer(true);
+}
+
+void Settings::SliceExecutuButtonDependency()
+{
+	SetEnablePlanner(true);
+	SetEnableRecover(true);
+	SetEnableExecute(false);
+}
+
+void Settings::SliceRecoverButtonDependency()
+{
+	SetEnablePlanner(false);
+	SetEnableRecover(false);
+	SetEnableExecute(true);
+}
+
+void Settings::PathExecuteButtonDependency()
+{
+	SetEnableSlicer(false);
+	SetEnableSupport(true);
+	SetEnableRecover(true);
+	SetEnableExecute(false);
+}
+
+void Settings::PathRecoverButtonDependency()
+{
+	SetEnableSlicer(true);
+	SetEnableSupport(false);
+	SetEnableRecover(false);
+	SetEnableExecute(true);
+}
+
+void Settings::SupportExecuteButtonDependency()
+{
+	SetEnablePlanner(false);
+	SetEnableGcode(true);
+	SetEnableRecover(true);
+	SetEnableExecute(false);
+}
+
+void Settings::SupportRecoverButtonDependency()
+{
+	SetEnablePlanner(true);
+	SetEnableGcode(false);
+	SetEnableRecover(false);
+	SetEnableExecute(true);
+}
+
+void Settings::GcodeExecuteButtonDependency()
+{
+	SetEnableSupport(false);
+	SetEnableRecover(true);
+	SetEnableExecute(true);
+}
+
+void Settings::GcodeRecoverButtonDependency()
+{
+	SetEnableSupport(true);
+	SetEnableRecover(false);
+	SetEnableExecute(true);
 }
