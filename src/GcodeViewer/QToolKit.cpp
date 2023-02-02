@@ -12,6 +12,7 @@ QToolKit::QToolKit(QWidget* parent, string func)
 	: QDialog(parent)
 	, ui(new Ui::QToolKitClass())
 {
+	setAttribute(Qt::WA_DeleteOnClose); //关闭时删除该组件
 	ui->setupUi(this);
 
 	//初始化管理器

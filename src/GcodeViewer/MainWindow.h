@@ -3,7 +3,7 @@
 
 #include <QVTKOpenGLNativeWidget.h>
 #include <vtkRendererCollection.h>
-
+#include <QSettings>
 #include <QFileDialog>
 #include <QDialog>
 #include <QMessageBox>
@@ -122,7 +122,13 @@ private:
 	void ReloadMesh();
 	//更新显示控件可用（工具类和选项卡）
 	void UpdateWidgetEnable();
-
+	//加载文件
+	void loadFile(QString filename);
+	//设置当前文件记录
+	void setCurrentFile(const QString &filename);
+	//更新最近文件操作
+	void updateRecentFileActions();
+	//绘图事件
 	void paintEvent(QPaintEvent* event);
 
 private:
@@ -137,4 +143,9 @@ private:
 	Settings* setting;							//参数管理器
 	ToolKitManager* toolkitManager;				//工具管理器
 
+	QSettings* qsettings;
+	QString curFile;							//当前文件路径
+	enum { maxRecentFiles = 5 };				//最大最近文件数量
+	QAction* recentFileActions[maxRecentFiles]; //最近文件操作
+	QMenu* recentFileMenu;						//最近文件菜单
 };

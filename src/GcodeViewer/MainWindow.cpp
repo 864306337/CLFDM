@@ -24,6 +24,12 @@ MainWindow::MainWindow(QWidget *parent)
 	: QMainWindow(parent)
 	, ui(new Ui::MainWindow())
 {
+	if(this->parentWidget() != nullptr)
+	{
+		setAttribute(Qt::WA_DeleteOnClose);		//只作用于新建的主窗口
+	}
+	qsettings = new QSettings("./sysConfig.ini",QSettings::IniFormat);
+	qsettings->setIniCodec(QTextCodec::codecForName("GB2312"));
 	setting = Settings::GetInstance();
 	toolkitManager = ToolKitManager::GetInstance();
 	coder = QTextCodec::codecForName("GBK");
@@ -34,6 +40,18 @@ MainWindow::MainWindow(QWidget *parent)
 
 	/*********************** 生成UI界面 *********************************/
 	ui->setupUi(this);
+
+	recentFileMenu = new QMenu(coder->toUnicode("打开最近文件"), this);
+	for (int i = 0; i < maxRecentFiles; ++i)
+	{
+		recentFileActions[i] = new QAction(this);
+		recentFileActions[i]->setVisible(false);
+		QObject::connect(recentFileActions[i], SIGNAL(triggered()), this, SLOT(currentFileSlot()));
+		recentFileMenu->addAction(recentFileActions[i]);
+	}
+	ui->actionCurrentFile->setVisible(false);
+	ui->menuFile->addMenu(recentFileMenu);
+	updateRecentFileActions();
 
 	/*********************** 窗口指针 用于调试及输出 *********************/
 	mw = this;
@@ -134,6 +152,9 @@ void MainWindow::Render(int tag)
 
 void MainWindow::newProjectSlot()
 {
+	MainWindow* other = new MainWindow(this);
+	other->setWindowTitle("New Project");
+	other->show();
 }
 
 
@@ -285,7 +306,7 @@ void MainWindow::ConnectActionAndSlot()
 	//连接工具栏
 	QObject::connect(ui->actionNewProject, SIGNAL(triggered()), this, SLOT(newProjectSlot()));
 	QObject::connect(ui->actionOpen_File, SIGNAL(triggered()), this, SLOT(openFileSlot()));
-	QObject::connect(ui->actionCurrentFile, SIGNAL(triggered()), this, SLOT(currentFileSlot()));
+	//QObject::connect(ui->actionCurrentFile, SIGNAL(triggered()), this, SLOT(currentFileSlot()));
 	QObject::connect(ui->actionSavaProject, SIGNAL(triggered()), this, SLOT(saveProjectSlot()));
 	QObject::connect(ui->actionUndo, SIGNAL(triggered()), this, SLOT(undoSlot()));
 	QObject::connect(ui->actionRedo, SIGNAL(triggered()), this, SLOT(redoSlot()));
@@ -355,15 +376,8 @@ void MainWindow::UpdateWidgetEnable()
 
 }
 
-void MainWindow::paintEvent(QPaintEvent* event)
+void MainWindow::loadFile(QString filename)
 {
-	UpdateWidgetEnable();
-}
-
-void MainWindow::openFileSlot()
-{
-	// 获取需要打开的文件
-	QString filename = QFileDialog::getOpenFileName(this, tr("Open File"), "D:/", tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
 	QFileInfo fileInfo(filename);
 
 	// 判断文件是否读取成功
@@ -422,13 +436,71 @@ void MainWindow::openFileSlot()
 		{
 			QMessageBox::warning(this, "Warning!", "Failed to Open File! Only Support .stl / .obj / .pyl !");
 		}
-
-
+		setCurrentFile(filename);
 	}
+	
+}
+
+void MainWindow::setCurrentFile(const QString &filename)
+{
+	curFile = filename;
+	setWindowFilePath(curFile);
+
+	QStringList files = qsettings->value("recentFileList").toStringList();
+	files.removeAll(filename);
+	files.prepend(filename);
+	
+	while (files.size() > maxRecentFiles)
+	{
+		files.removeLast();
+	}
+
+	qsettings->setValue("recentFileList", files);
+	QStringList files1 = qsettings->value("recentFileList").toStringList();
+	
+	mw->updateRecentFileActions();
+}
+
+void MainWindow::updateRecentFileActions()
+{
+	QStringList files = qsettings->value("recentFileList").toStringList();
+	
+	int numRecentFiles = qMin(files.size(), (int)maxRecentFiles);
+
+	for (int i = 0; i < numRecentFiles; ++i)
+	{
+		QString text = QFileInfo(files[i]).fileName();
+		recentFileActions[i]->setText(text);
+		recentFileActions[i]->setData(files[i]);
+		recentFileActions[i]->setVisible(true);
+	}
+	
+	for (int j = numRecentFiles; j < maxRecentFiles; ++j)
+	{
+		recentFileActions[j]->setVisible(false);
+	}
+}
+
+void MainWindow::paintEvent(QPaintEvent* event)
+{
+	UpdateWidgetEnable();
+}
+
+void MainWindow::openFileSlot()
+{
+	// 获取需要打开的文件
+	QString filename = QFileDialog::getOpenFileName(this, tr("Open File"), "D:/", tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
+	
+	loadFile(filename);
 }
 
 void MainWindow::currentFileSlot()
 {
+	QAction* action = qobject_cast<QAction*>(sender());
+	if (action)
+	{
+		loadFile(action->data().toString());
+	}
 }
 
 void MainWindow::saveProjectSlot()

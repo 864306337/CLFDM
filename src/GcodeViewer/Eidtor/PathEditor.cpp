@@ -3,6 +3,7 @@
 
 PathEditor::PathEditor(QWidget* parent) : QDialog(parent)
 {
+	setAttribute(Qt::WA_DeleteOnClose); //关闭时删除该组件
 	//初始化数据
 	setting = Settings::GetInstance();
 	polyDataStorage = PolyDataStorage::GetInstance();

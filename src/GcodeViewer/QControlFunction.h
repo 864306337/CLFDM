@@ -66,6 +66,7 @@ private:
 	QStackedWidget* paramWidgets;				//参数窗口
 	PolyDataStorage* polyDataStorage;			//数据管理器
 	FunctionManager* functionManager;			//功能卡管理器
+	Settings* setting;
 
 	string functionName;						//功能卡名字
 	BaseFunction* func;							

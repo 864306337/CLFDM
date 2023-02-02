@@ -4,6 +4,7 @@
 
 GcodeEditor::GcodeEditor(QWidget* parent) :QDialog(parent)
 {
+	setAttribute(Qt::WA_DeleteOnClose); //关闭时删除该组件
 	SetupUI();
 	SetupThread();
 }
