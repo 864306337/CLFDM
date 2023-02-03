@@ -201,7 +201,19 @@ void MainWindow::controlFunctionSlot()
 
 void MainWindow::processStateSlot()
 {
+	QWidget* processStateWidget = new QWidget();
+	processStateWidget->setWindowTitle(coder->toUnicode("执行日志"));
+	processStateWidget->setBaseSize(800, 600);
 
+	QPlainTextEdit* stateMessage = new QPlainTextEdit(processStateWidget);
+	stateMessage->setPlainText(ui->plainTextEdit_main_outputZone->toPlainText());
+	stateMessage->canPaste();
+	stateMessage->setReadOnly(true);
+
+	QGridLayout* stateLayout = new QGridLayout(processStateWidget);
+	stateLayout->addWidget(stateMessage);
+	
+	processStateWidget->show();
 }
 
 void MainWindow::setParameterSlot()
@@ -221,7 +233,8 @@ void MainWindow::loadParameterSlot()
 
 void MainWindow::aboutSlot()
 {
-	
+	QMessageBox::about(this, coder->toUnicode("关于本软件"),
+		coder->toUnicode("CLFDM五轴切片软件由季华实验室自由成型增材制造团队负责研发"));
 }
 
 void MainWindow::editLayerSlot()
@@ -306,8 +319,8 @@ void MainWindow::ConnectActionAndSlot()
 	//连接工具栏
 	QObject::connect(ui->actionNewProject, SIGNAL(triggered()), this, SLOT(newProjectSlot()));
 	QObject::connect(ui->actionOpen_File, SIGNAL(triggered()), this, SLOT(openFileSlot()));
-	//QObject::connect(ui->actionCurrentFile, SIGNAL(triggered()), this, SLOT(currentFileSlot()));
 	QObject::connect(ui->actionSavaProject, SIGNAL(triggered()), this, SLOT(saveProjectSlot()));
+	QObject::connect(ui->actionSaveAs, SIGNAL(triggered()), this, SLOT(saveAsSlot()));
 	QObject::connect(ui->actionUndo, SIGNAL(triggered()), this, SLOT(undoSlot()));
 	QObject::connect(ui->actionRedo, SIGNAL(triggered()), this, SLOT(redoSlot()));
 	QObject::connect(ui->actionReload, SIGNAL(triggered()), this, SLOT(reloadSlot()));
@@ -364,6 +377,35 @@ void MainWindow::ReloadMesh()
 
 	renderWindow->Init();
 	renderWindow->Add(win->GetRenderer());
+}
+
+void MainWindow::SaveFile(QString filename)
+{
+	polyDataStorage = PolyDataStorage::GetInstance();
+	QFileInfo fileInfo(filename);
+	QString fileSuffix = fileInfo.suffix(); 
+	if (polyDataStorage->GetNumberOfPolyData() == 0)
+	{
+		QMessageBox::warning(this, "Warning!", coder->toUnicode("没有数据可以保存"));
+		return;
+	}
+	//判断文件后缀
+	if (fileSuffix == "stl")
+	{
+		STLReader* stlWriter = new STLReader(filename.toStdString());
+		stlWriter->write(polyDataStorage->Get());
+	}
+	else if (fileSuffix == "obj")
+	{
+		OBJReader* objWriter = new OBJReader(filename.toStdString());
+		objWriter->write(polyDataStorage->Get());
+	}
+	else if (fileSuffix == "ply")
+	{
+		PLYReader* plyWriter = new PLYReader(filename.toStdString());
+		plyWriter->write(polyDataStorage->Get());
+	}
+	QMessageBox::warning(this, "Success!", coder->toUnicode("保存成功"));
 }
 
 void MainWindow::UpdateWidgetEnable()
@@ -505,6 +547,19 @@ void MainWindow::currentFileSlot()
 
 void MainWindow::saveProjectSlot()
 {
+	if (curFile.isEmpty())
+		saveAsSlot();
+	else
+		SaveFile(curFile);
+}
+
+void MainWindow::saveAsSlot()
+{
+	QString savefile = QFileDialog::getSaveFileName(nullptr, QObject::tr("Save Model File"), "D:/", QObject::tr("Model(*.stl *.obj *.ply)"));
+	if (savefile.isEmpty())
+		return;
+
+	SaveFile(savefile);
 }
 
 void MainWindow::undoSlot()

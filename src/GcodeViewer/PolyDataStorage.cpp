@@ -169,6 +169,11 @@ vtkPolyData* PolyDataStorage::Get(int index)
 	return polyDataContainer[index];
 }
 
+int PolyDataStorage::GetNumberOfPolyData()
+{
+	return polyDataContainer.size();
+}
+
 vtkPolyDataCollection* PolyDataStorage::GetCollection()
 {
 	return polyDataCollecitonContainer[polyDataCollecitonContainer.size() - 1];

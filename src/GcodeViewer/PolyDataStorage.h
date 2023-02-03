@@ -61,6 +61,7 @@ public:
 
 	vtkPolyData* Get();
 	vtkPolyData* Get(int index);
+	int GetNumberOfPolyData();
 	vtkPolyDataCollection* GetCollection();
 	vector<vtkPolyData*> GetVector();
 	vtkPolyData* GetCurrent();

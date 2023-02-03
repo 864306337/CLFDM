@@ -35,8 +35,7 @@ public:
 	// 执行读取文件
 	virtual bool read();
 	// 执行输出文件
-	virtual bool write();
-
+	virtual bool write(vtkPolyData* poly);
 	vtkPolyData* GetPolyData();
 	vtkActor* GetActor();
 	//获取XYZ轴坐标值
@@ -71,8 +70,8 @@ class STLReader : public FileReader
 public:
 	STLReader();
 	STLReader(std::string fileName);
-	virtual bool read();
-
+	virtual bool read() override;
+	virtual bool write(vtkPolyData* poly) override;
 private:
 	vtkSTLReader* stlReader;
 	vtkSTLWriter* stlWriter;
@@ -83,8 +82,8 @@ class OBJReader : public FileReader
 public:
 	OBJReader();
 	OBJReader(std::string fileName);
-	virtual bool read();
-
+	virtual bool read() override;
+	virtual bool write(vtkPolyData* poly) override;
 private:
 	vtkOBJReader* objReader;
 	vtkOBJWriter* objWriter;
@@ -95,8 +94,8 @@ class PLYReader : public FileReader
 public:
 	PLYReader();
 	PLYReader(std::string fileName);
-	virtual bool read();
-
+	virtual bool read() override;
+	virtual bool write(vtkPolyData* poly) override;
 private:
 	vtkPLYReader* plyReader;
 	vtkPLYWriter* plyWriter;

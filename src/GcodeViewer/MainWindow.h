@@ -61,6 +61,8 @@ public slots:
 	void currentFileSlot();
 	//保存项目
 	void saveProjectSlot();
+	//另存为
+	void saveAsSlot();
 	//撤销
 	void undoSlot();
 	//重做
@@ -120,6 +122,8 @@ private:
 	void InitRenderWindow();
 	//重新加载模型
 	void ReloadMesh();
+	//保存文件
+	void SaveFile(QString filename);
 	//更新显示控件可用（工具类和选项卡）
 	void UpdateWidgetEnable();
 	//加载文件

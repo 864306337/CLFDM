@@ -43,7 +43,7 @@ bool FileReader::read()
 	return 0;
 }
 
-bool FileReader::write()
+bool FileReader::write(vtkPolyData* poly)
 {
 	cout << "Wrong File Fromat! Only Support .stl / .obj / .ply " << endl;
 
@@ -257,13 +257,12 @@ STLReader::STLReader()
 STLReader::STLReader(std::string fileName)
 {
 	this->fileName = fileName;
-	stlReader = vtkSTLReader::New();
-	stlWriter = vtkSTLWriter::New();
 }
 
 bool STLReader::read()
 {
 	LOG("Load Model File...");
+	stlReader = vtkSTLReader::New();
 	stlReader->SetFileName(fileName.c_str());
 	stlReader->Update();
 	//计算包围盒，然后位移，结果存入polyData
@@ -285,6 +284,17 @@ bool STLReader::read()
 	return true;
 }
 
+bool STLReader::write(vtkPolyData* poly)
+{
+	stlWriter = vtkSTLWriter::New();
+	stlWriter->SetInputData(poly);
+	stlWriter->SetFileName(fileName.c_str());
+	stlWriter->Update();
+	stlWriter->Write();
+	stlWriter->Delete();
+	return true;
+}
+
 /************************ OBJReader *****************************/
 
 OBJReader::OBJReader()
@@ -295,12 +305,11 @@ OBJReader::OBJReader()
 OBJReader::OBJReader(std::string fileName)
 {
 	this->fileName = fileName;
-	objReader = vtkOBJReader::New();
-	objWriter = vtkOBJWriter::New();
 }
 
 bool OBJReader::read()
 {
+	objReader = vtkOBJReader::New();
 	objReader->SetFileName(fileName.c_str());
 	objReader->Update();
 	//计算包围盒，然后位移，结果存入polyData
@@ -322,6 +331,17 @@ bool OBJReader::read()
 	return true;
 }
 
+bool OBJReader::write(vtkPolyData* poly)
+{
+	objWriter = vtkOBJWriter::New();
+	objWriter->SetInputData(poly);
+	objWriter->SetFileName(fileName.c_str());
+	objWriter->Update();
+	objWriter->Write();
+	objWriter->Delete();
+	return true;
+}
+
 
 /************************ PLYReader *****************************/
 
@@ -333,12 +353,11 @@ PLYReader::PLYReader()
 PLYReader::PLYReader(std::string fileName)
 {
 	this->fileName = fileName;
-	plyReader = vtkPLYReader::New();
-	plyWriter = vtkPLYWriter::New();
 }
 
 bool PLYReader::read()
 {
+	plyReader = vtkPLYReader::New();
 	plyReader->SetFileName(fileName.c_str());
 	plyReader->Update();
 	//计算包围盒，然后位移，结果存入polyData
@@ -357,5 +376,16 @@ bool PLYReader::read()
 	transFilter->SetTransform(trans);
 	transFilter->Update();
 	polyData = transFilter->GetOutput();
+	return true;
+}
+
+bool PLYReader::write(vtkPolyData* poly)
+{
+	plyWriter = vtkPLYWriter::New();
+	plyWriter->SetInputData(poly);
+	plyWriter->SetFileName(fileName.c_str());
+	plyWriter->Update();
+	plyWriter->Write();
+	plyWriter->Delete();
 	return true;
 }

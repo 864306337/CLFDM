@@ -106,6 +106,7 @@
     <addaction name="actionOpen_File"/>
     <addaction name="actionCurrentFile"/>
     <addaction name="actionSavaProject"/>
+    <addaction name="actionSaveAs"/>
     <addaction name="separator"/>
     <addaction name="actionOpenGcode"/>
    </widget>
@@ -261,7 +262,7 @@
      <normaloff>:/MainWindow/images/save.png</normaloff>:/MainWindow/images/save.png</iconset>
    </property>
    <property name="text">
-    <string>保存项目</string>
+    <string>保存文件</string>
    </property>
    <property name="iconVisibleInMenu">
     <bool>false</bool>
@@ -349,6 +350,9 @@
    <property name="text">
     <string>功能控制窗口</string>
    </property>
+   <property name="visible">
+    <bool>false</bool>
+   </property>
   </action>
   <action name="actionProcessState">
    <property name="text">
@@ -410,6 +414,11 @@
   <action name="actionEditSupport">
    <property name="text">
     <string>支撑结构编辑器</string>
+   </property>
+  </action>
+  <action name="actionSaveAs">
+   <property name="text">
+    <string>文件另存为...</string>
    </property>
   </action>
  </widget>
