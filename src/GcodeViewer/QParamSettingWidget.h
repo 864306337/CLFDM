@@ -23,7 +23,7 @@ public:
 
 	
 
-private slots:
+public slots:
 	//曲面层厚改变槽
 	void curveThicknessSlot(double thickness);
 	//平面层厚改变槽

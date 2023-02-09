@@ -42,6 +42,7 @@ public slots:
 	void enableSupportSlot();
 	//使得生成Gcode页面可用
 	void enableGcodeSlot();
+	//接受通知更新参数
 
 private:
 	//更新功能卡状态
@@ -59,4 +60,7 @@ public:
 
 	Settings* setting;					//设置管理器
 	MainWindow* mw;						//主窗口引用
+
+	vector<QControlFunction*> functions;//功能窗口容器
+	
 };

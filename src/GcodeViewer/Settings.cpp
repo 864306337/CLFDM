@@ -1,5 +1,6 @@
 #include "Settings.h"
 
+
 void Settings::add(const string& key, const string value)
 {
 	if (settings.find(key) != settings.end())
@@ -51,8 +52,19 @@ void Settings::WriteJson()
 	{
 		root[(*iter).first] = Json::Value((*iter).second);
 	}
-	Json::FastWriter fw;
-	//fw.write(root);
+	
+	//解决中文输出乱码问题
+	Json::StreamWriterBuilder builder;
+	static Json::Value def = []() {
+		Json::Value def;
+		Json::StreamWriterBuilder::setDefaults(&def);
+		def["emitUTF8"] = true;
+		return def;
+	}();
+
+	builder.settings_ = def;
+	const std::unique_ptr<Json::StreamWriter> writer(builder.newStreamWriter());
+
 
 	ofstream os;
 	os.open(param_filepath, ios::out);
@@ -60,7 +72,8 @@ void Settings::WriteJson()
 	{
 		cout << "error open file" << endl;
 	}
-	os << fw.write(root);
+	//writer->write(root, &std::cout);     //输出至控制台
+	writer->write(root, &os);
 	os.close();
 }
 
@@ -141,12 +154,18 @@ void Settings::ReadJson()
 		}
 	}
 
+	//输出所有参数检查一下
+	for (auto iter = settings.begin(); iter != settings.end(); iter++)
+	{
+		cout << (*iter).first << " " << (*iter).second << endl;
+	}
+
 }
 
 void Settings::SetGcodeFilepath(string path)
 {
 	this->gcode_filepath = path;
-	this->add("filepath", path);
+	//this->add("filepath", path);
 }
 
 string Settings::GetGcodeFilepath()
@@ -167,7 +186,7 @@ string Settings::GetParamFilepath()
 void Settings::SetFilamentDiameter(double diameter)
 {
 	this->filament_diameter = diameter;
-	this->add("filament_diameter", to_string(diameter));
+	//this->add("filament_diameter", to_string(diameter));
 }
 
 double Settings::GetFilamentDiameter()
@@ -180,7 +199,7 @@ double Settings::GetFilamentDiameter()
 void Settings::SetNozzleDiameter(double diameter)
 {
 	this->nozzle_diameter = diameter;
-	this->add("nozzle_diameter", to_string(diameter));
+	//this->add("nozzle_diameter", to_string(diameter));
 }
 
 double Settings::GetNozzleDiameter()
@@ -191,7 +210,7 @@ double Settings::GetNozzleDiameter()
 void Settings::SetExtrudeScale(double scale)
 {
 	this->extrude_scale = scale;
-	this->add("extrude_scale", to_string(scale));
+	//this->add("extrude_scale", to_string(scale));
 }
 
 double Settings::GetExtrudeScale()
@@ -202,7 +221,7 @@ double Settings::GetExtrudeScale()
 void Settings::SetRetractLength(double length)
 {
 	this->retract_length = length;
-	this->add("retract_length", to_string(length));
+	//this->add("retract_length", to_string(length));
 }
 
 double Settings::GetRetractLength()
@@ -213,7 +232,7 @@ double Settings::GetRetractLength()
 void Settings::SetNozzleTemperature(unsigned int temperature)
 {
 	this->nozzle_temperature = temperature;
-	this->add("nozzle_temperature", to_string(temperature));
+	//this->add("nozzle_temperature", to_string(temperature));
 }
 
 unsigned int Settings::GetNozzleTemperature()
@@ -224,7 +243,7 @@ unsigned int Settings::GetNozzleTemperature()
 void Settings::SetPlatformTemperature(unsigned int temperature)
 {
 	this->platform_temperature = temperature;
-	this->add("platform_temperature", to_string(temperature));
+	//this->add("platform_temperature", to_string(temperature));
 }
 
 unsigned int Settings::GetPlatformTemperature()
@@ -235,7 +254,7 @@ unsigned int Settings::GetPlatformTemperature()
 void Settings::SetCurveSpeed(double speed)
 {
 	this->curve_speed = speed;
-	this->add("curve_speed", to_string(speed));
+	//this->add("curve_speed", to_string(speed));
 }
 
 double Settings::GetCurveSpeed()
@@ -246,7 +265,7 @@ double Settings::GetCurveSpeed()
 void Settings::SetPlaneSpeed(double speed)
 {
 	this->plane_speed = speed;
-	this->add("plane_speed", to_string(speed));
+	//this->add("plane_speed", to_string(speed));
 }
 
 double Settings::GetPlaneSpeed()
@@ -257,7 +276,7 @@ double Settings::GetPlaneSpeed()
 void Settings::SetCurveThickness(double thickness)
 {
 	this->curve_thickness = thickness;
-	this->add("curve_thickness", to_string(thickness));
+	//this->add("curve_thickness", to_string(thickness));
 }
 
 double Settings::GetCurveThickness()
@@ -268,7 +287,7 @@ double Settings::GetCurveThickness()
 void Settings::SetPlaneThickness(double thickness)
 {
 	this->plane_thickness = thickness;
-	this->add("plane_thickness", to_string(thickness));
+	//this->add("plane_thickness", to_string(thickness));
 }
 
 double Settings::GetPlaneThickness()
@@ -279,7 +298,7 @@ double Settings::GetPlaneThickness()
 void Settings::SetMaxDegree(double degree)
 {
 	this->max_degree = degree;
-	this->add("max_degree", to_string(degree));
+	//this->add("max_degree", to_string(degree));
 }
 
 double Settings::GetMaxDegree()
@@ -290,7 +309,7 @@ double Settings::GetMaxDegree()
 void Settings::SetNozzleFanSpeed(double input)
 {
 	this->nozzle_fanspeed = input / 100 * 255;
-	this->add("nozzle_fanspeed", to_string(input));
+	//this->add("nozzle_fanspeed", to_string(input));
 }
 
 double Settings::GetNozzleFanSpeed()
@@ -301,7 +320,7 @@ double Settings::GetNozzleFanSpeed()
 void Settings::SetPlatformFanSpeed(double input)
 {
 	this->platform_fanspeed = input / 100 * 255;
-	this->add("platform_fanspeed", to_string(input));
+	//this->add("platform_fanspeed", to_string(input));
 }
 
 double Settings::GetPlatformFanSpeed()
@@ -312,7 +331,7 @@ double Settings::GetPlatformFanSpeed()
 void Settings::SetSupportStep(double input)
 {
 	this->support_step = input;
-	this->add("support_step", to_string(input));
+	//this->add("support_step", to_string(input));
 }
 
 double Settings::GetSupportStep()

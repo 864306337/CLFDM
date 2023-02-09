@@ -84,6 +84,7 @@ void QControlFunction::updataSpinBoxSlot(double value)
 	QFormLayout::ItemRole role;
 	layout->getItemPosition(index, &row, &role);
 	func->UpdateParameter(row, value);
+	cout << "成功更新" << endl;
 }
 
 void QControlFunction::updataCheckBoxSlot(int state)
@@ -285,14 +286,10 @@ void QControlFunction::SyncParameter()
 				continue;
 			}
 			//获取参数名称
-			int index = layout->indexOf(item);
-			if (index = -1)
-			{
-				continue;
-			}
+			
 			int row;
 			QFormLayout::ItemRole role;
-			layout->getItemPosition(index, &row, &role);
+			layout->getItemPosition(i, &row, &role);
 			string name = func->GetParameterName(row);
 			//同步参数显示数值
 			if (widgetType == "QDoubleSpinBox")
@@ -319,7 +316,9 @@ void QControlFunction::SyncParameter()
 	}
 }
 
-void QControlFunction::painEvent(QPaintEvent* event)
+void QControlFunction::paintEvent(QPaintEvent* event)
 {
 	SyncParameter();
 }
+
+

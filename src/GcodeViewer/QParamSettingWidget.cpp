@@ -48,7 +48,7 @@ void QParamSettingWidget::UpdateParameter()
 
 void QParamSettingWidget::paintEvent(QPaintEvent* event)
 {
-	
+	UpdateParameter();
 }
 
 void QParamSettingWidget::curveThicknessSlot(double thickness)

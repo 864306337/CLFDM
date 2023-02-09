@@ -75,6 +75,7 @@ void QMainTabWidget::AddFunctionTab(QWidget* tab, string func)
 	QControlFunction* control = new QControlFunction(nullptr, func, mw);
 	grid->addWidget(control);
 	tab->setLayout(grid);
+	functions.push_back(control);			//¼ÓÈëÈİÆ÷
 }
 
 void QMainTabWidget::AddTabWidget(QWidget* tab, QWidget* widget)

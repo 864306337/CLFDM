@@ -1,6 +1,7 @@
 #include "MainWindow.h"
 #include "ui_MainWindow.h"
 #include "QToolKit.h"
+#include "QPrinterSettings.h"
 #include <QtConcurrent>
 
 #include "Actor.h"
@@ -41,6 +42,10 @@ MainWindow::MainWindow(QWidget *parent)
 	/*********************** 生成UI界面 *********************************/
 	ui->setupUi(this);
 
+	/*********************** 菜单栏界面 *********************************/
+	ui->actionUndo->setVisible(false);
+	ui->actionRedo->setVisible(false);
+
 	recentFileMenu = new QMenu(coder->toUnicode("打开最近文件"), this);
 	for (int i = 0; i < maxRecentFiles; ++i)
 	{
@@ -71,7 +76,7 @@ MainWindow::MainWindow(QWidget *parent)
 	mainTabWidget = ui->controlWidget;
 
 	/********************** 输出栏部分 ******************************/
-	ui->plainTextEdit_main_outputZone->appendPlainText(coder->toUnicode("准备就绪"));
+	ui->plainTextEdit_main_outputZone->appendPlainText(coder->toUnicode("Ready!"));
 
 	/********************** 进度条栏 *******************************/
 	// 显示进度
@@ -218,17 +223,29 @@ void MainWindow::processStateSlot()
 
 void MainWindow::setParameterSlot()
 {
-
+	QPrinterSettings* printer = new QPrinterSettings(this);
+	printer->setWindowModality(Qt::ApplicationModal);
+	printer->show();
 }
 
 void MainWindow::saveParameterSlot()
 {
+	QString savefile = QFileDialog::getSaveFileName(nullptr, QObject::tr("Save Parameter File"), "D:/", QObject::tr("Param(*.json)"));
+	if (savefile.isEmpty())
+		return;
+	setting = Settings::GetInstance();
+	setting->SetParamFilepath(savefile.toStdString());
+	setting->WriteJson();
 
+	QMessageBox::warning(this, "Success!", coder->toUnicode("保存成功"));
 }
 
 void MainWindow::loadParameterSlot()
 {
-
+	QString paramfile = QFileDialog::getOpenFileName(this, tr("Open Param File"), "D:/", tr("Param File(*.json)"));
+	setting = Settings::GetInstance();
+	setting->SetParamFilepath(paramfile.toStdString());
+	setting->ReadJson();
 }
 
 void MainWindow::aboutSlot()
@@ -344,7 +361,6 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionEditPath, SIGNAL(triggered()), this, SLOT(editPathSlot()));
 	QObject::connect(ui->actionEditSupport, SIGNAL(triggered()), this, SLOT(editSupportSlot()));
 	QObject::connect(ui->actionOpenGcode, SIGNAL(triggered()), this, SLOT(openGcodeSlot()));
-	
 	// 1 秒 定时中断，用于刷新界面显示内容
 	//QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
 }

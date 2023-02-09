@@ -56,8 +56,11 @@ private:
 	void SetupButtonWidget();
 	//同步参数数据
 	void SyncParameter();
+
+
+private:
 	//重写绘图事件
-	void painEvent(QPaintEvent* event);
+	void paintEvent(QPaintEvent* event);
 
 private:
 	Ui::QControlFunctionClass *ui;
