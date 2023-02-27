@@ -397,14 +397,22 @@ void MainWindow::ReloadMesh()
 
 void MainWindow::SaveFile(QString filename)
 {
+	/**************************
+		1. 查询是否有数据需要保存
+	***************************/
 	polyDataStorage = PolyDataStorage::GetInstance();
-	QFileInfo fileInfo(filename);
-	QString fileSuffix = fileInfo.suffix(); 
+
 	if (polyDataStorage->GetNumberOfPolyData() == 0)
 	{
 		QMessageBox::warning(this, "Warning!", coder->toUnicode("没有数据可以保存"));
 		return;
 	}
+
+	/**************************
+		2. 查询文件名是否合法 & 根据文件后缀保存文件
+	***************************/
+	QFileInfo fileInfo(filename);
+	QString fileSuffix = fileInfo.suffix();
 	//判断文件后缀
 	if (fileSuffix == "stl")
 	{
@@ -421,6 +429,7 @@ void MainWindow::SaveFile(QString filename)
 		PLYReader* plyWriter = new PLYReader(filename.toStdString());
 		plyWriter->write(polyDataStorage->Get());
 	}
+
 	QMessageBox::warning(this, "Success!", coder->toUnicode("保存成功"));
 }
 
@@ -563,15 +572,23 @@ void MainWindow::currentFileSlot()
 
 void MainWindow::saveProjectSlot()
 {
-	if (curFile.isEmpty())
-		saveAsSlot();
-	else
-		SaveFile(curFile);
+	/*****************************
+		1.获取要保存的文件路径
+	******************************/
+	QString filename = QFileDialog::getOpenFileName(this, tr("Open File"), curFile, tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
+
+	/*****************************
+		2.Save the File
+	******************************/
+	SaveFile(filename);
 }
 
 void MainWindow::saveAsSlot()
 {
-	QString savefile = QFileDialog::getSaveFileName(nullptr, QObject::tr("Save Model File"), "D:/", QObject::tr("Model(*.stl *.obj *.ply)"));
+	QFileDialog saveDialog;
+	saveDialog.confirmOverwrite();
+	QString savefile = saveDialog.getSaveFileName(nullptr, QObject::tr("Save Model File"), "D:/", QObject::tr("Model(*.stl *.obj *.ply)"));
+	
 	if (savefile.isEmpty())
 		return;
 
