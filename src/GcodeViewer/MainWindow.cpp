@@ -577,6 +577,10 @@ void MainWindow::saveProjectSlot()
 	******************************/
 	QString filename = QFileDialog::getOpenFileName(this, tr("Open File"), curFile, tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
 
+	if (filename.isEmpty())
+	{
+		return;
+	}
 	/*****************************
 		2.Save the File
 	******************************/
