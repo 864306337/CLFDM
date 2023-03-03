@@ -5,6 +5,7 @@
 #include "PlaneSlicer.h"
 #include "GeneratePathFilter.h"
 #include "vtkAutoInit.h"
+#include <vtkGenericOpenGLRenderWindow.h>
 
 using namespace std;
 
@@ -52,6 +53,9 @@ public:
 	void SetPlaneData(vector<vector<vector<PlaneNode>>> data);
 	vector<vector<vector<PlaneNode>>> GetPlaneData();
 
+	void SetGcodeModel(vtkSmartPointer<vtkPolyData> data);
+	vtkSmartPointer<vtkPolyData> GetGcodeModel();
+
 	void Add(vtkPolyData* polydata);
 	void Add(vtkPolyDataCollection* collection);
 	void Add(vector<vtkPolyData*> vectors);
@@ -88,7 +92,9 @@ private:
 	vector<vtkPolyDataCollection*> polyDataCollecitonContainer;			//polyDataCollection容器
 	vector<vector<vtkPolyData*>> vectorContainer;						//vector<vtkPolyData*>容器
 
-	int totalData;													//当前polyData容器的总数
-	int curPointer;													//当前容器的指针
+	int totalData;														//当前polyData容器的总数
+	int curPointer;														//当前容器的指针
+
+	vtkSmartPointer<vtkPolyData> gcodeModel;							//子渲染窗口指针
 };
 

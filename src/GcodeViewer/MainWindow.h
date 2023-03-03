@@ -1,20 +1,19 @@
 #pragma once
-#include <QMainWindow>
-
-#include <QVTKOpenGLNativeWidget.h>
-#include <vtkRendererCollection.h>
-#include <QSettings>
-#include <QFileDialog>
-#include <QDialog>
-#include <QMessageBox>
 #include <QTimer>
+#include <QDialog>
 #include <QMdiArea>
+#include <QSettings>
+#include <QMessageBox>
+#include <QFileDialog>
+#include <QMainWindow>
 #include <QMdiSubWindow>
-#include <QVTKOpenGLNativeWidget.h>
+#include <QSharedPointer>
 #include <RenderWindow.h>
-#include <QMainTabWidget.h>
 #include <QStatusWidget.h>
 #include <ToolKitManager.h>
+#include <QMainTabWidget.h>
+#include <vtkRendererCollection.h>
+#include <QVTKOpenGLNativeWidget.h>
 
 #include "QToolKit.h"
 

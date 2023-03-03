@@ -440,6 +440,7 @@ void Settings::OpenFileButtonDependency()
 void Settings::ClearPlatformDependency()
 {
 	SetAllFlagEnable(false);
+
 }
 
 void Settings::ReloadButtonDependency()
@@ -454,6 +455,7 @@ void Settings::SliceExecutuButtonDependency()
 	SetEnablePlanner(true);
 	SetEnableRecover(true);
 	SetEnableExecute(false);
+	SetEnableToolkit(false);
 }
 
 void Settings::SliceRecoverButtonDependency()
@@ -461,6 +463,7 @@ void Settings::SliceRecoverButtonDependency()
 	SetEnablePlanner(false);
 	SetEnableRecover(false);
 	SetEnableExecute(true);
+	SetEnableToolkit(true);
 }
 
 void Settings::PathExecuteButtonDependency()

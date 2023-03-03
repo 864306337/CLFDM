@@ -4,7 +4,7 @@ TranslateTool::TranslateTool()
 {
 	//初始化描述
 	SetTitle("位移");
-	SetDescription("请输入位移值");
+	SetDescription("请输入绝对坐标下的位移值(mm)");
 	//初始化参数列表
 	AddParameter("x", 0);
 	AddParameter("y", 0);

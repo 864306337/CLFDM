@@ -119,14 +119,12 @@ MainWindow::~MainWindow()
 void MainWindow::rotateSlot()
 {
 	QToolKit* rotateTool = new QToolKit(this, "RotateTool");
-	rotateTool->setWindowModality(Qt::ApplicationModal);
 	rotateTool->show();
 }
 
 void MainWindow::translateSlot()
 {
 	QToolKit* translateTool = new QToolKit(this, "TranslateTool");
-	translateTool->setWindowModality(Qt::ApplicationModal);
 	translateTool->show();
 	Render();
 }
@@ -134,7 +132,6 @@ void MainWindow::translateSlot()
 void MainWindow::scaleSlot()
 {
 	QToolKit* scaleTool = new QToolKit(this, "ScaleTool");
-	scaleTool->setWindowModality(Qt::ApplicationModal);
 	scaleTool->show();
 }
 
@@ -167,6 +164,7 @@ void MainWindow::clearPlatformSlot()
 {
 	this->InitRenderWindow();
 	setting->ClearPlatformDependency();
+	this->mainTabWidget->Reset();
 }
 
 void MainWindow::frontViewSlot()
@@ -250,8 +248,15 @@ void MainWindow::loadParameterSlot()
 
 void MainWindow::aboutSlot()
 {
-	QMessageBox::about(this, coder->toUnicode("关于本软件"),
-		coder->toUnicode("CLFDM五轴切片软件由季华实验室自由成型增材制造团队负责研发"));
+	QPixmap logo(":/MainWindow/images/logo1.png");
+	logo = logo.scaled(250, 47, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+
+	QSharedPointer<QMessageBox> aboutBox = QSharedPointer<QMessageBox>(new QMessageBox);
+	
+	aboutBox->setWindowTitle(coder->toUnicode("关于本软件"));
+	aboutBox->setText(coder->toUnicode("软件版本：1.1<br> CLFDM由季华实验室自由成型增材制造团队研发<br> 面向五轴3D打印曲面切片及路径规划的解决方案"));
+	aboutBox->setIconPixmap(logo);
+	aboutBox->exec();
 }
 
 void MainWindow::editLayerSlot()
@@ -300,7 +305,7 @@ void MainWindow::openGcodeSlot()
 {
 	EditorManager* manager = EditorManager::Getinstance();
 	GcodeEditor* gcodeEditor = static_cast<GcodeEditor*>(manager->createEditor(this, gcode_editor));
-	gcodeEditor->setWindowModality(Qt::ApplicationModal);
+	//gcodeEditor->setWindowModality(Qt::ApplicationModal);
 	gcodeEditor->show();
 }
 
@@ -607,4 +612,5 @@ void MainWindow::reloadSlot()
 {
 	ReloadMesh();
 	setting->ReloadButtonDependency();
+	this->mainTabWidget->Reset();
 }

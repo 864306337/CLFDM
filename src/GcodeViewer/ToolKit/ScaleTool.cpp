@@ -4,7 +4,7 @@ ScaleTool::ScaleTool()
 {
 	//初始化描述
 	SetTitle("缩放");
-	SetDescription("请输入缩放比例值");
+	SetDescription("请输入绝对坐标下的缩放比例值(倍率)");
 	//初始化参数列表
 	AddParameter("x", 1.0);
 	AddParameter("y", 1.0);

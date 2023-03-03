@@ -2,9 +2,13 @@
 #include "QAnimationPlayer.h"
 #include "QGcodePathReader.h"
 
+
 GcodeEditor::GcodeEditor(QWidget* parent) :QDialog(parent)
 {
 	setAttribute(Qt::WA_DeleteOnClose); //关闭时删除该组件
+	setMaximumSize(700, 700);
+	setMinimumSize(600, 600);
+	setBaseSize(600, 600);
 	SetupUI();
 	SetupThread();
 }
@@ -14,8 +18,8 @@ GcodeEditor::~GcodeEditor()
 	//结束线程
 	animThread->quit();
 	animThread->wait();
-	viewThread->quit();
-	viewThread->wait();
+	//viewThread->quit();
+	//viewThread->wait();
 }
 
 void GcodeEditor::openSlot()
@@ -60,10 +64,27 @@ void GcodeEditor::saveSlot()
 
 void GcodeEditor::viewSlot()
 {
-	viewButton->setDisabled(1);
-	QMessageBox::about(NULL, "Warnning!", "This will take a few minutes, please wait.");
-	QObject::connect(pathReader, SIGNAL(resultReady()), this, SLOT(finishedViewSlot()));
-	emit playView(filename);
+	QTextCodec* coder = QTextCodec::codecForName("GBK");
+	if (filename.isEmpty())
+	{
+		QMessageBox::warning(nullptr, "Warning!", coder->toUnicode("请先打开一个Gcode文件"));
+		return;
+	}
+	viewButton->setEnabled(false);
+	QMessageBox::StandardButton result = QMessageBox::warning(NULL, "tips", coder->toUnicode("生成三维模型过程可能耗费数分钟，是否继续"), QMessageBox::Yes |QMessageBox::Cancel);
+	switch (result)
+	{
+	case QMessageBox::Yes:
+		QObject::connect(pathReader, SIGNAL(resultReady()), this, SLOT(finishedViewSlot()));
+		emit playView(filename);
+		break;
+	case QMessageBox::Cancel:
+		viewButton->setEnabled(true);
+		break;
+	default:
+		break;
+	}
+	
 }
 
 void GcodeEditor::animSlot()
@@ -73,17 +94,19 @@ void GcodeEditor::animSlot()
 
 void GcodeEditor::finishedViewSlot()
 {
-	viewButton->setEnabled(1);
+	viewButton->setEnabled(true);
 	QObject::disconnect(pathReader, SIGNAL(resultReady()), this, SLOT(finishedViewSlot()));
+}
+
+void GcodeEditor::receiveModelSlot()
+{
+	PolyDataStorage* polyDataStorage = PolyDataStorage::GetInstance();
 }
 
 
 void GcodeEditor::SetupUI()
 {
 	QTextCodec* coder = QTextCodec::codecForName("GBK");
-	//设置界面大小
-	this->setMinimumSize(512, 512);
-	this->setBaseSize(600, 500);
 	//创建描述标签
 	description = new QLabel(coder->toUnicode("Gcode编辑器"));
 	//创建文本框
@@ -108,7 +131,6 @@ void GcodeEditor::SetupUI()
 	QObject::connect(saveButton, SIGNAL(clicked()), this, SLOT(saveSlot()));
 	QObject::connect(viewButton, SIGNAL(clicked()), this, SLOT(viewSlot()));
 	QObject::connect(animButton, SIGNAL(clicked()), this, SLOT(animSlot()));
-
 }
 
 void GcodeEditor::SetupThread()
@@ -119,20 +141,21 @@ void GcodeEditor::SetupThread()
 	animPlayer = new QAnimationPlayer();
 	animPlayer->moveToThread(animThread);
 
-	viewThread = new QThread();
+	//viewThread = new QThread();
 	pathReader = new QGcodePathReader();
-	pathReader->moveToThread(viewThread);
+	//pathReader->moveToThread(viewThread);
 	
 	//绑定线程槽函数
 	QObject::connect(this, SIGNAL(playAnim(QString)), animPlayer, SLOT(play(QString)));
 	QObject::connect(animThread, SIGNAL(finished()), animThread, SLOT(deleteLater()));
 	QObject::connect(animThread, SIGNAL(finished()), animPlayer, SLOT(deleteLater()));
 	QObject::connect(this, SIGNAL(playView(QString)), pathReader, SLOT(play(QString)));
-	QObject::connect(viewThread, SIGNAL(finished()), viewThread, SLOT(deleteLater()));
-	QObject::connect(viewThread, SIGNAL(finished()), pathReader, SLOT(deleteLater()));
+	//QObject::connect(viewThread, SIGNAL(finished()), viewThread, SLOT(deleteLater()));
+	//QObject::connect(viewThread, SIGNAL(finished()), pathReader, SLOT(deleteLater()));
+	QObject::connect(pathReader, SIGNAL(resultReady()), this, SLOT(receiveModelSlot()));
 
 	//启动线程
 	animThread->start();
-	viewThread->start();
+	//viewThread->start();
 }
 

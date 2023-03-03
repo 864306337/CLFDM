@@ -29,7 +29,8 @@ public:
 	~QMainTabWidget();
 	//初始化选项卡UI
 	void SetupUI();
-
+	//调用各功能页中的初始化函数
+	void Reset();
 signals:
 
 

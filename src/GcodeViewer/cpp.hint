@@ -3,3 +3,4 @@
 // 有关详细信息，请参见 https://go.microsoft.com/fwlink/?linkid=865984
 #define Q_INVOKABLE QT_ANNOTATE_FUNCTION(qt_invokable)
 #define Q_INVOKABLE
+#define Q_DECLARE_METATYPE(TYPE) Q_DECLARE_METATYPE_IMPL(TYPE)

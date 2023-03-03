@@ -94,8 +94,9 @@ void SupportEditor::SetupUI()
 {
 	QTextCodec* coder = QTextCodec::codecForName("GBK");
 	//设置界面
-	this->setMinimumSize(500, 500);
-	this->setBaseSize(600, 500);
+	this->setMaximumSize(700, 700);
+	this->setMinimumSize(600, 600);
+	this->setBaseSize(600, 600);
 	//创建描述标签
 	label = new QLabel(coder->toUnicode("支撑结构编辑"));
 	//初始化场景

@@ -34,11 +34,11 @@ public slots:
 	void viewSlot();
 	void animSlot();
 	void finishedViewSlot();
+	void receiveModelSlot();
 
 signals:
 	void playAnim(QString name);
 	void playView(QString name);
-	
 
 protected:
 	//初始化界面

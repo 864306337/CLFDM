@@ -208,7 +208,7 @@
   </action>
   <action name="actionScale">
    <property name="checkable">
-    <bool>true</bool>
+    <bool>false</bool>
    </property>
    <property name="text">
     <string>缩放</string>
@@ -219,7 +219,10 @@
   </action>
   <action name="actionRotate">
    <property name="checkable">
-    <bool>true</bool>
+    <bool>false</bool>
+   </property>
+   <property name="checked">
+    <bool>false</bool>
    </property>
    <property name="text">
     <string>旋转</string>
@@ -230,7 +233,7 @@
   </action>
   <action name="actionTranslate">
    <property name="checkable">
-    <bool>true</bool>
+    <bool>false</bool>
    </property>
    <property name="text">
     <string>位移</string>
@@ -246,6 +249,9 @@
    </property>
    <property name="text">
     <string>新建项目</string>
+   </property>
+   <property name="visible">
+    <bool>false</bool>
    </property>
    <property name="iconVisibleInMenu">
     <bool>false</bool>

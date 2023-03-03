@@ -7,7 +7,7 @@ RotateTool::RotateTool()
 {
 	//初始化描述
 	SetTitle("旋转");
-	SetDescription("请输入旋转角度值");
+	SetDescription("请输入绝对坐标下的旋转角度值(°)");
 	//初始化参数列表
 	AddParameter("roll", 0);
 	AddParameter("pitch", 0);

@@ -111,6 +111,16 @@ vector<vector<vector<PlaneNode>>> PolyDataStorage::GetPlaneData()
 	return planeData;
 }
 
+void PolyDataStorage::SetGcodeModel(vtkSmartPointer<vtkPolyData> data)
+{
+	gcodeModel = data;
+}
+
+vtkSmartPointer<vtkPolyData> PolyDataStorage::GetGcodeModel()
+{
+	return gcodeModel;
+}
+
 void PolyDataStorage::Add(vtkPolyData* polydata)
 {
 	//数据清理(配合Undo和Redo)

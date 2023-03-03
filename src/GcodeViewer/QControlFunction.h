@@ -31,7 +31,7 @@ public:
 	//修改还原按键可用状态
 	void SetRecoverButtonEnable(bool flag);
 	void SetExecuteButtonEnable(bool flag);
-
+	void InitButtonStatus();
 public slots:
 	//更新功能卡参数表
 	void updataTypeSlot(int index);

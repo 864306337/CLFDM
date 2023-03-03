@@ -16,5 +16,7 @@
         <file>images/points.png</file>
         <file>images/snapshot.png</file>
         <file>images/view_raster.png</file>
+        <file>images/logo1.png</file>
+        <file>images/Loading.gif</file>
     </qresource>
 </RCC>

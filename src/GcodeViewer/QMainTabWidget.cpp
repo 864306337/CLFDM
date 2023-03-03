@@ -34,6 +34,15 @@ void QMainTabWidget::SetupUI()
 	AddFunctionTab(ui->supportTab, "SupportFunction");
 	//创建生成Gcode功能卡
 	AddFunctionTab(ui->gcodeTab, "GcodeFunction");
+	
+}
+
+void QMainTabWidget::Reset()
+{
+	for (auto iter = functions.begin(); iter != functions.end(); iter++)
+	{
+		(*iter)->InitButtonStatus();
+	}
 }
 
 void QMainTabWidget::enableCurveSlicerSlot()

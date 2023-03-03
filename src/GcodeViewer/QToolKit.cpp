@@ -68,6 +68,9 @@ void QToolKit::recoverSlot()
 
 void QToolKit::SetupUI()
 {
+	setMinimumSize(250, 300);
+	setMaximumSize(300, 360);
+	setBaseSize(250, 300);
 	//更改标题
 	setWindowTitle(coder->toUnicode(tool->GetTitle().c_str()));
 	//添加描述
@@ -91,6 +94,10 @@ void QToolKit::SetupUI()
 
 			layout->addRow(paramLabel, paramEdit);
 		}
+		layout->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+		layout->setHorizontalSpacing(2);
+		layout->setFormAlignment(Qt::AlignTop);
+		layout->setLabelAlignment(Qt::AlignCenter);
 		ui->paramScrollWidget->setLayout(layout);
 	}
 	//参数列表中参数量=0则提取文本信息
