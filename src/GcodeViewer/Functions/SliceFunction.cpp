@@ -107,8 +107,6 @@ void SliceFunction::ExecuteUniformSlicer()
 	polyDataStorage->Add(slicer->GetLayersPolyData());
 	a = tim1.elapsed();
 
-	renderUpdate = true;
-
 	LOG("End Slice...");
 	setting->SliceExecutuButtonDependency();
 }
@@ -127,7 +125,6 @@ void SliceFunction::ExecuteVariableSlicer()
 	polyDataStorage->SetCurveLayers(slicer->GetLayers());
 	polyDataStorage->Add(slicer->GetLayersPolyData());
 
-	renderUpdate = true;
 	LOG("End Slice...");
 	setting->SliceExecutuButtonDependency();
 }

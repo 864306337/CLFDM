@@ -1,7 +1,6 @@
 #pragma once
 #include "FileReader.h"
 #include "Animation.h"
-
 #include <QWidget>
 
 //打印路径可视化工具(多线程)

@@ -1,7 +1,6 @@
 #pragma once
 #include <string>
 #include <map>
-
 #include <PolyDataStorage.h>
 #include <Settings.h>
 using namespace std;
@@ -15,7 +14,7 @@ public:
 	virtual void UpdateParameter(int index, double value);
 	virtual void UpdateParameter(string key, double value);
 	//执行操作
-	virtual void ExecuteTool() = 0;
+	virtual bool ExecuteTool() = 0;
 	//还原操作
 	virtual void Recover();
 	//设置工具描述
@@ -42,6 +41,10 @@ public:
 	void AddText(string t);
 	//读取文本
 	string GetText();
+
+protected:
+	//判断模型是否超出打印范围
+	bool IsOutOfRange(vtkPolyData* polyData);
 
 protected:
 	PolyDataStorage* polyDataStorage;		//数据管理器

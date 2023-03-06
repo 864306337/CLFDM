@@ -207,6 +207,9 @@ public:
 	void SetVisualizePrintTube(bool flag);
 	//设置可视化帧率（喷头一秒移动多少个顶点）
 	void SetFrameRate(int framePerSecone);
+	//获取渲染器
+	vtkSmartPointer<vtkRenderer> GetRenderer();
+
 private:
 	vtkSmartPointer<vtkRenderer> renderer;
 	vtkSmartPointer<vtkRenderWindow> renWin;

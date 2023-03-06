@@ -83,7 +83,6 @@ void PathFunction::ExecuteUniformPlanner()
 
 	setting->PathExecuteButtonDependency();
 
-	renderUpdate = true;
 	ProgressBar(100);
 	LOG("End Path Planning...");
 }
@@ -92,7 +91,6 @@ void PathFunction::ExecuteVariablePlanner()
 {
 	setting->PathExecuteButtonDependency();
 
-	renderUpdate = true;
 	ProgressBar(100);
 	LOG("End Path Planning...");
 	return;

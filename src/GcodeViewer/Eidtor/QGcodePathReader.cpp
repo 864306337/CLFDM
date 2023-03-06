@@ -31,6 +31,9 @@ QGcodePathReader::~QGcodePathReader()
 	delete actor;
 	delete window;
 	delete renderWindow;
+
+	delete vtkWidget;
+	delete vtkDialog;
 }
 
 void QGcodePathReader::Compute()

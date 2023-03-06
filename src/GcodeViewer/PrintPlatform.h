@@ -8,6 +8,7 @@ class PrintPlatform
 public:
 	PrintPlatform(int w = 150, int h = 150);
 	vtkActor* getActor();
+	vtkPolyData* GetData();
 private:
 	double* origin;
 	double* point1;

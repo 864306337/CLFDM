@@ -18,8 +18,6 @@
 #include "SupportStructurePlane.h"
 
 static MainWindow* mw;
-int progressValue = 0;
-bool renderUpdate = false;
 
 MainWindow::MainWindow(QWidget *parent)
 	: QMainWindow(parent)
@@ -309,17 +307,6 @@ void MainWindow::openGcodeSlot()
 	gcodeEditor->show();
 }
 
-void MainWindow::updateUI()
-{
-	ui->progressBar_main->setValue(progressValue);
-
-	if (renderUpdate == true)
-	{
-		this->Render();
-		renderUpdate = false;
-	}
-}
-
 void MainWindow::updateLogSlot(QString text)
 {
 	ui->plainTextEdit_main_outputZone->appendPlainText(text);
@@ -328,11 +315,11 @@ void MainWindow::updateLogSlot(QString text)
 void MainWindow::updateProgressBarSlot(double val)
 {
 	ui->progressBar_main->setValue(val);
-	if (renderUpdate == true)
+	/*if (renderUpdate == true)
 	{
 		this->Render();
 		renderUpdate = false;
-	}
+	}*/
 }
 
 
@@ -366,8 +353,6 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionEditPath, SIGNAL(triggered()), this, SLOT(editPathSlot()));
 	QObject::connect(ui->actionEditSupport, SIGNAL(triggered()), this, SLOT(editSupportSlot()));
 	QObject::connect(ui->actionOpenGcode, SIGNAL(triggered()), this, SLOT(openGcodeSlot()));
-	// 1 秒 定时中断，用于刷新界面显示内容
-	//QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
 }
 
 void MainWindow::InitRenderWindow()
@@ -386,9 +371,9 @@ void MainWindow::ReloadMesh()
 	polyDataStorage = PolyDataStorage::GetInstance();
 
 	Actor* actor = new Actor();
+	polyDataStorage->Reload();
 	actor->SetInput(polyDataStorage->Get(0));
 	actor->SetRandomColorOn();
-	polyDataStorage->Reload();
 
 	Window* win = new Window();
 	win->AddActor(actor->GetActor());
@@ -417,7 +402,7 @@ void MainWindow::SaveFile(QString filename)
 		2. 查询文件名是否合法 & 根据文件后缀保存文件
 	***************************/
 	QFileInfo fileInfo(filename);
-	QString fileSuffix = fileInfo.suffix();
+	QString fileSuffix = fileInfo.completeSuffix();
 	//判断文件后缀
 	if (fileSuffix == "stl")
 	{
@@ -434,8 +419,12 @@ void MainWindow::SaveFile(QString filename)
 		PLYReader* plyWriter = new PLYReader(filename.toStdString());
 		plyWriter->write(polyDataStorage->Get());
 	}
-
-	QMessageBox::warning(this, "Success!", coder->toUnicode("保存成功"));
+	else
+	{
+		QMessageBox::warning(this, "Warning", coder->toUnicode("保存失败，文件格式错误"));
+		return;
+	}
+	QMessageBox::information(this, "Success!", coder->toUnicode("保存成功"));
 }
 
 void MainWindow::UpdateWidgetEnable()
@@ -455,7 +444,7 @@ void MainWindow::loadFile(QString filename)
 	// 判断文件是否读取成功
 	if (filename.isEmpty())
 	{
-		QMessageBox::warning(this, "Warning!", "Failed to open file");
+		QMessageBox::warning(this, "Warning!", coder->toUnicode("没有打开文件"));
 	}
 	else
 	{
@@ -465,9 +454,15 @@ void MainWindow::loadFile(QString filename)
 		if (fileSuffix == "stl")
 		{
 			STLReader* reader = new STLReader(filename.toStdString());
-			reader->read();
+			if (!reader->read())
+			{
+				QMessageBox::warning(this, "Warning!", coder->toUnicode("STL文件错误，无法打开"));
+				updateLogSlot("The STL model is error");
+				return;
+			}
 
 			polyDataStorage = PolyDataStorage::GetInstance();
+			polyDataStorage->Init();
 			polyDataStorage->Add(reader->GetPolyData());
 
 			this->Render(0);
@@ -479,9 +474,15 @@ void MainWindow::loadFile(QString filename)
 		else if (fileSuffix == "obj")
 		{
 			OBJReader* reader = new OBJReader(filename.toStdString());
-			reader->read();
+			if (!reader->read())
+			{
+				QMessageBox::warning(this, "Warning!", coder->toUnicode("OBJ文件错误，无法打开"));
+				updateLogSlot("The OBJ model is error");
+				return;
+			}
 
 			polyDataStorage = PolyDataStorage::GetInstance();
+			polyDataStorage->Init();
 			polyDataStorage->Add(reader->GetPolyData());
 
 			this->Render(0);
@@ -493,9 +494,15 @@ void MainWindow::loadFile(QString filename)
 		else if (fileSuffix == "ply")
 		{
 			PLYReader* reader = new PLYReader(filename.toStdString());
-			reader->read();
+			if (!reader->read())
+			{
+				QMessageBox::warning(this, "Warning!", coder->toUnicode("PLY文件错误，无法打开"));
+				updateLogSlot("The PLY model is error");
+				return;
+			}
 
 			polyDataStorage = PolyDataStorage::GetInstance();
+			polyDataStorage->Init();
 			polyDataStorage->Add(reader->GetPolyData());
 
 			this->Render(0);
@@ -509,6 +516,8 @@ void MainWindow::loadFile(QString filename)
 			QMessageBox::warning(this, "Warning!", "Failed to Open File! Only Support .stl / .obj / .pyl !");
 		}
 		setCurrentFile(filename);
+		//刷新算法标签页的按钮
+		this->mainTabWidget->Reset();
 	}
 	
 }
@@ -580,12 +589,31 @@ void MainWindow::saveProjectSlot()
 	/*****************************
 		1.获取要保存的文件路径
 	******************************/
-	QString filename = QFileDialog::getOpenFileName(this, tr("Open File"), curFile, tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
-
-	if (filename.isEmpty())
+	QString filename;
+	if (curFile.isEmpty())
 	{
-		return;
+		filename = QFileDialog::getOpenFileName(this, tr("Open File"), curFile, tr("Model(*.stl;*.obj;*.ply);;All File(*.*)"));
+		if (filename.isEmpty())
+		{
+			return;
+		}
 	}
+	else
+	{
+		auto result = QMessageBox::warning(this, "Warning", coder->toUnicode("将覆盖原文件，是否继续?"), QMessageBox::Yes, QMessageBox::Cancel);
+		switch (result)
+		{
+		case QMessageBox::Yes:
+			filename = curFile;
+			break;
+		case QMessageBox::Cancel:
+			return;
+			break;
+		default:
+			break;
+		}
+	}
+
 	/*****************************
 		2.Save the File
 	******************************/

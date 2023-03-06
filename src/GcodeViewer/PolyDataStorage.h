@@ -18,7 +18,11 @@ public:
 		static PolyDataStorage instance;
 		return &instance;
 	}
-	
+	~PolyDataStorage()
+	{
+		Release();
+	}
+
 private:
 	PolyDataStorage() { totalData = 0; curPointer = -1; }
 
@@ -62,6 +66,7 @@ public:
 	void Undo();
 	void Redo();
 	void Reload();
+	void Init();
 
 	vtkPolyData* Get();
 	vtkPolyData* Get(int index);

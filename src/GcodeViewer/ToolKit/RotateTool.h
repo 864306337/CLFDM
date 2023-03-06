@@ -13,7 +13,7 @@ public:
     RotateTool();
     ~RotateTool();
 
-    void ExecuteTool() override;
+    bool ExecuteTool() override;
     
 
 private:

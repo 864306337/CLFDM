@@ -166,6 +166,44 @@ void PolyDataStorage::Reload()
 	if (polyDataContainer.size() > 1)
 	{
 		polyDataContainer.erase(polyDataContainer.begin() + 1, polyDataContainer.end());
+		totalData = 1;
+		curPointer = 0;
+	}
+}
+
+void PolyDataStorage::Init()
+{
+	totalData = 0; curPointer = -1;
+	//清空渲染数据缓存
+	vector<vtkPolyData*>().swap(polyDataContainer);
+	//清空曲面切片数据
+	if (curveLayers != nullptr)
+	{
+		curveLayers->Delete();
+	}
+	
+	//清空路径数据
+	vector<vtkPolyData*>().swap(curvePaths);
+	//清空曲面路径数据
+	vector<vector<pathNode>>().swap(curveData);
+
+	//清空支撑结构数据
+	if (supportStructure != nullptr)
+	{
+		supportStructure->Delete();
+	}
+	if (supportSlice != nullptr)
+	{
+		supportSlice->Delete();
+	}
+	vector<vector<vector<PlaneNode>>>().swap(planeData);
+
+	//清空容器
+	vector<vtkPolyDataCollection*>().swap(polyDataCollecitonContainer);
+	vector<vector<vtkPolyData*>>().swap(vectorContainer);
+	if (cur != nullptr)
+	{
+		cur->Delete();
 	}
 }
 
@@ -202,16 +240,43 @@ vtkPolyData* PolyDataStorage::GetCurrent()
 
 void PolyDataStorage::Release()
 {
-	polyData->Delete();
-	polyDataCollection->Delete();
-	polyDataVector.clear();
-	
-	inputPolyData->Delete();
-	curveLayers->Delete();
-	curvePaths.clear();
 
-	curveData.clear();
-	planeData.clear();
-	polyDataContainer.clear();
-	polyDataCollecitonContainer.clear();
+	//清空渲染数据缓存
+	vector<vtkPolyData*>().swap(polyDataContainer);
+	//清空曲面切片数据
+	if (curveLayers != nullptr)
+	{
+		curveLayers->RemoveAllItems();
+	}
+	//清空路径数据
+	vector<vtkPolyData*>().swap(curvePaths);
+	//清空曲面路径数据
+	vector<vector<pathNode>>().swap(curveData);
+
+	//清空支撑结构数据
+	if (supportStructure != nullptr)
+	{
+		supportStructure->Delete();
+	}
+	if (supportSlice != nullptr)
+	{
+		supportSlice->Delete();
+	}
+	vector<vector<vector<PlaneNode>>>().swap(planeData);
+
+	//清空容器
+	vector<vtkPolyDataCollection*>().swap(polyDataCollecitonContainer);
+	vector<vector<vtkPolyData*>>().swap(vectorContainer);
+	if (cur != nullptr)
+	{
+		cur->Delete();
+	}
+	if (polyData != nullptr)
+	{
+		polyData->Delete();
+	}
+	if (inputPolyData != nullptr)
+	{
+		inputPolyData->Delete();
+	}
 }

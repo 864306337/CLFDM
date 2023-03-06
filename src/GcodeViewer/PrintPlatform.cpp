@@ -43,3 +43,8 @@ vtkActor* PrintPlatform::getActor()
 	this->planeActor.SetWireFrame();
 	return this->planeActor.GetActor();
 }
+
+vtkPolyData* PrintPlatform::GetData()
+{
+	return plane->GetOutput();
+}

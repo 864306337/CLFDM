@@ -161,7 +161,8 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	}
 	renderer->SetBackground(1, 1, 1);
 	renWin->AddRenderer(renderer);
-	renWin->SetSize(1024, 1024);
+	renWin->SetSize(700, 700);
+	renWin->SetWindowName("Visualization");
 	iren->SetRenderWindow(renWin);
 	vtkSmartPointer<vtkInteractorStyleTrackballCamera> style = vtkSmartPointer<vtkInteractorStyleTrackballCamera>::New();
 	iren->SetInteractorStyle(style);
@@ -233,6 +234,15 @@ void Animation::SetVisualizePrintTube(bool flag)
 void Animation::SetFrameRate(int framePerSecone)
 {
 	this->cue1->framerate = 1000 / framePerSecone;
+}
+
+vtkSmartPointer<vtkRenderer> Animation::GetRenderer()
+{
+	scene->AddCue(cue1);
+	scene->SetLoop(0);
+	scene->Play();
+	scene->Stop();
+	return this->renderer;
 }
 
 

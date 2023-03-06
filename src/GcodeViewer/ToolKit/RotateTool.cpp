@@ -21,7 +21,7 @@ RotateTool::~RotateTool()
 	transform->Delete();
 }
 
-void RotateTool::ExecuteTool()
+bool RotateTool::ExecuteTool()
 {
 	polyDataStorage = PolyDataStorage::GetInstance();
 	
@@ -38,6 +38,11 @@ void RotateTool::ExecuteTool()
 
 	vtkPolyData* ref = vtkPolyData::New();
 	ref->DeepCopy(transform->GetOutput());
-
 	polyDataStorage->Add(ref);
+	//判断数据有效性(只提供建议，不干预用户操作)
+	if (IsOutOfRange(ref) == true)
+	{
+		return false;
+	}
+	return true;
 }

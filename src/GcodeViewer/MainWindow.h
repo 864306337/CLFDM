@@ -108,8 +108,6 @@ public slots:
 	void editSupportSlot();
 	//打开Gcode文件
 	void openGcodeSlot();
-	//更新ui界面状态
-	void updateUI();
 	//更新状态栏信息
 	void updateLogSlot(QString text);
 	//更新进度条信息

@@ -16,8 +16,8 @@ GcodeEditor::GcodeEditor(QWidget* parent) :QDialog(parent)
 GcodeEditor::~GcodeEditor()
 {
 	//结束线程
-	animThread->quit();
-	animThread->wait();
+	//animThread->quit();
+	//animThread->wait();
 	//viewThread->quit();
 	//viewThread->wait();
 }
@@ -89,7 +89,25 @@ void GcodeEditor::viewSlot()
 
 void GcodeEditor::animSlot()
 {
-	emit playAnim(filename);
+	QTextCodec* coder = QTextCodec::codecForName("GBK");
+	if (filename.isEmpty())
+	{
+		QMessageBox::warning(nullptr, "Warning!", coder->toUnicode("请先打开一个Gcode文件"));
+		return;
+	}
+	animButton->setEnabled(false);
+	QMessageBox::StandardButton result = QMessageBox::warning(NULL, "tips", coder->toUnicode("打印动画播放时间较长且期间无法进行其他操作，是否继续"), QMessageBox::Yes | QMessageBox::Cancel);
+	switch (result)
+	{
+		case QMessageBox::Yes:
+			emit playAnim(filename);
+			break;
+		case QMessageBox::Cancel:
+			break;
+		default:
+			break;
+	}
+	animButton->setEnabled(true);
 }
 
 void GcodeEditor::finishedViewSlot()
@@ -136,10 +154,10 @@ void GcodeEditor::SetupUI()
 void GcodeEditor::SetupThread()
 {
 	//初始化线程
-	animThread = new QThread();
-	animThread->setStackSize(0);
+	//animThread = new QThread();
+	//animThread->setStackSize(0);
 	animPlayer = new QAnimationPlayer();
-	animPlayer->moveToThread(animThread);
+	//animPlayer->moveToThread(animThread);
 
 	//viewThread = new QThread();
 	pathReader = new QGcodePathReader();
@@ -147,15 +165,15 @@ void GcodeEditor::SetupThread()
 	
 	//绑定线程槽函数
 	QObject::connect(this, SIGNAL(playAnim(QString)), animPlayer, SLOT(play(QString)));
-	QObject::connect(animThread, SIGNAL(finished()), animThread, SLOT(deleteLater()));
-	QObject::connect(animThread, SIGNAL(finished()), animPlayer, SLOT(deleteLater()));
+	//QObject::connect(animThread, SIGNAL(finished()), animThread, SLOT(deleteLater()));
+	//QObject::connect(animThread, SIGNAL(finished()), animPlayer, SLOT(deleteLater()));
 	QObject::connect(this, SIGNAL(playView(QString)), pathReader, SLOT(play(QString)));
 	//QObject::connect(viewThread, SIGNAL(finished()), viewThread, SLOT(deleteLater()));
 	//QObject::connect(viewThread, SIGNAL(finished()), pathReader, SLOT(deleteLater()));
 	QObject::connect(pathReader, SIGNAL(resultReady()), this, SLOT(receiveModelSlot()));
 
 	//启动线程
-	animThread->start();
+	//animThread->start();
 	//viewThread->start();
 }
 
