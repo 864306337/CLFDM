@@ -324,7 +324,7 @@ void MainWindow::openGcodeSlot()
 
 void MainWindow::updateUI()
 {
-	ui->progressBar_main->setValue(progressValue);
+	//ui->progressBar_main->setValue(progressValue);
 
 	if (renderUpdate == true)
 	{
@@ -347,7 +347,6 @@ void MainWindow::updateProgressBarSlot(double val)
 		renderUpdate = false;
 	}
 }
-
 
 void MainWindow::ConnectActionAndSlot()
 {

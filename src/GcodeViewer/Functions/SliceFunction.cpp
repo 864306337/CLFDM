@@ -61,7 +61,7 @@ void SliceFunction::Execute()
 	default:
 		break;
 	}
-	setting->PathExecuteButtonDependency();
+	setting->SliceExecutuButtonDependency();
 	return;
 }
 
