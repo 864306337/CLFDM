@@ -61,7 +61,8 @@ void SliceFunction::Execute()
 	default:
 		break;
 	}
-	
+	setting->PathExecuteButtonDependency();
+	setting->SetRenderTag(true);
 	return;
 }
 
@@ -108,7 +109,6 @@ void SliceFunction::ExecuteUniformSlicer()
 	a = tim1.elapsed();
 
 	LOG("End Slice...");
-	setting->SliceExecutuButtonDependency();
 }
 
 void SliceFunction::ExecuteVariableSlicer()
@@ -126,6 +126,5 @@ void SliceFunction::ExecuteVariableSlicer()
 	polyDataStorage->Add(slicer->GetLayersPolyData());
 
 	LOG("End Slice...");
-	setting->SliceExecutuButtonDependency();
 }
 

@@ -64,6 +64,7 @@ void SupportFunction::Execute()
 		break;
 	}
 	setting->SupportExecuteButtonDependency();
+	setting->SetRenderTag(true);
 }
 
 void SupportFunction::Recover()

@@ -512,3 +512,4 @@ void Settings::GcodeRecoverButtonDependency()
 	SetEnableRecover(false);
 	SetEnableExecute(true);
 }
+

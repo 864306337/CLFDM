@@ -332,6 +332,12 @@ void QControlFunction::SyncParameter()
 void QControlFunction::paintEvent(QPaintEvent* event)
 {
 	SyncParameter();
+	setting = Settings::GetInstance();
+	if (setting->GetRenderTag())
+	{
+		mw->Render();
+		setting->SetRenderTag(false);
+	}
 }
 
 

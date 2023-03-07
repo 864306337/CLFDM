@@ -57,7 +57,8 @@ void PathFunction::Execute()
 	default:
 		break;
 	}
-	
+	setting->PathExecuteButtonDependency();
+	setting->SetRenderTag(true);
 	return;
 }
 
@@ -81,16 +82,12 @@ void PathFunction::ExecuteUniformPlanner()
 	polyDataStorage->SetCurveData(path->GetPrintPaths());
 	polyDataStorage->Add(path->GetOutputData());
 
-	setting->PathExecuteButtonDependency();
-
 	ProgressBar(100);
 	LOG("End Path Planning...");
 }
 
 void PathFunction::ExecuteVariablePlanner()
 {
-	setting->PathExecuteButtonDependency();
-
 	ProgressBar(100);
 	LOG("End Path Planning...");
 	return;

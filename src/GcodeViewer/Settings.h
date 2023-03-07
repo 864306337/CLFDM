@@ -187,7 +187,6 @@ public:
     void GcodeExecuteButtonDependency();
     //Gcode功能还原按钮依赖
     void GcodeRecoverButtonDependency();
-
 private:
     //以map形式存储参数的键值对
     unordered_map<string, string> settings;
