@@ -3,13 +3,13 @@
 #include <QWidget>
 class MainWindow;
 
+extern bool renderUpdate;
+
 void logging_init(MainWindow* mwin);
 
 void LOG(QString str);
 
 void ProgressBar(int value);
-
-bool renderTag = false;
 
 //日志输出类
 class Logger : public QObject

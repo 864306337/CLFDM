@@ -32,6 +32,7 @@ void GcodeEditor::openSlot()
 		QMessageBox::warning(nullptr, "Warning!", "Failed to open file");
 		return;
 	}
+
 	//读取文件内容
 	QFile f(filename);
 	if (!f.open(QIODevice::ReadWrite | QIODevice::Text))

@@ -112,6 +112,8 @@ public slots:
 	void updateLogSlot(QString text);
 	//更新进度条信息
 	void updateProgressBarSlot(double val);
+
+	void updateUI();
 private:
 	//连接信号和槽
 	void ConnectActionAndSlot();

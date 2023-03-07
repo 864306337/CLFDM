@@ -72,6 +72,7 @@ bool GcodeFunction::ExecuteGcodeWriter()
 	gcode->SetSettings(setting);
 	bool flag = gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
 
+	renderUpdate = true;
 	LOG("Generate Gcode File Completed...");
 	ProgressBar(100);
 	return flag;

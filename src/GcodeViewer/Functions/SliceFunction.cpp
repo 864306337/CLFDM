@@ -62,7 +62,6 @@ void SliceFunction::Execute()
 		break;
 	}
 	setting->PathExecuteButtonDependency();
-	setting->SetRenderTag(true);
 	return;
 }
 
@@ -108,6 +107,8 @@ void SliceFunction::ExecuteUniformSlicer()
 	polyDataStorage->Add(slicer->GetLayersPolyData());
 	a = tim1.elapsed();
 
+	renderUpdate = true;
+
 	LOG("End Slice...");
 }
 
@@ -125,6 +126,7 @@ void SliceFunction::ExecuteVariableSlicer()
 	polyDataStorage->SetCurveLayers(slicer->GetLayers());
 	polyDataStorage->Add(slicer->GetLayersPolyData());
 
+	renderUpdate = true;
 	LOG("End Slice...");
 }
 

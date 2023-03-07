@@ -138,7 +138,9 @@ void QParamSettingWidget::saveButtonSlot()
 		QMessageBox::warning(this, "Warning!", "Failed to open file");
 		return;
 	}
-	setting->SetParamFilepath(pathname.toStdString());
+	QByteArray mstr = pathname.toLocal8Bit();
+	string str = string(mstr);
+	setting->SetParamFilepath(str);
 	setting->WriteJson();
 }
 
@@ -150,7 +152,9 @@ void QParamSettingWidget::loadButtonSlot()
 		QMessageBox::warning(this, "Warning!", "Failed to open file");
 		return;
 	}
-	setting->SetParamFilepath(filename.toStdString());
+	QByteArray mstr = filename.toLocal8Bit();
+	string str = string(mstr);
+	setting->SetParamFilepath(str);
 	setting->ReadJson();
 	//更新参数
 	UpdateParameter();

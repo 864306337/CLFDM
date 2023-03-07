@@ -64,7 +64,6 @@ void SupportFunction::Execute()
 		break;
 	}
 	setting->SupportExecuteButtonDependency();
-	setting->SetRenderTag(true);
 }
 
 void SupportFunction::Recover()
@@ -103,6 +102,7 @@ void SupportFunction::ExecutePlane()
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
 	ProgressBar(100);
 
+	renderUpdate = true;
 	LOG("End Support Generation...");
 }
 
@@ -131,5 +131,6 @@ void SupportFunction::ExecuteGrid()
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
 	ProgressBar(100);
 
+	renderUpdate = true;
 	LOG("End Support Generation...");
 }
