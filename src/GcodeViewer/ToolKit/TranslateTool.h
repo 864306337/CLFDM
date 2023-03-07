@@ -13,7 +13,7 @@ public:
     TranslateTool();
     ~TranslateTool();
 
-    void ExecuteTool() override;
+    bool ExecuteTool() override;
 
 
 private:

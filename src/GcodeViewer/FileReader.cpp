@@ -261,10 +261,17 @@ STLReader::STLReader(std::string fileName)
 
 bool STLReader::read()
 {
+	vtkNew<ErrorObserver> errorObserver;
+
 	LOG("Load Model File...");
 	stlReader = vtkSTLReader::New();
 	stlReader->SetFileName(fileName.c_str());
+	stlReader->AddObserver(vtkCommand::ErrorEvent, errorObserver);
 	stlReader->Update();
+	if (errorObserver->GetError())
+	{
+		return false;
+	}
 	//计算包围盒，然后位移，结果存入polyData
 	vtkPolyData* temp = stlReader->GetOutput();
 	double* bounds = temp->GetBounds();
@@ -309,9 +316,15 @@ OBJReader::OBJReader(std::string fileName)
 
 bool OBJReader::read()
 {
+	vtkNew<ErrorObserver> errorObserver;
 	objReader = vtkOBJReader::New();
 	objReader->SetFileName(fileName.c_str());
+	objReader->AddObserver(vtkCommand::ErrorEvent, errorObserver);
 	objReader->Update();
+	if (errorObserver->GetError())
+	{
+		return false;
+	}
 	//计算包围盒，然后位移，结果存入polyData
 	vtkPolyData* temp = objReader->GetOutput();
 	double* bounds = temp->GetBounds();
@@ -357,9 +370,15 @@ PLYReader::PLYReader(std::string fileName)
 
 bool PLYReader::read()
 {
+	vtkNew<ErrorObserver> errorObserver;
 	plyReader = vtkPLYReader::New();
 	plyReader->SetFileName(fileName.c_str());
+	plyReader->AddObserver(vtkCommand::ErrorEvent, errorObserver);
 	plyReader->Update();
+	if (errorObserver->GetError())
+	{
+		return false;
+	}
 	//计算包围盒，然后位移，结果存入polyData
 	vtkPolyData* temp = plyReader->GetOutput();
 	double* bounds = temp->GetBounds();

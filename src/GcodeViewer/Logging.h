@@ -3,9 +3,6 @@
 #include <QWidget>
 class MainWindow;
 
-extern int progressValue;
-extern bool renderUpdate;
-
 void logging_init(MainWindow* mwin);
 
 void LOG(QString str);

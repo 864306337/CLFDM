@@ -18,23 +18,29 @@ ScaleTool::~ScaleTool()
 	transform->Delete();
 }
 
-void ScaleTool::ExecuteTool()
+bool ScaleTool::ExecuteTool()
 {
 	polyDataStorage = PolyDataStorage::GetInstance();
-
+	//提取变换参数
 	auto paramList = GetParameterList();
 	vtkSmartPointer<vtkTransform> t = vtkSmartPointer<vtkTransform>::New();
 	t->Scale(paramList[0].second, paramList[1].second, paramList[2].second);
 	t->Update();
-
+	//执行变换
 	transform->SetInputData(polyDataStorage->Get());
 	transform->SetTransform(t);
 	transform->Update();
-
+	
+	//保存数据
 	vtkPolyData* ref = vtkPolyData::New();
 	ref->DeepCopy(transform->GetOutput());
-
 	polyDataStorage->Add(ref);
+	//判断数据有效性(只提供建议，不干预用户操作)
+	if (IsOutOfRange(ref) == true)
+	{
+		return false;
+	}
+	return true;
 }
 
 

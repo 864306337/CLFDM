@@ -10,7 +10,6 @@ void logging_init(MainWindow* mwin)
 
 void LOG(QString str)
 {
-	//mw->LOG(str);
 	Logger* logger = Logger::GetInstance();
 	logger->Logging(str);
 }
@@ -18,7 +17,6 @@ void LOG(QString str)
 
 void ProgressBar(int val)
 {
-	//progressValue = val;
 	Logger* logger = Logger::GetInstance();
 	logger->Progressing(val);
 }

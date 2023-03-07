@@ -56,8 +56,12 @@ void QToolKit::updataParamSlot(const QString& text)
 
 void QToolKit::executeSlot()
 {
-	tool->ExecuteTool();
+	bool valid = tool->ExecuteTool();
 	mw->Render();
+	if (valid == false)
+	{
+		QMessageBox::warning(this, "Warning", coder->toUnicode("模型超出可打印范围，请调整模型"));
+	}
 }
 
 void QToolKit::recoverSlot()

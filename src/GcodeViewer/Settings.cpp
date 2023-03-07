@@ -432,6 +432,7 @@ void Settings::SetAllFlagEnable(bool flag)
 
 void Settings::OpenFileButtonDependency()
 {
+	SetAllFlagEnable(false);
 	SetEnableToolkit(true);
 	SetEnableSlicer(true);
 	SetEnableReload(true);
