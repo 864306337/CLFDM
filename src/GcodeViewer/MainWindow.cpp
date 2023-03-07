@@ -33,7 +33,7 @@ MainWindow::MainWindow(QWidget *parent)
 	qsettings->setIniCodec(QTextCodec::codecForName("GB2312"));
 	setting = Settings::GetInstance();
 	toolkitManager = ToolKitManager::GetInstance();
-	coder = QTextCodec::codecForName("GBK");
+	coder = QTextCodec::codecForName("GB2312");
 
 	/***********************   定时器   *********************************/
 	oneSecTimer = new QTimer;
@@ -231,8 +231,14 @@ void MainWindow::saveParameterSlot()
 	QString savefile = QFileDialog::getSaveFileName(nullptr, QObject::tr("Save Parameter File"), "D:/", QObject::tr("Param(*.json)"));
 	if (savefile.isEmpty())
 		return;
+
+	/**********************************
+	*        支持中文名
+	***********************************/
+	QByteArray mstr = savefile.toLocal8Bit();
+	string str = string(mstr);
 	setting = Settings::GetInstance();
-	setting->SetParamFilepath(savefile.toStdString());
+	setting->SetParamFilepath(str);
 	setting->WriteJson();
 
 	QMessageBox::warning(this, "Success!", coder->toUnicode("保存成功"));
@@ -241,8 +247,15 @@ void MainWindow::saveParameterSlot()
 void MainWindow::loadParameterSlot()
 {
 	QString paramfile = QFileDialog::getOpenFileName(this, tr("Open Param File"), "D:/", tr("Param File(*.json)"));
+	if (paramfile.isEmpty()) return;
+	/**********************************
+	*        支持中文名
+	***********************************/
+	QByteArray mstr = paramfile.toLocal8Bit();
+	string str = string(mstr);
+
 	setting = Settings::GetInstance();
-	setting->SetParamFilepath(paramfile.toStdString());
+	setting->SetParamFilepath(str);
 	setting->ReadJson();
 }
 
@@ -367,7 +380,7 @@ void MainWindow::ConnectActionAndSlot()
 	QObject::connect(ui->actionEditSupport, SIGNAL(triggered()), this, SLOT(editSupportSlot()));
 	QObject::connect(ui->actionOpenGcode, SIGNAL(triggered()), this, SLOT(openGcodeSlot()));
 	// 1 秒 定时中断，用于刷新界面显示内容
-	//QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
+	QObject::connect(this->oneSecTimer, SIGNAL(timeout()), this, SLOT(updateUI()));
 }
 
 void MainWindow::InitRenderWindow()
