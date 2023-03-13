@@ -60,6 +60,11 @@ void SupportFunction::Execute()
 		QtConcurrent::run(this, &SupportFunction::ExecuteGrid);
 		break;
 	}
+	case NonSupport:
+	{
+		ExecuteNone();
+		break;
+	}
 	default:
 		break;
 	}
@@ -131,6 +136,16 @@ void SupportFunction::ExecuteGrid()
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
 	ProgressBar(100);
 
+	renderUpdate = true;
+	LOG("End Support Generation...");
+}
+
+void SupportFunction::ExecuteNone()
+{
+	polyDataStorage = PolyDataStorage::GetInstance();
+	polyDataStorage->Add(polyDataStorage->Get());
+
+	ProgressBar(100);
 	renderUpdate = true;
 	LOG("End Support Generation...");
 }

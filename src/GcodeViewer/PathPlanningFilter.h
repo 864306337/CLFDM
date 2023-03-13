@@ -71,7 +71,12 @@ protected:
     * @return 用于生成测地距离场的参考边界
     */
     vtkPolyData* SetPathModeToYaxis(vtkPolyData* layer);
-
+    /*
+    * @brief 检查切片合法性
+    * @param vtkPolyData 切片数据
+    * @return 合法性
+    */
+    bool Verify(vtkPolyData* layer);
     
     
 private:

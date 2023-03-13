@@ -17,8 +17,13 @@ bool GcodeWriter::GenerateGcode(Paths input)
 	}
 	gcoder.setf(ios::fixed, ios::floatfield);
 	gcoder.precision(4); //设置显示的精度
+
 	//生成Gcode头部信息
 	this->GenerateHeadOfGcode(gcoder);
+
+	//生成预打印信息
+	this->GeneratePreProcess(gcoder);
+
 	//生成Gcode路径信息
 	for (int i = 0; i < paths.size(); i++)
 	{
@@ -27,7 +32,11 @@ bool GcodeWriter::GenerateGcode(Paths input)
 		gcoder << "G10" << endl;		//回抽
 		G1(gcoder, 4200, safepoint);
 		cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
+		string str = "Smooth the path of layer ";
+		str += to_string(i + 1);
+		LOG(QString::fromStdString(str));
 		this->GeneratePrintPathGcode(gcoder, paths[i]);
+		ProgressBar(double(i) / double(paths.size()) * 100);
 	}
 	//生成Gcode尾部信息
 	this->GenerateTailOfGcode(gcoder);

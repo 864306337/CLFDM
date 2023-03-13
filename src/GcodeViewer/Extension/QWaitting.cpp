@@ -28,3 +28,4 @@ QWaitting::~QWaitting()
 	delete movie;
 	delete label;
 }
+

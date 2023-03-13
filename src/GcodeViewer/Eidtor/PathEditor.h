@@ -9,6 +9,7 @@
 #include <vtkSphereSource.h>
 #include <vtkPointPicker.h>
 #include <vtkCommand.h>
+#include <set>
 
 class PathEditor : public QDialog, public BaseEditor
 {
@@ -81,5 +82,6 @@ private:
 	vtkPointPicker* picker;							//区域拾取器
 	vtkSmartPointer<vtkHightLightCallback> callback;//回调函数
 
+	set<vtkIdType> deletedPointIds;					//已删除的顶点id集合
 
 };

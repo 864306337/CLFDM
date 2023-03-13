@@ -90,7 +90,7 @@ void QControlFunction::updataSpinBoxSlot(double value)
 	QFormLayout::ItemRole role;
 	layout->getItemPosition(index, &row, &role);
 	func->UpdateParameter(row, value);
-	cout << "成功更新" << endl;
+	//cout << "成功更新" << endl;
 }
 
 void QControlFunction::updataCheckBoxSlot(int state)
@@ -134,6 +134,8 @@ void QControlFunction::updataComboBoxSlot(int index)
 
 void QControlFunction::executeSlot()
 {
+	if (GetProgressValue() != 100)
+		return;
 	func->Execute();
 	mw->Render();
 	SetRecoverButtonEnable(true);
@@ -142,6 +144,8 @@ void QControlFunction::executeSlot()
 
 void QControlFunction::recoverSlot()
 {
+	if (GetProgressValue() != 100)
+		return;
 	func->Recover();
 	mw->Render();
 	SetRecoverButtonEnable(false);

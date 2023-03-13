@@ -91,6 +91,13 @@ vtkSmartPointer<vtkPolyData> FileReader::GcodeToModel()
 {
 	vtkPoints* gcodeXYZ = gcodePoints;
 	vtkDoubleArray* gcodeAB = gcodeRotates;
+
+	if (gcodeXYZ->GetNumberOfPoints() == 0)
+	{
+		vtkSmartPointer<vtkPolyData> r = vtkSmartPointer<vtkPolyData>::New();
+		return r;
+	}
+
 	double x[3] = { 1,0,0 };
 	double y[3] = { 0,1,0 };
 	double z[3] = { 0,0,1 };

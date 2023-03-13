@@ -1,6 +1,7 @@
 #include "GcodeFunction.h"
 #include "QtConcurrent/qtconcurrentrun.h"
 #include "Logging.h"
+#include <QObject>
 
 GcodeFunction::GcodeFunction()
 {
@@ -24,11 +25,17 @@ GcodeFunction::GcodeFunction()
 	AddParameter("曲面打印速度", 2400, CLFDM::spinbox, 0, 4800, 10);
 	AddParameter("平面打印速度", 900, CLFDM::spinbox, 0, 4800, 10);
 	AddParameter("调整因子", 1.1, CLFDM::spinbox, 0.5, 1.5, 0.01);
+	//加载动画
+	waitting = new QWaitting();
+	
+	QObject::connect(&watcher, SIGNAL(started()), waitting, SLOT(show()));
+	QObject::connect(&watcher, SIGNAL(finished()), waitting, SLOT(close()));
 }
 
 GcodeFunction::~GcodeFunction()
 {
 	delete gcode;
+	delete waitting;
 }
 
 void GcodeFunction::Execute()
@@ -41,17 +48,22 @@ void GcodeFunction::Execute()
 		QMessageBox::warning(nullptr, "Warning!", "Failed to open file");
 		return;
 	}
-	setting->add("Gcode文件路径", filename.toStdString());
+	QByteArray mstr = filename.toLocal8Bit();
+	string str = string(mstr);
+	setting->add("Gcode文件路径", str);
+	//使用QFuture的话会使得等待阻塞，改用信号与槽的方式来通知结果
+	//QFuture<bool> res = QtConcurrent::run(this, &GcodeFunction::ExecuteGcodeWriter);
+	//if (res.result())
+	//{
+	//	QMessageBox::warning(nullptr, "Success!", "Generate Gcode Done!");
+	//}
+	//else
+	//{
+	//	QMessageBox::warning(nullptr, "Error!", "Generate Gcode failed!");
+	//}
 
-	QFuture<bool> res = QtConcurrent::run(this, &GcodeFunction::ExecuteGcodeWriter);
-	if (res.result())
-	{
-		QMessageBox::warning(nullptr, "Success!", "Generate Gcode Done!");
-	}
-	else
-	{
-		QMessageBox::warning(nullptr, "Error!", "Generate Gcode failed!");
-	}
+	future = QtConcurrent::run(this, &GcodeFunction::ExecuteGcodeWriter);
+	watcher.setFuture(future);
 	setting->GcodeExecuteButtonDependency();
 }
 
@@ -65,12 +77,21 @@ void GcodeFunction::UpdateParameter(int index, double value)
 	BaseFunction::UpdateParameter(index, value);
 }
 
+//TODO:对错误情况进行判断，及时返回布尔
 bool GcodeFunction::ExecuteGcodeWriter()
 {
 	polyDataStorage = PolyDataStorage::GetInstance();
 	gcode = new GcodeWriter();
 	gcode->SetSettings(setting);
-	bool flag = gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
+	bool flag;
+	if (polyDataStorage->GetPlaneData().size() == 0)
+	{
+		flag = gcode->GenerateGcode(polyDataStorage->GetCurveData());
+	}
+	else
+	{
+		flag = gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
+	}
 
 	renderUpdate = true;
 	LOG("Generate Gcode File Completed...");

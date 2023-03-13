@@ -152,6 +152,11 @@ void MainWindow::Render(int tag)
 	renderWindow->Render();
 }
 
+int MainWindow::GetProgress()
+{
+	return ui->progressBar_main->value();
+}
+
 void MainWindow::newProjectSlot()
 {
 	MainWindow* other = new MainWindow(this);
@@ -542,6 +547,7 @@ void MainWindow::loadFile(QString filename)
 		{
 			QMessageBox::warning(this, "Warning!", "Failed to Open File! Only Support .stl / .obj / .pyl !");
 		}
+		ProgressBar(100);
 		setCurrentFile(filename);
 		//刷新算法标签页的按钮
 		this->mainTabWidget->Reset();

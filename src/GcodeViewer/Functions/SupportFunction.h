@@ -23,6 +23,8 @@ private:
 	void ExecutePlane();
 	//网格支撑结构
 	void ExecuteGrid();
+	//无支撑结构
+	void ExecuteNone();
 
 private:
 	SupportStructurePlane* plane;

@@ -13,8 +13,10 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 	this->layers->InitTraversal();
 	for (int i = 0; i < layers->GetNumberOfItems(); i++)
 	{
-		//计算边界
 		vtkPolyData* layer = layers->GetNextItem();
+		//合法性检查
+		if (!Verify(layer)) continue;
+		//计算边界
 		vtkSmartPointer<vtkPolyDataNormals> autoOriente = vtkSmartPointer<vtkPolyDataNormals>::New();
 		autoOriente->SetInputData(layer);
 		autoOriente->ComputePointNormalsOn();
@@ -224,6 +226,43 @@ vtkPolyData* PathPlanningFilter::SetPathModeToYaxis(vtkPolyData* layer)
 	//此处增加使用cutter来改变layer的拓扑结构
 	layer = u->ModifyVertices(layer, cutter->GetOutput());
 	return cutter->GetOutput();
+}
+
+bool PathPlanningFilter::Verify(vtkPolyData* layer)
+{
+	//检查数据是否为空
+	if (layer == nullptr)
+	{
+		LOG("the layer data is null");
+		return false;
+	}
+	//检查layer的面片数量或者顶点数量是否为0
+	if (layer->GetNumberOfPoints() == 0 || layer->GetNumberOfCells() == 0)
+	{
+		cout << "layer is missing points or cells" << endl;
+		return false;
+	}
+	//检查边界数量是否不等于1(无边界或者出现孔洞)
+	{
+		vtkNew<vtkFeatureEdges> feature;
+		feature->SetInputData(layer);
+		feature->SetBoundaryEdges(true);
+		feature->SetFeatureEdges(false);
+		feature->SetManifoldEdges(false);
+		feature->SetNonManifoldEdges(false);
+
+		vtkNew<vtkPolyDataConnectivityFilter> connectivity;
+		connectivity->SetInputConnection(feature->GetOutputPort());
+		connectivity->SetExtractionModeToAllRegions();
+		connectivity->Update();
+
+		if (connectivity->GetNumberOfExtractedRegions() != 1)
+		{
+			LOG("layer exist holes, please recover and fill holes");
+			return false;
+		}
+	}
+	return true;
 }
 
 vector<vector<pathNode>> PathPlanningFilter::GetPrintPaths()

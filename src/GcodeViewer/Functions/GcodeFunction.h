@@ -1,8 +1,10 @@
 #pragma once
 #include "BaseFunction.h"
 #include "GcodeWriter.h"
+#include <QFutureWatcher>
 #include <QFileDialog>
 #include <QMessageBox>
+#include "QWaitting.h"
 #include <QString>
 
 class GcodeFunction : public BaseFunction
@@ -19,5 +21,9 @@ private:
 	bool ExecuteGcodeWriter();
 
 private:
-	GcodeWriter* gcode;
+	GcodeWriter* gcode;					//gcodeÉú³ÉÆ÷
+
+	QFuture<bool> future;				
+	QFutureWatcher<bool> watcher;
+	QWaitting* waitting;
 };

@@ -91,10 +91,11 @@ void PathEditor::deleteSlot()
 	}
 	//提取框选的顶点id
 	vtkIdType selected = callback->GetSelectedPointId();
-	if (selected == -1)
+	if (selected == -1 || deletedPointIds.count(selected) > 0)
 	{
 		return;
 	}
+	deletedPointIds.insert(selected);
 	//提取顶点
 	curPath->BuildLinks();
 	vtkSmartPointer<vtkIdList> cellList = vtkSmartPointer<vtkIdList>::New();
@@ -144,10 +145,11 @@ void PathEditor::deleteOnlySlot()
 	}
 	//提取框选的顶点id
 	vtkIdType selected = callback->GetSelectedPointId();
-	if (selected == -1)
+	if (selected == -1 || deletedPointIds.count(selected) > 0)
 	{
 		return;
 	}
+	deletedPointIds.insert(selected);
 	//提取顶点
 	curPath->BuildLinks();
 	vtkSmartPointer<vtkIdList> cellList = vtkSmartPointer<vtkIdList>::New();

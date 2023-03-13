@@ -46,6 +46,8 @@ public:
 	* @param tag:控制标记 (0:vtkPolyData 1:vtkPolyDataCollection 2:vector<vtkPolyData>)
 	*/
 	void Render(int tag = 0);
+	//获取进度条数值
+	int GetProgress();
 
 signals:
 	void sendPolyData(vtkPolyData* polyData);

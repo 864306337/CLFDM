@@ -1,6 +1,8 @@
 #include "LayerEditor.h"
 #include "MainWindow.h"
 #include "PathEditor.h"
+#include <vtkFeatureEdges.h>
+#include <vtkPolyDataConnectivityFilter.h>
 
 
 LayerEditor::LayerEditor(QWidget* parent) : QDialog(parent)
@@ -28,6 +30,10 @@ LayerEditor::~LayerEditor()
 
 void LayerEditor::reject()
 {
+	if (!Verify())
+	{
+		return;
+	}
 	Complete();
 	QDialog::reject();
 }
@@ -271,6 +277,67 @@ void LayerEditor::Complete()
 	polyDataStorage->Add(append->GetOutput());
 	MainWindow* mw = qobject_cast<MainWindow*>(this->parentWidget());
 	mw->Render();
+}
+
+bool LayerEditor::Verify()
+{
+	bool isWrong = false;
+	QString text;
+	layers->InitTraversal();
+	for (int i = 0; i < layers->GetNumberOfItems(); i++)
+	{
+		vtkPolyData* layer = layers->GetNextItem();
+		//检查数据是否为空
+		if (layer == nullptr)
+		{
+			isWrong = true;
+			text = QString::fromLocal8Bit("存在切片为空，是否继续？");
+		}
+		//检查layer的面片数量或者顶点数量是否为0
+		else if (layer->GetNumberOfPoints() == 0 || layer->GetNumberOfCells() == 0)
+		{
+			isWrong = true;
+			text = QString::fromLocal8Bit("存在切片没有顶点或者三角面数据，是否继续？");
+		}
+		//检查边界数量是否不等于1(无边界或者出现孔洞)
+		else
+		{
+			vtkNew<vtkFeatureEdges> feature;
+			feature->SetInputData(layer);
+			feature->SetBoundaryEdges(true);
+			feature->SetFeatureEdges(false);
+			feature->SetManifoldEdges(false);
+			feature->SetNonManifoldEdges(false);
+
+			vtkNew<vtkPolyDataConnectivityFilter> connectivity;
+			connectivity->SetInputConnection(feature->GetOutputPort());
+			connectivity->SetExtractionModeToAllRegions();
+			connectivity->Update();
+
+			if (connectivity->GetNumberOfExtractedRegions() != 1)
+			{
+				isWrong = true;
+				text = QString::fromLocal8Bit("存在切片出现孔洞，可能会导致路径规划出错，是否继续？");
+			}
+		}
+	}
+	if (isWrong)
+	{
+		auto button = QMessageBox::warning(this, "Warning", text, QMessageBox::Yes, QMessageBox::No);
+		switch (button)
+		{
+		case QMessageBox::Yes:
+			return true;
+			break;
+		case QMessageBox::No:
+			return false;
+			break;
+		default:
+			return false;
+			break;
+		}
+	}
+	return true;
 }
 
 void LayerEditor::vtkHightLightCallback::Execute(vtkObject* caller, unsigned long, void*)

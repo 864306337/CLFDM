@@ -21,6 +21,11 @@ void ProgressBar(int val)
 	logger->Progressing(val);
 }
 
+int GetProgressValue()
+{
+	return mw->GetProgress();
+}
+
 void Logger::Logging(QString text)
 {
 	QObject::disconnect(this, SIGNAL(updateLog(QString)), mw, SLOT(updateLogSlot(QString)));

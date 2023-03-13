@@ -5,7 +5,6 @@
 #include "Window.h"
 #include "Actor.h"
 #include <QLabel>
-#include <QTextEdit>
 #include <QTextCodec>
 #include <QPushButton>
 #include <QFormLayout>
@@ -16,6 +15,7 @@
 #include <QMessageBox>
 #include <QTextStream>
 #include <QtConcurrent>
+#include <QPlainTextEdit>
 
 class QAnimationPlayer;
 class QGcodePathReader;
@@ -48,7 +48,7 @@ protected:
 
 private:
 	QLabel* description;				//描述标签
-	QTextEdit* gcodeText;				//文本信息
+	QPlainTextEdit* gcodeText;			//文本信息
 	QPushButton* openButton;			//打开按钮
 	QPushButton* saveButton;			//保存按钮
 	QPushButton* viewButton;			//视图按钮

@@ -41,7 +41,7 @@ void GcodeEditor::openSlot()
 	}
 	QTextStream gcodeInput(&f);
 	text = gcodeInput.readAll();
-	gcodeText->setText(text);
+	gcodeText->setPlainText(text);
 	f.close();
 }
 
@@ -129,7 +129,7 @@ void GcodeEditor::SetupUI()
 	//创建描述标签
 	description = new QLabel(coder->toUnicode("Gcode编辑器"));
 	//创建文本框
-	gcodeText = new QTextEdit();
+	gcodeText = new QPlainTextEdit();
 	gcodeText->setMinimumSize(500, 400);
 	//创建按钮
 	openButton = new QPushButton(coder->toUnicode("打开文件"));
