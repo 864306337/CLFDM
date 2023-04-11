@@ -1,5 +1,5 @@
 #include "SliceFilter.h"
-
+#include <ppl.h>
 #include "Logging.h"
 
 SliceFilter::SliceFilter()
@@ -148,16 +148,41 @@ void SliceFilter::Filter(vtkPolyData* input)
 	ProgressBar(80);
 	//-------------------------------切割偏置面------------------------------
 	//原模型对偏置面边缘切割
+	//*****并行处理偏置面切割***** TODO:因为用到Utility类，单例模式造成数据冲突，需要改正
+	//sliceLayers.resize(offsetLayers.size());
+	//concurrency::parallel_for(size_t(0), offsetLayers.size(), [&](size_t i) {
+	//	vtkPolyData* layer = offsetLayers[i];
+	//	Mesh mesh; //被切割对象为当前层
+	//	Mesh clipper;  //切割器为原模型
+	//	u->vtkPolyDataToSurfaceMesh(layer, mesh);
+	//	u->vtkPolyDataToSurfaceMesh(input, clipper);
+	//	try
+	//	{
+	//		u->Clip(mesh, clipper);
+	//		cout << "clip success" << endl;
+	//		u->FillHole(mesh, 10, 10);
+	//		vtkPolyData* s = u->SurfaceMeshToPolyData(mesh);
+	//		if (s->GetNumberOfPoints() > 0)
+	//			sliceLayers[i] = (s);
+	//	}
+	//	catch (exception e)
+	//	{
+	//		cout << "使用VTK进行切片" << endl;
+	//		vtkPolyData* s = this->ClipByUsingVTK(layer, input);
+	//		if (s->GetNumberOfPoints() > 0)
+	//			sliceLayers[i] = (s);
+	//	}
+	//	});
+	//*****串行处理偏置面切割*****
+	Mesh clipper;  //切割器为原模型
+	u->vtkPolyDataToSurfaceMesh(input, clipper);
+	u->RepairSelfIntersectionAndNomManifold(clipper);
 	for (size_t i = 0; i < offsetLayers.size(); i++)
 	{
 		vtkPolyData* layer = offsetLayers[i];
 
-
-
 		Mesh mesh; //被切割对象为当前层
-		Mesh clipper;  //切割器为原模型
 		u->vtkPolyDataToSurfaceMesh(layer, mesh);
-		u->vtkPolyDataToSurfaceMesh(input, clipper);
 		try
 		{
 			u->Clip(mesh, clipper);
@@ -254,6 +279,11 @@ vtkPolyDataCollection* SliceFilter::GetResultLayers()
 vtkPolyData* SliceFilter::GetResultLayersData()
 {
 	this->layers->InitTraversal();
+	cout << "切片层数：" << this->layers->GetNumberOfItems() << endl;
+	if (this->layers->GetNumberOfItems() <= 1)
+	{
+		return this->layers->GetNextItem();
+	}
 	vtkAppendPolyData* append = vtkAppendPolyData::New();
 	for (int i = 0; i < layers->GetNumberOfItems(); i++)
 	{

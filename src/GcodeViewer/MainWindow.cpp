@@ -91,7 +91,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 	// 显示永久消息
 	QLabel* labTitle = new QLabel;
-	labTitle->setText("JHL 3D Printing Team");
+	labTitle->setText(QString::fromLocal8Bit("季华实验室自由成型增材制造团队"));
 	ui->statusBar->addPermanentWidget(labTitle);
 	
 	// 显示临时消息

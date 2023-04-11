@@ -1,4 +1,5 @@
 #include "Utility.h"
+#include <vtkCleanPolyData.h>
 
 vtkIdTypeArray* Utility::SortPointsByCloestNeighbor(vtkPoints* input)
 {
@@ -540,15 +541,26 @@ vtkPolyData* Utility::ClipByUsingVTK(vtkPolyData* input, vtkPolyData* clipper)
 	clipFilter->GenerateClippedOutputOn();
 	clipFilter->Update();
 	vtkPolyData* ref;
-	double* center1 = clipFilter->GetClippedOutput()->GetBounds();
-	double* center2 = clipFilter->GetOutput()->GetBounds();
-	if(center1[5]<=center2[5])
+	vtkPolyData* a = clipFilter->GetClippedOutput();
+	vtkPolyData* b = clipFilter->GetOutput();
+	vtkNew<vtkCleanPolyData> CleanA;
+	CleanA->SetInputData(a);
+	CleanA->Update();
+	vtkNew<vtkCleanPolyData> CleanB;
+	CleanB->SetInputData(b);
+	CleanB->Update();
+	
+	double center_a[3], center_b[3];
+	CleanA->GetOutput()->GetCenter(center_a);
+	CleanB->GetOutput()->GetCenter(center_b);
+
+	if (center_a[2] < center_b[2])
 	{
-		ref = clipFilter->GetClippedOutput();
+		ref = a;
 	}
 	else
 	{
-		ref = clipFilter->GetOutput();
+		ref = b;
 	}
 	vtkFillHolesFilter* fill = vtkFillHolesFilter::New();
 	fill->SetInputData(ref);

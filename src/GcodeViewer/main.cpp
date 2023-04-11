@@ -14,12 +14,12 @@ int main(int argc, char** argv)
 	vtkOutputWindow::SetInstance(fileOutputWindow);
 
 	// Needed to ensure appropriate OpenGL context is created for VTK rendering.
-	QSurfaceFormat::setDefaultFormat(QVTKOpenGLNativeWidget::defaultFormat());  //这句是必须的
+	QSurfaceFormat::setDefaultFormat(QVTKOpenGLNativeWidget::defaultFormat()); 
 
 	QApplication app(argc, argv);
 
 	MainWindow w;
-	w.setWindowTitle("5Axis-CLFDM");
+	w.setWindowTitle("CLFDM");
 	w.show();
 	app.exec();
 	return EXIT_SUCCESS;

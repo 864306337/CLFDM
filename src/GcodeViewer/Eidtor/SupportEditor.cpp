@@ -94,11 +94,11 @@ void SupportEditor::SetupUI()
 {
 	QTextCodec* coder = QTextCodec::codecForName("GBK");
 	//设置界面
-	this->setMaximumSize(700, 700);
-	this->setMinimumSize(600, 600);
-	this->setBaseSize(600, 600);
+	this->setMaximumSize(600, 500);
+	this->setMinimumSize(600, 500);
+	this->setBaseSize(600, 500);
 	//创建描述标签
-	label = new QLabel(coder->toUnicode("支撑结构编辑"));
+	label = new QLabel(coder->toUnicode("支撑结构编辑(按R键切换 浏览模式 和 框选模式)"));
 	//初始化场景
 	SetupScene();
 	vtkwidget = new QVTKOpenGLNativeWidget();

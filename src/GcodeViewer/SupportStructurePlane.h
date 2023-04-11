@@ -16,8 +16,8 @@
 #include "Utility.h"
 #include "OffsetFilter.h"
 
-#define oriented_x 1
-#define oriented_y 0
+#define oriented_x 0
+#define oriented_y 1
 
 //生成面状支撑结构
 class SupportStructurePlane :
@@ -43,8 +43,8 @@ public:
     void SetGenerateBoundarySupport(bool flag = true);      
     //是否生成墙壁厚度(默认否):生成厚度才能用于第三方切片软件对支撑结构进行切片
     void SetGenerateSupportThickness(bool flag = false);    
-    //设置支撑结构朝向(默认1:沿X轴方向，0:沿Y轴方向)
-    void SetSupportOriented(int input = 1);
+    //设置支撑结构朝向(默认0:沿X轴方向，1:沿Y轴方向)
+    void SetSupportOriented(int input = 0);
     //设置参数
     void SetSettings(Settings* input);
    

@@ -1,5 +1,6 @@
 #include "GcodeWriter.h"
 #include "Logging.h"
+#include <ppl.h>
 
 GcodeWriter::GcodeWriter()
 {
@@ -25,6 +26,7 @@ bool GcodeWriter::GenerateGcode(Paths input)
 	this->GeneratePreProcess(gcoder);
 
 	//生成Gcode路径信息
+	//串行处理路径信息
 	for (int i = 0; i < paths.size(); i++)
 	{
 		double safepoint[3] = { 0,0,75 };
@@ -74,6 +76,20 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	}
 
 	//生成Gcode曲面路径信息
+	//并行处理路径信息
+	//concurrency::parallel_for(size_t(0), paths.size(), [&](int i) {
+	//	double safepoint[3] = { 0,0,75 };
+	//	gcoder << "G10" << endl;		//回抽
+	//	G1(gcoder, 4200, safepoint);
+	//	cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
+	//	string str = "Smooth the path of layer ";
+	//	str += to_string(i + 1);
+	//	LOG(QString::fromStdString(str));
+	//	this->GeneratePrintPathGcode(gcoder, paths[i]);
+	//	ProgressBar(double(i) / double(paths.size()) * 100);
+	//	});
+	
+	//串行处理路径信息
 	for (int i = 0; i < paths.size(); i++)
 	{
 		double safepoint[3] = { 0,0,75 };

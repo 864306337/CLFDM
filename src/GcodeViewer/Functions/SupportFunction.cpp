@@ -23,8 +23,8 @@ SupportFunction::SupportFunction()
 	AddParameter("墙壁宽度", 1, CLFDM::spinbox, 1, 4, 1);
 	AddParameter("是否生成边缘支撑", 1, CLFDM::checkbox, 0, 0, 0);
 	AddParameter("墙壁支撑方向", 0, CLFDM::combobox, 0, 0, 0);
-	AddPatern("Y轴方向", 0);
-	AddPatern("X轴方向", 1);
+	AddPatern("X轴方向", 0);
+	AddPatern("Y轴方向", 1);
 
 	SetIndex(GridSupport);
 	AddParameter("网格间隔", 2, CLFDM::spinbox, 1, 5, 0.1);
