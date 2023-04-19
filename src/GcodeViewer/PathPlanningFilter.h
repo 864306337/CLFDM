@@ -47,10 +47,14 @@ public:
     vector<vtkPolyData*> GetPathsPolyData();
     //设置路径规划模式
     void SetPathPatternMode(int mode);
+    //设置使用CGAL测地距离生成器(默认使用VTK)
+    void SetCGALMode(bool flag);
     //获取路径规划单个vtkPolyData结果
     vtkPolyData* GetOutputData() override;
     //输入设置
     void SetSettings(Settings* input);
+
+
 
 protected:
     /*
@@ -77,6 +81,8 @@ protected:
     * @return 合法性
     */
     bool Verify(vtkPolyData* layer);
+    //设置Remesh的目标边长
+    void SetRemeshParameter(double param);
     
     
 private:
@@ -94,14 +100,18 @@ private:
 
     bool isPathVisualize = false;
 
-    vector<vector<pathNode>> printPaths; //所有层的打印路径，层次:层——路径——路径点
+    vector<vector<pathNode>> printPaths;                //所有层的打印路径，层次:层——路径——路径点
     
-    vector<list<list<pathNode>>> linkedPaths; //所有层的链接路径，层次:层——路径集合——单条路径——路径点
+    vector<list<list<pathNode>>> linkedPaths;           //所有层的链接路径，层次:层——路径集合——单条路径——路径点
 
-    vector<vtkPolyData*> pathsPolyData; //所有层的路径polyData集合
+    vector<vtkPolyData*> pathsPolyData;                 //所有层的路径polyData集合
 
     double pathWidth = 0.4;
 
-    int patternMode = 0;	//路径规划模式
+    int patternMode = 0;	                            //路径规划模式
+
+    double remeshParameter = 1.0;                       //Remesh目标边长
+
+    bool cgalMode = false;                              //CGAL增强测地距离计算模式
 };
 

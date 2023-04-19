@@ -78,6 +78,8 @@ void PathEditor::Complete()
 		append->AddInputData(paths[i]);
 	}
 	append->Update();
+	//数据缓存应该退一个再进去
+	polyDataStorage->Undo();
 	polyDataStorage->Add(append->GetOutput());
 	MainWindow* mw = qobject_cast<MainWindow*>(this->parentWidget());
 	mw->Render();
@@ -112,6 +114,7 @@ void PathEditor::deleteSlot()
 		neiPoints.emplace(neiPointIds->GetId(1));
 		curPath->DeleteCell(cellId);
 	}
+	curPath->DeletePoint(selected);
 	curPath->RemoveDeletedCells();
 	curPath->Modified();
 	//根据邻居点新增连线
@@ -134,6 +137,10 @@ void PathEditor::deleteSlot()
 	vtkIdType newCellPoints[2] = { preId,nextId };
 	curPath->InsertNextCell(VTK_POLY_LINE, 2, newCellPoints);
 	curPath->Modified();
+	vtkCleanPolyData* clean = vtkCleanPolyData::New();
+	clean->SetInputData(curPath);
+	clean->Update();
+	curPath = clean->GetOutput();
 	renderWindow->Render();
 }
 
@@ -154,12 +161,20 @@ void PathEditor::deleteOnlySlot()
 	curPath->BuildLinks();
 	vtkSmartPointer<vtkIdList> cellList = vtkSmartPointer<vtkIdList>::New();
 	curPath->GetPointCells(selected, cellList);
+	//删除cell
 	for (int i = 0; i < cellList->GetNumberOfIds(); i++)
 	{
+	
 		curPath->DeleteCell(cellList->GetId(i));
 	}
+	//删除顶点
+	curPath->DeletePoint(selected);
 	curPath->RemoveDeletedCells();
 	curPath->Modified();
+	vtkCleanPolyData* clean = vtkCleanPolyData::New();
+	clean->SetInputData(curPath);
+	clean->Update();
+	curPath = clean->GetOutput();
 	renderWindow->Render();
 }
 

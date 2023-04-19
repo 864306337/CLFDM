@@ -19,7 +19,7 @@ GcodeFunction::GcodeFunction()
 	AddParameter("喷嘴风扇转速", 100, CLFDM::spinbox, 0, 100, 1);
 	AddParameter("平台风扇转速", 100, CLFDM::spinbox, 0, 100, 1);
 	AddParameter("平台温度", 50, CLFDM::spinbox, 20, 150, 1);
-	AddParameter("最大转角", 45, CLFDM::spinbox, 0, 60, 1);
+	AddParameter("最大转角", 30, CLFDM::spinbox, 0, 45, 1);
 	AddParameter("丝材直径", 1.75, CLFDM::spinbox, 1.0, 2.0, 0.01);
 	AddParameter("回抽长度", 0, CLFDM::spinbox, 0, 10, 1);
 	AddParameter("曲面打印速度", 2400, CLFDM::spinbox, 0, 4800, 10);

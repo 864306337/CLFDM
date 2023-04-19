@@ -274,6 +274,7 @@ void LayerEditor::Complete()
 		append->AddInputData(layers->GetNextItem());
 	}
 	append->Update();
+	polyDataStorage->Undo();
 	polyDataStorage->Add(append->GetOutput());
 	MainWindow* mw = qobject_cast<MainWindow*>(this->parentWidget());
 	mw->Render();

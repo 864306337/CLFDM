@@ -85,6 +85,7 @@ void SupportEditor::Complete()
 	polyDataStorage->SetSupportSlice(slice);
 	vtkSmartPointer<vtkPolyData> result = slicer->GetWholeSlicePolyData(
 		polyDataStorage->GetPolyDataVector(), setting->get <double>("Ö§³Åµæ¸ß"));
+	polyDataStorage->Undo();
 	polyDataStorage->Add(result);
 	MainWindow* mw = qobject_cast<MainWindow*>(this->parentWidget());
 	mw->Render();

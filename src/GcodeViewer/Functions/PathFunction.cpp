@@ -21,7 +21,9 @@ PathFunction::PathFunction()
 	AddParameter("是否Remesh", 1, CLFDM::checkbox);
 	AddParameter("是否Smooth", 1, CLFDM::checkbox);
 	AddParameter("是否Subdivision", 0, CLFDM::checkbox);
+	AddParameter("是否使用CGAL增强", 0, CLFDM::checkbox);
 	AddParameter("路径宽度", 0.4, CLFDM::spinbox, 0.2, 0.6, 0.1);
+	AddParameter("Remesh目标边长", 1.00, CLFDM::spinbox, 0.5, 2.5, 0.1);
 	AddParameter("路径样式", 0, CLFDM::combobox);
 	AddPatern("交替样式", 0);
 	AddPatern("边界样式", 1);

@@ -593,12 +593,12 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		A = math->DegreesFromRadians(A);
 		B = math->DegreesFromRadians(B);
 		//检查每一个顶点是否超出45度角，修正旋转角度
-		if (A < -45 || A>45 || B < -45 || B>45)
+		if (A < -platform_max_degree || A>platform_max_degree || B < -platform_max_degree || B>platform_max_degree)
 		{
 			double p[3] = { A ,B ,0 };
 			double o[3] = { 0,0,0 };
 			double length = sqrt(math->Distance2BetweenPoints(p, o));
-			double a = 45 / length;
+			double a = platform_max_degree / length;
 			double vec[3];
 			math->Subtract(p, o, vec);
 			math->MultiplyScalar(vec, a);

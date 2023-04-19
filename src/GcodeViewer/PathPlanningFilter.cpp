@@ -33,7 +33,7 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 		//计算测地距离场前先做Remesh
 #ifdef REMESH_BEFORE_PLANNER
 		if(this->isRemeshOn)
-			layer = u->RemeshByVCG(layer);
+			layer = u->RemeshByVCG(layer, remeshParameter);
 #endif // REMESH_BEFORE_PLANNER
 
 		//是否网格细化
@@ -97,6 +97,10 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 		//计算测地距离场
 		GeodeticFieldFilter geodetic;
 		geodetic.SetComputeModeToVTK();
+		if (this->cgalMode)
+		{
+			geodetic.SetComputeModeToCGAL();
+		}
 		geodetic.Filter(layer, reference);
 		//计算等值线
 		IsoContourFilter contour;
@@ -265,6 +269,11 @@ bool PathPlanningFilter::Verify(vtkPolyData* layer)
 	return true;
 }
 
+void PathPlanningFilter::SetRemeshParameter(double param)
+{
+	this->remeshParameter = param;
+}
+
 vector<vector<pathNode>> PathPlanningFilter::GetPrintPaths()
 {
 	return this->printPaths;
@@ -278,6 +287,11 @@ vector<vtkPolyData*> PathPlanningFilter::GetPathsPolyData()
 void PathPlanningFilter::SetPathPatternMode(int mode)
 {
 	this->patternMode = mode;
+}
+
+void PathPlanningFilter::SetCGALMode(bool flag)
+{
+	this->cgalMode = flag;
 }
 
 vtkPolyData* PathPlanningFilter::GetOutputData()
@@ -299,6 +313,8 @@ void PathPlanningFilter::SetSettings(Settings* input)
 	this->SetSubdivision(input->get<double>("是否Subdivision"));
 	this->SetPathWidth(input->get<double>("路径宽度"));
 	this->SetPathPatternMode(input->get<double>("路径样式"));
+	this->SetRemeshParameter(input->get<double>("Remesh目标边长"));
+	this->SetCGALMode(input->get<double>("是否使用CGAL增强"));
 }
 
 void PathPlanningFilter::SetRemeshOn(bool flag)
