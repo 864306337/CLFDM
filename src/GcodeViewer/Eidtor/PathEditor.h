@@ -57,6 +57,8 @@ private:
 	void SetupUI();
 	//初始化场景
 	void SetupScene();
+	//刷新打印路径点信息数据
+	void ReflashPrintPaths(vtkIdType pid);
 
 private:
 	QLabel* label;									//信息标签

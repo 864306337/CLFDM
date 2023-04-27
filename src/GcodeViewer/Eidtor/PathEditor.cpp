@@ -1,5 +1,6 @@
 #include "PathEditor.h"
 #include "MainWindow.h"
+#include <QDebug>
 
 PathEditor::PathEditor(QWidget* parent) : QDialog(parent)
 {
@@ -114,33 +115,34 @@ void PathEditor::deleteSlot()
 		neiPoints.emplace(neiPointIds->GetId(1));
 		curPath->DeleteCell(cellId);
 	}
+	//刷新数据
+	ReflashPrintPaths(selected);
 	curPath->DeletePoint(selected);
 	curPath->RemoveDeletedCells();
 	curPath->Modified();
 	//根据邻居点新增连线
 	neiPoints.erase(selected);
-	vtkIdType preId;
-	vtkIdType nextId;
-	int index = 0;
-	for (auto iter = neiPoints.begin(); iter != neiPoints.end(); iter++)
+	if (neiPoints.size() > 1)
 	{
-		if (index == 0)
+		vtkIdType preId;
+		vtkIdType nextId;
+		int index = 0;
+		for (auto iter = neiPoints.begin(); iter != neiPoints.end(); iter++)
 		{
-			preId = (*iter);
-			index++;
+			if (index == 0)
+			{
+				preId = (*iter);
+				index++;
+			}
+			else
+			{
+				nextId = (*iter);
+			}
 		}
-		else
-		{
-			nextId = (*iter);
-		}
+		vtkIdType newCellPoints[2] = { preId,nextId };
+		curPath->InsertNextCell(VTK_POLY_LINE, 2, newCellPoints);
+		curPath->Modified();
 	}
-	vtkIdType newCellPoints[2] = { preId,nextId };
-	curPath->InsertNextCell(VTK_POLY_LINE, 2, newCellPoints);
-	curPath->Modified();
-	vtkCleanPolyData* clean = vtkCleanPolyData::New();
-	clean->SetInputData(curPath);
-	clean->Update();
-	curPath = clean->GetOutput();
 	renderWindow->Render();
 }
 
@@ -164,17 +166,13 @@ void PathEditor::deleteOnlySlot()
 	//删除cell
 	for (int i = 0; i < cellList->GetNumberOfIds(); i++)
 	{
-	
 		curPath->DeleteCell(cellList->GetId(i));
 	}
 	//删除顶点
+	ReflashPrintPaths(selected);
 	curPath->DeletePoint(selected);
 	curPath->RemoveDeletedCells();
 	curPath->Modified();
-	vtkCleanPolyData* clean = vtkCleanPolyData::New();
-	clean->SetInputData(curPath);
-	clean->Update();
-	curPath = clean->GetOutput();
 	renderWindow->Render();
 }
 
@@ -290,6 +288,7 @@ void PathEditor::SetupScene()
 	{
 		Actor* actor = new Actor();
 		actor->SetInput(paths[i]);
+		actor->SetColor(0, 0, 1);
 		actors->AddItem(actor->GetActor());
 		renderer->AddActor(actor->GetActor());
 	}
@@ -304,6 +303,32 @@ void PathEditor::SetupScene()
 	callback->SetRenderer(renderer);
 	picker->AddObserver(vtkCommand::EndPickEvent, callback);
 	
+}
+
+void PathEditor::ReflashPrintPaths(vtkIdType pid)
+{
+	//取出当前层的路径信息
+	polyDataStorage = PolyDataStorage::GetInstance();
+	Path path = polyDataStorage->GetCurveData().at(curId);
+	//取出顶点坐标
+	double p[3];
+	curPath->GetPoint(pid, p);
+	//遍历路径点信息，找到相同坐标后剔除该顶点
+	for (auto iter = path.begin(); iter != path.end(); iter++)
+	{
+		//取出路径点坐标做比较
+		double* q = iter->corrdinate;
+		if (p[0] == q[0] && p[1] == q[1] && p[2] == q[2])
+		{
+			path.erase(iter);
+			qDebug() << "find path node and deleted";
+			break;
+		}
+	}
+	//更新数据
+	Paths paths = polyDataStorage->GetCurveData();
+	paths[curId] = path;
+	polyDataStorage->SetCurveData(paths);
 }
 
 void PathEditor::vtkHightLightCallback::Execute(vtkObject* caller, unsigned long, void*)

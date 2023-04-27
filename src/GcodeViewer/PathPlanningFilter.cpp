@@ -95,24 +95,26 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 		}
 		
 		//计算测地距离场
-		GeodeticFieldFilter geodetic;
-		geodetic.SetComputeModeToVTK();
+		GeodeticFieldFilter* geodetic = new GeodeticFieldFilter();
+		geodetic->SetComputeModeToVTK();
 		if (this->cgalMode)
 		{
-			geodetic.SetComputeModeToCGAL();
+			geodetic->SetComputeModeToCGAL();
 		}
-		geodetic.Filter(layer, reference);
+		geodetic->Filter(layer, reference);
+	
 		//计算等值线
 		IsoContourFilter contour;
 		contour.SetDiameter(this->pathWidth);
-		contour.Filter(geodetic.GetOutputData(), geodetic.getGeodeticField());
+		contour.Filter(geodetic->GetOutputData(), geodetic->getGeodeticField());
 
 		paths->AddItem(contour.GetEdgeActor());
 		cout << "完成一层路径规划" << endl;
 
 		//开始按序存储路径节点
-		GeneratePathFilter gpath;
-		gpath.isVisualizeThePath(this->isPathVisualize);
+		GeneratePathFilter* gpath = new GeneratePathFilter();
+		gpath->SetDiameter(this->pathWidth);
+		gpath->isVisualizeThePath(this->isPathVisualize);
 		//B:根据不同的路径模式执行路径连接（需要与上面的A保持一致性）
 		switch (patternMode)
 		{
@@ -120,29 +122,50 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 			{
 				if (i != layers->GetNumberOfItems() - 1)  //注意这里的-1,运行只到次顶层
 				{
+					cout << "处理第" << i + 1 << "层" << endl;
 					int mode = i % 3;
 					switch (mode)
 					{
-					case 0: this->pathsPolyData.push_back(gpath.GenerateLinkedPath(contour, 1));  break;
-					case 1: this->pathsPolyData.push_back(gpath.GenerateLinkedPath(contour, 1));  break;
-					case 2: this->pathsPolyData.push_back(gpath.GenerateLinkedPath(contour, 0));  break;
-					default:break;
+					case 0:
+						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::YAxis);
+						this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());  break;
+					case 1:
+						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::XAxis);
+						this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());  break;
+					case 2:
+						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::Boundary);
+						this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());  break;
+					default:
+						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::Boundary);
+						this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());  break;
 					}
 				}
 				else if (i == layers->GetNumberOfItems() - 1)
 				{
-					this->pathsPolyData.push_back(gpath.GenerateLinkedPath(contour, 0));
+					gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::Boundary);
+					this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());
 				}
 				break;
 			}
 			case BOUNDARY_PATTERN:
 			{
-				this->pathsPolyData.push_back(gpath.GenerateLinkedPath(contour, 0));
+				gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::Boundary);
+				this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());
 				break;
 			}
 			case AXIES_PATTERN:
 			{
-				this->pathsPolyData.push_back(gpath.GenerateLinkedPath(contour, 1));
+				//实现X轴和Y轴方向的交替
+				if (i % 2 == 0)
+				{
+					gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::YAxis);
+					this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());
+				}
+				else if (i % 2 == 1)
+				{
+					gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::XAxis);
+					this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());
+				}
 				break;
 			}
 			default:
@@ -151,8 +174,7 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 		
 		cout << "完成该层路径处理" << endl;
 		//按顺序存储该层信息
-		this->printPaths.push_back(gpath.GetPrintPath());
-		this->linkedPaths.push_back(gpath.GetLinkedPaths());
+		this->printPaths.push_back(gpath->GetPrintPath());
 		string str = "Progressing layer ";
 		str += to_string(i + 1);
 		LOG(QString::fromStdString(str));
@@ -192,9 +214,9 @@ vtkPolyData* PathPlanningFilter::SetPathModeToXaxis(vtkPolyData* layer)
 {
 	vtkPolyData* tmp = layer;
 	//平面的起点
-	double *center = tmp->GetCenter();
+	double center[3] = { 0,0,0 };
 	//法向量中心点向X轴方向
-	double normal[3] = { 0,center[1],0 };
+	double normal[3] = { 0,1,0 };
 	//创建切割平面
 	vtkNew<vtkPlane> plane;
 	plane->SetOrigin(center);
@@ -214,9 +236,9 @@ vtkPolyData* PathPlanningFilter::SetPathModeToYaxis(vtkPolyData* layer)
 {
 	vtkPolyData* tmp = layer;
 	//平面的起点
-	double* center = tmp->GetCenter();
+	double center[3] = { 0,0,0 };
 	//法向量为中心点向Y轴方向
-	double normal[3] = { center[0],0,0 };
+	double normal[3] = { 1,0,0 };
 	//创建切割平面
 	vtkNew<vtkPlane> plane;
 	plane->SetOrigin(center);
@@ -337,3 +359,142 @@ void PathPlanningFilter::SetPathWidth(double width)
 	this->pathWidth = width;
 }
 
+vtkPoints* PathPlanningFilter::GetBoundarySourcePoints(vtkPolyData* layer)
+{
+	Mesh mesh;
+	u->vtkPolyDataToSurfaceMesh(layer, mesh);
+
+	set<vertex_descriptor> vertices_intersection;
+
+	for (halfedge_descriptor hd : mesh.halfedges())
+	{
+		if (mesh.is_border(hd))
+		{
+			vertices_intersection.insert(mesh.source(hd));
+		}
+	}
+
+	layer = u->SurfaceMeshToPolyData(mesh);
+	vtkPoints* points = vtkPoints::New();
+	for (auto iter = vertices_intersection.begin(); iter != vertices_intersection.end(); iter++)
+	{
+		Point_3 point = mesh.point(*iter);
+		double p[3];
+		p[0] = point.x();
+		p[1] = point.y();
+		p[2] = point.z();
+		points->InsertNextPoint(p);
+	}
+	return points;
+}
+
+vtkPoints* PathPlanningFilter::GetXAxisSourcePoints(vtkPolyData* layer)
+{
+	Mesh mesh;
+	u->vtkPolyDataToSurfaceMesh(layer, mesh);
+
+	double* bounds = layer->GetBounds();
+	vtkNew<vtkPlaneSource> plane;
+	plane->SetOrigin(-75, 0, 0);
+	plane->SetPoint1(75, 0, 0);
+	plane->SetPoint2(-75, 0, 100);
+	plane->Update();
+	vtkPolyData* planedata = u->RemeshByVCG(plane->GetOutput());
+	Mesh refine_plane;
+	u->vtkPolyDataToSurfaceMesh(planedata, refine_plane);
+	//交线计算
+	auto edge_map = mesh.add_property_map<edge_descriptor, bool>
+		("e:state", false).first;
+	PMP::corefine(mesh,
+		refine_plane,
+		PMP::parameters::edge_is_constrained_map(edge_map));
+	set<vertex_descriptor> vertices_intersection;
+
+	for (auto edge : mesh.edges())
+	{
+		if (edge_map[edge])
+		{
+			vertices_intersection.insert(mesh.vertex(edge, 0));
+			vertices_intersection.insert(mesh.vertex(edge, 1));
+		}
+	}
+
+	layer = u->SurfaceMeshToPolyData(mesh);
+	vtkPoints* points = vtkPoints::New();
+	for (auto iter = vertices_intersection.begin(); iter != vertices_intersection.end(); iter++)
+	{
+		Point_3 point = mesh.point(*iter);
+		double p[3];
+		p[0] = point.x();
+		p[1] = point.y();
+		p[2] = point.z();
+		points->InsertNextPoint(p);
+	}
+	return points;
+}
+
+vtkPoints* PathPlanningFilter::GetYAxieSourcePoints(vtkPolyData* layer)
+{
+	Mesh mesh;
+	u->vtkPolyDataToSurfaceMesh(layer, mesh);
+
+	double* bounds = layer->GetBounds();
+	vtkNew<vtkPlaneSource> plane;
+	plane->SetOrigin(0, -75, 0);
+	plane->SetPoint1(0, 75, 0);
+	plane->SetPoint2(0, -75, 100);
+	plane->Update();
+	vtkPolyData* planedata = u->RemeshByVCG(plane->GetOutput());
+	Mesh refine_plane;
+	u->vtkPolyDataToSurfaceMesh(planedata, refine_plane);
+	//交线计算
+	auto edge_map = mesh.add_property_map<edge_descriptor, bool>
+		("e:state", false).first;
+	PMP::corefine(mesh,
+		refine_plane,
+		PMP::parameters::edge_is_constrained_map(edge_map));
+	set<vertex_descriptor> vertices_intersection;
+
+	for (auto edge : mesh.edges())
+	{
+		if (edge_map[edge])
+		{
+			vertices_intersection.insert(mesh.vertex(edge, 0));
+			vertices_intersection.insert(mesh.vertex(edge, 1));
+		}
+	}
+
+	layer = u->SurfaceMeshToPolyData(mesh);
+	vtkPoints* points = vtkPoints::New();
+	for (auto iter = vertices_intersection.begin(); iter != vertices_intersection.end(); iter++)
+	{
+		Point_3 point = mesh.point(*iter);
+		double p[3];
+		p[0] = point.x();
+		p[1] = point.y();
+		p[2] = point.z();
+		points->InsertNextPoint(p);
+	}
+	return points;
+}
+
+vtkPoints* PathPlanningFilter::GetGeodesicSourcePoints(vtkPolyData* layer, PathType type)
+{
+	vtkPoints* result;
+	switch (type)
+	{
+	case PathType::Boundary:
+		result = GetBoundarySourcePoints(layer);
+		break;
+	case PathType::XAxis:
+		result = GetXAxisSourcePoints(layer);
+		break;
+	case PathType::YAxis:
+		result = GetYAxieSourcePoints(layer);
+		break;
+	default:
+		result = GetBoundarySourcePoints(layer);
+		break;
+	}
+	return result;
+}

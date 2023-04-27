@@ -98,6 +98,13 @@ void Actor::SetWireFrame()
 	this->actor->GetProperty()->SetRepresentationToWireframe();
 }
 
+void Actor::SetColor(double r, double g, double b)
+{
+	color[0] = r;
+	color[1] = g;
+	color[2] = b;
+}
+
 vtkActor* Actor::GetActor()
 {
 	actor->SetMapper(mapper);
@@ -107,7 +114,7 @@ vtkActor* Actor::GetActor()
 		actor->GetProperty()->SetColor(math->Random(), math->Random(), math->Random());
 	}
 	else
-		actor->GetProperty()->SetColor(1, 1, 1);
+		actor->GetProperty()->SetColor(color);
 	return actor;
 }
 

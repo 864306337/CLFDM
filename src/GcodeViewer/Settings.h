@@ -224,7 +224,7 @@ private:
     //平台风扇功率
     double platform_fanspeed = 255;
     //支撑结构垫高高度
-    double support_step = 2;
+    double support_step = 0;
     //功能页面使能标记
     bool enableSlicer = false;
     bool enablePlanner = false;

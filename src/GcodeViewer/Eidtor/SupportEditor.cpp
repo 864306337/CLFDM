@@ -76,13 +76,18 @@ void SupportEditor::resliceSlot()
 	slicer->SetSettings(setting);
 	slicer->Filter(support);
 	slice = slicer->GetOutputData();
+	
+	
 	viewSliceSlot();
 }
 
 void SupportEditor::Complete()
 {
+	//更新支撑结构模型和切片模型
 	polyDataStorage->SetSupportStructure(support);
 	polyDataStorage->SetSupportSlice(slice);
+	//更新平面切片路径点信息数据
+	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
 	vtkSmartPointer<vtkPolyData> result = slicer->GetWholeSlicePolyData(
 		polyDataStorage->GetPolyDataVector(), setting->get <double>("支撑垫高"));
 	polyDataStorage->Undo();

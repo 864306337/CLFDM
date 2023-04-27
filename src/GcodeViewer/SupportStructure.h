@@ -31,6 +31,6 @@ protected:
 
 	vtkPolyData* supportStructure;
 
-	double step = 2;
+	double step = 0;
 };
 

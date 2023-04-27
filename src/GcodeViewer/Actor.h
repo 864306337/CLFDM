@@ -27,6 +27,7 @@ public:
 
 	void SetRandomColorOn();
 	void SetWireFrame();
+	void SetColor(double r, double g, double b);
 
 	vtkActor* GetActor();
 
@@ -40,5 +41,6 @@ private:
 	vtkActor* actor;
 
 	bool randomColor;
+	double color[3] = { 1,1,1 };
 };
 

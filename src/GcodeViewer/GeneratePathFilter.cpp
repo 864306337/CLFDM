@@ -1,9 +1,13 @@
 #include "GeneratePathFilter.h"
-
+#include <vtkCleanPolyData.h>
+#include <vtkPolyDataConnectivityFilter.h>
+#include "Window.h"
+#include <algorithm>
 
 
 GeneratePathFilter::GeneratePathFilter()
 {
+	printPoints = vtkSmartPointer<vtkPoints>::New();
 }
 
 void GeneratePathFilter::Filter(IsoContourFilter input)
@@ -72,6 +76,67 @@ void GeneratePathFilter::Filter(IsoContourFilter input)
 	this->pathCollection = paths;
 }
 
+bool GeneratePathFilter::GenerateConnectedPath(vtkPolyData* path, vtkPolyData* layer, PathType type)
+{
+	//============================数据准备==============================
+	//数据获取
+	cout << "数据准备" << endl;
+	pathData = path;
+	layerData = layer;
+	currentType = type;
+	layerData->BuildCells();
+	layerData->BuildLinks();
+	//测地距离场及范围
+	geodesicField = layerData->GetPointData()->GetArray("FMMDist");
+	range = geodesicField->GetRange();
+	//========================提取路径信息==============================
+	cout << "提取路径信息" << endl;
+	cout << pathData->GetNumberOfPoints() << endl;
+	cout << range[0] << " " << range[1] << endl;
+	ExtractSubPath();
+	
+	//========================路径处理策略==============================
+	cout << "处理路径" << endl;
+	switch (type)
+	{
+	case Boundary:
+		ProcessBoundaryPathType();
+		break;
+	case XAxis:
+		ProcessXAxisPathType();
+		break;
+	case YAxis:
+		ProcessYAxisPathType();
+		break;
+	default:
+		ProcessBoundaryPathType();
+		break;
+	}
+	//===========================连接子路径================================
+	cout << "连接子路径" << endl;
+	ConnectPathData(0);
+	//========================处理打印路径数据结构=========================
+	//处理路径数据结构
+	cout << "处理路径数据结构" << endl;
+	ProcessPrintPathData();
+
+	//为pathNodes的所有路径顶点做法向量插值计算
+	cout << "法向量插值" << endl;
+	InterpolateNormal();
+
+	//将路径数据结构存入结果
+	for (auto iter = pathNodes.begin(); iter != pathNodes.end(); iter++)
+	{
+		for (auto i = iter->begin(); i != iter->end(); i++)
+		{
+			printpath.push_back(*i);
+		}
+	}
+
+	return true;
+}
+
+
 //TODO:修复轴向顶点被略掉的问题
 vtkPolyData* GeneratePathFilter::GenerateLinkedPath(IsoContourFilter input, int mode)
 {
@@ -111,6 +176,7 @@ vtkPolyData* GeneratePathFilter::GenerateLinkedPath(IsoContourFilter input, int 
 		threshold->SetInputData(contourEdge);
 		threshold->Update();
 		//存入法向量进入路径顶点中
+		//TODO:更改法向量计算方式
 		vtkDataArray* normalArray = normals->GetOutput()->GetPointData()->GetNormals();
 		vtkDoubleArray* singlePathNormal = vtkDoubleArray::New();
 		singlePathNormal->SetNumberOfComponents(3);
@@ -132,14 +198,14 @@ vtkPolyData* GeneratePathFilter::GenerateLinkedPath(IsoContourFilter input, int 
 				n[2] = 1;
 			}
 			//singlePathNormal->InsertTuple(i, n);
-			//修正法向量
-			double angle = math->AngleBetweenVectors(n, z);
-			angle = (angle / math->Pi()) * 180;
-			if (-45 < angle || angle > 45)
-			{
-				math->Add(n, z, n);
-				math->Normalize(n);
-			}
+			//修正法向量(留到了平滑路径步骤中修正法向量)
+			//double angle = math->AngleBetweenVectors(n, z);
+			//angle = (angle / math->Pi()) * 180;
+			//if (-45 < angle || angle > 45)
+			//{
+			//	math->Add(n, z, n);
+			//	math->Normalize(n);
+			//}
 
 			singlePathNormal->InsertNextTuple3(n[0], n[1], n[2]);
 		}
@@ -469,6 +535,11 @@ vtkPolyData* GeneratePathFilter::GenerateLinkedPath(IsoContourFilter input, int 
 	return output;
 }
 
+void GeneratePathFilter::SetDiameter(double input)
+{
+	this->diameter = input;
+}
+
 vtkPolyData* GeneratePathFilter::GeneratePolyFromLinkedPath(list<list<pathNode>> input, int mode)
 {
 	this->linkedPaths = input;
@@ -481,6 +552,16 @@ double GeneratePathFilter::GetDiameter()
 	return this->diameter;
 }
 
+void GeneratePathFilter::SetPathType(PathType type)
+{
+	this->currentType = type;
+}
+
+PathType GeneratePathFilter::GetPathType()
+{
+	return currentType;
+}
+
 vtkPolyDataCollection* GeneratePathFilter::GetPaths()
 {
 	return this->pathCollection;
@@ -488,45 +569,85 @@ vtkPolyDataCollection* GeneratePathFilter::GetPaths()
 
 void GeneratePathFilter::PrintLinkedPath()
 {
-	cout << "单条路径的数量: " << this->linkedPaths.size() << endl;
-	int i = 1;
-	for (auto iter = linkedPaths.cbegin(); iter != linkedPaths.cend(); iter++)
+	if (pathNodes.size())
 	{
-		cout << "第" << i++ << "条路径的顶点信息： " << endl;
-		cout << "路径点数：" << (*iter).size() << endl;
-		for (auto p = (*iter).cbegin(); p != (*iter).cend(); p++)
+		cout << "单条路径的数量: " << pathNodes.size() << endl;
+		int i = 1;
+		for (auto iter = pathNodes.cbegin(); iter != pathNodes.cend(); iter++)
 		{
-			if (p == (*iter).begin())
-			{
-				cout << "路径值： " << (*p).scalar << endl;
-			}
-			//cout << "顶点id: " << (*p).id << endl;
+			cout << "第" << i++ << "条路径的顶点信息： " << endl;
+			cout << "路径点数：" << (*iter).size() << endl;
 		}
 	}
+	else
+	{
+		cout << "单条路径的数量: " << this->linkedPaths.size() << endl;
+		int i = 1;
+		for (auto iter = linkedPaths.cbegin(); iter != linkedPaths.cend(); iter++)
+		{
+			cout << "第" << i++ << "条路径的顶点信息： " << endl;
+			cout << "路径点数：" << (*iter).size() << endl;
+			for (auto p = (*iter).cbegin(); p != (*iter).cend(); p++)
+			{
+				if (p == (*iter).begin())
+				{
+					cout << "路径值： " << (*p).scalar << endl;
+				}
+				//cout << "顶点id: " << (*p).id << endl;
+			}
+		}
+	}
+
 }
 
 void GeneratePathFilter::PrintLinkedPath(int lines)
 {
-	cout << "单条路径的数量: " << this->linkedPaths.size() << endl;
-	int i = 1;
-	for (auto iter = linkedPaths.cbegin(); iter != linkedPaths.cend(); iter++)
+	if (pathNodes.size())
 	{
-		cout << "第"<<i++<<"条路径的顶点信息： " << endl;
-		for (auto p = (*iter).cbegin(); p != (*iter).cend(); p++)
+		cout << "单条路径的数量: " << pathNodes.size() << endl;
+		int i = 1;
+		for (auto iter = pathNodes.cbegin(); iter != pathNodes.cend(); iter++)
 		{
-			if (p == (*iter).begin())
-			{
-				cout << "路径值： " << (*p).scalar << endl;
-			}
-			cout << "顶点id: " << (*p).id << endl;
+			cout << "第" << i++ << "条路径的顶点信息： " << endl;
+			cout << "路径点数：" << (*iter).size() << endl;
+			if (i > lines)
+				break;
 		}
-		if (i > lines)
-			break;
+
+	}
+	else
+	{
+		cout << "单条路径的数量: " << this->linkedPaths.size() << endl;
+		int i = 1;
+		for (auto iter = linkedPaths.cbegin(); iter != linkedPaths.cend(); iter++)
+		{
+			cout << "第" << i++ << "条路径的顶点信息： " << endl;
+			cout << "路径点数：" << (*iter).size() << endl;
+			for (auto p = (*iter).cbegin(); p != (*iter).cend(); p++)
+			{
+				if (p == (*iter).begin())
+				{
+					cout << "路径值： " << (*p).scalar << endl;
+				}
+				if (i > lines)
+					break;
+			}
+		}
 	}
 }
 
 list<list<pathNode>> GeneratePathFilter::GetLinkedPaths()
 {
+	//将pathNodes的内容存入到linkedPaths中
+	if (pathNodes.size())
+	{
+		linkedPaths.erase(linkedPaths.begin(), linkedPaths.end());
+		for (auto iter = pathNodes.begin(); iter != pathNodes.end(); iter++)
+		{
+			list<pathNode> l(iter->begin(), iter->end());
+			linkedPaths.push_back(l);
+		}
+	}
 	return this->linkedPaths;
 }
 
@@ -542,7 +663,7 @@ void GeneratePathFilter::isVisualizeThePath(bool flag)
 
 double* GeneratePathFilter::GetContourRange()
 {
-	return this->contour.GetRange();
+	return range;
 }
 
 int GeneratePathFilter::GetNeibourPointId(vtkIdType& pid, vtkIdType& cid, vtkPolyData* data)
@@ -1259,8 +1380,547 @@ void GeneratePathFilter::ResampleLinkedPaths()
 
 }
 
+void GeneratePathFilter::InterpolateNormal()
+{
+	//计算曲面法向量
+	vtkPolyDataNormals* normalFilter = vtkPolyDataNormals::New();
+	normalFilter->SetInputData(layerData);
+	normalFilter->ComputeCellNormalsOn();
+	normalFilter->ComputePointNormalsOn();
+	normalFilter->SetAutoOrientNormals(true);
+	normalFilter->Update();
+	layerData = normalFilter->GetOutput();
+	normals = layerData->GetPointData()->GetNormals();
+	cell_normals = layerData->GetCellData()->GetNormals();
+	//初始化定位器
+	vtkNew<vtkCellLocator> cellLocator;
+	cellLocator->SetDataSet(layerData);
+	cellLocator->BuildLocator();
+	vtkNew<vtkKdTreePointLocator> pointLocator;
+	pointLocator->SetDataSet(layerData);
+	pointLocator->BuildLocator();
+	//遍历打印路径顶点
+	for (auto iter = pathNodes.begin(); iter != pathNodes.end(); iter++)
+	{
+		for (auto i = iter->begin(); i != iter->end(); i++)
+		{
+			auto p = i->corrdinate;
+			//找出最近顶点的周围Cell做法向量插值
+			vtkIdType clost_pid = pointLocator->FindClosestPoint(p);
+			double clost_p[3];
+			layerData->GetPoint(clost_pid, clost_p);
+			vtkIdType cid = cellLocator->FindCell(clost_p);
+			//找不到相应的cell
+			if (cid == -1)
+			{
+				cout << "找不到相应cell" << endl;
+				double* normal = normals->GetTuple3(clost_pid);
+				i->normal[0] = normal[0];
+				i->normal[1] = normal[1];
+				i->normal[2] = normal[2];
+				continue;
+			}
+			vtkNew<vtkIdList> pids;
+			layerData->GetCellPoints(cid, pids);
+			vtkNew<vtkIdList> neicids;
+			layerData->GetCellNeighbors(cid, pids, neicids);
+			double* normal = cell_normals->GetTuple3(cid);
+			for (int j = 0; j < neicids->GetNumberOfIds(); j++)
+			{
+				vtkIdType neicid = neicids->GetId(j);
+				double* neinormal = cell_normals->GetTuple3(neicid);
+				vtkMath::Add(normal, neinormal, normal);
+			}
+			vtkMath::MultiplyScalar(normal, 1 / (neicids->GetNumberOfIds() + 1));
+			i->normal[0] = normal[0];
+			i->normal[1] = normal[1];
+			i->normal[2] = normal[2];
+		}
+	}
+	return;
+}
+
+bool GeneratePathFilter::ExtractSubPath()
+{
+	double value = range[0] + diameter / 2;
+	while (value < range[1])
+	{
+		//提取路径
+		vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
+		threshold->SetAllScalars(true);
+		threshold->SetLowerThreshold(value);
+		threshold->SetUpperThreshold(value);
+		threshold->SetInputArrayToProcess(0, 0, 0,
+			vtkDataObject::FIELD_ASSOCIATION_POINTS_THEN_CELLS,
+			vtkDataSetAttributes::SCALARS);
+		threshold->SetInputData(pathData);
+		//包装为PolyData
+		vtkSmartPointer<vtkDataSetSurfaceFilter> singlePath = vtkSmartPointer<vtkDataSetSurfaceFilter>::New();
+		singlePath->SetInputConnection(threshold->GetOutputPort());
+		singlePath->Update();
+		originPathData[value] = singlePath->GetOutput();
+		//步进
+		value += diameter;
+	}
+
+	return true;
+}
+
+bool GeneratePathFilter::ProcessBoundaryPathType()
+{
+	double value = range[0] + diameter / 2;
+	//1.遍历所有路径
+	while (value < range[1])
+	{
+		//2.判断连通区域数量
+		vtkSmartPointer<vtkPolyDataConnectivityFilter> connectivityFilter = vtkSmartPointer<vtkPolyDataConnectivityFilter>::New();
+		connectivityFilter->SetInputData(originPathData[value]);
+		connectivityFilter->SetExtractionModeToAllRegions();
+		connectivityFilter->Update();
+		//TODO:处理多连通情况
+		if (connectivityFilter->GetNumberOfExtractedRegions() > 1)
+		{
+			connectivityFilter->SetExtractionModeToLargestRegion();
+			connectivityFilter->Update();
+		}
+		//3.取出连通区域（清除无连接的顶点）
+		vtkSmartPointer<vtkCleanPolyData> cleanFilter = vtkSmartPointer<vtkCleanPolyData>::New();
+		cleanFilter->SetInputData(connectivityFilter->GetOutput());
+		cleanFilter->Update();
+		//4.存入排序路径数据中
+		sortedPathData.push_back(cleanFilter->GetOutput());
+		//步进
+		value += diameter;
+	}
+	return true;
+}
+
+bool GeneratePathFilter::ProcessXAxisPathType()
+{
+	double value = range[0] + diameter / 2;
+	double center[3] = { 0,0,0 };
+	//1.遍历所有路径
+	while (value < range[1])
+	{
+		//2.判断连通区域数量（几乎都是不止一条，部分是两条）
+		vtkSmartPointer<vtkPolyDataConnectivityFilter> connectivityFilter = vtkSmartPointer<vtkPolyDataConnectivityFilter>::New();
+		connectivityFilter->SetInputData(originPathData[value]);
+		connectivityFilter->SetExtractionModeToAllRegions();
+		connectivityFilter->Update();
+		//3.选出每个连通路径,判断路径在哪一侧，给与赋值
+		int num = connectivityFilter->GetNumberOfExtractedRegions();
+		//设置正负标志位，若标志位为true，表示要合并路径
+		bool positive = false, nagetive = false;
+		for (int i = 0; i < num; i++)
+		{
+			//选出指定路径
+			vtkSmartPointer<vtkPolyDataConnectivityFilter> specifiedRegion = vtkSmartPointer<vtkPolyDataConnectivityFilter>::New();
+			specifiedRegion->SetInputConnection(connectivityFilter->GetOutputPort());
+			specifiedRegion->SetExtractionModeToSpecifiedRegions();
+			specifiedRegion->AddSpecifiedRegion(i);
+			vtkSmartPointer<vtkCleanPolyData> clean = vtkSmartPointer<vtkCleanPolyData>::New();
+			clean->SetInputConnection(specifiedRegion->GetOutputPort());
+			clean->Update();
+			//跳过过短路径
+			//if (clean->GetOutput()->GetNumberOfPoints() <= 5)
+			//	continue;
+			vtkSmartPointer<vtkPolyData> subPath = clean->GetOutput();
+			double* subCenter = subPath->GetCenter();
+			//当前路径在0值下方
+			if (subCenter[1] < center[1])
+			{
+				if (nagetive)	//该负侧路径位置已经被占用，需要合并替换
+				{
+					sortedPathData[0] = CombinePathData(sortedPathData.front(), subPath);
+				}
+				else
+				{
+					sortedPathData.emplace(sortedPathData.begin(), subPath);
+					nagetive = true;
+				}
+			}
+			else
+			{
+				if (positive)	//该正侧路径位置已经被占用，需要合并替换
+				{
+					sortedPathData[sortedPathData.size() - 1] = CombinePathData(sortedPathData.back(), subPath);
+				}
+				else
+				{
+					sortedPathData.push_back(subPath);
+					positive = true;
+				}
+			}
+		}
+		//步进
+		value += diameter;
+	}
+	return true;
+}
+
+bool GeneratePathFilter::ProcessYAxisPathType()
+{
+	double value = range[0] + diameter / 2;
+	double center[3] = { 0,0,0 };
+	//1.遍历所有路径
+	while (value < range[1])
+	{
+		//2.判断连通区域数量（几乎都是不止一条，部分是两条）
+		vtkSmartPointer<vtkPolyDataConnectivityFilter> connectivityFilter = vtkSmartPointer<vtkPolyDataConnectivityFilter>::New();
+		connectivityFilter->SetInputData(originPathData[value]);
+		connectivityFilter->SetExtractionModeToAllRegions();
+		connectivityFilter->Update();
+		//3.选出每个连通路径,判断路径在哪一侧，给与赋值
+		int num = connectivityFilter->GetNumberOfExtractedRegions();
+		//设置正负标志位，若标志位为true，表示要合并路径
+		bool positive = false, nagetive = false;
+		for (int i = 0; i < num; i++)
+		{
+			//选出指定路径
+			vtkSmartPointer<vtkPolyDataConnectivityFilter> specifiedRegion = vtkSmartPointer<vtkPolyDataConnectivityFilter>::New();
+			specifiedRegion->SetInputConnection(connectivityFilter->GetOutputPort());
+			specifiedRegion->SetExtractionModeToSpecifiedRegions();
+			specifiedRegion->AddSpecifiedRegion(i);
+			vtkSmartPointer<vtkCleanPolyData> clean = vtkSmartPointer<vtkCleanPolyData>::New();
+			clean->SetInputConnection(specifiedRegion->GetOutputPort());
+			clean->Update();
+			//跳过过短路径
+			//if (clean->GetOutput()->GetNumberOfPoints() <= 5)
+			//	continue;
+			vtkSmartPointer<vtkPolyData> subPath = clean->GetOutput();
+			double* subCenter = subPath->GetCenter();
+			//当前路径在0值下方
+			if (subCenter[0] < center[0])
+			{
+				if (nagetive)	//该负侧路径位置已经被占用，需要合并替换
+				{
+					sortedPathData[0] = CombinePathData(sortedPathData.front(), subPath);
+				}
+				else
+				{
+					sortedPathData.emplace(sortedPathData.begin(), subPath);
+					nagetive = true;
+				}
+			}
+			else
+			{
+				if (positive)	//该正侧路径位置已经被占用，需要合并替换
+				{
+					sortedPathData[sortedPathData.size() - 1] = CombinePathData(sortedPathData.back(), subPath);
+				}
+				else
+				{
+					sortedPathData.push_back(subPath);
+					positive = true;
+				}
+			}
+		}
+		//步进
+		value += diameter;
+	}
+
+	return true;
+}
+
+vtkSmartPointer<vtkPolyData> GeneratePathFilter::CombinePathData(vtkSmartPointer<vtkPolyData> source1, vtkSmartPointer<vtkPolyData> source2)
+{
+	//找出距离最小点对，画一条连接线，然后合并
+	vtkIdType a = -1, b = -1;
+	double minDist = VTK_DOUBLE_MAX;
+	for (vtkIdType i = 0; i < source1->GetNumberOfPoints(); i++)
+	{
+		for (vtkIdType j = 0; j < source2->GetNumberOfPoints(); j++)
+		{
+			double p[3], q[3];
+			source1->GetPoint(i, p);
+			source2->GetPoint(j, q);
+			double dist2 = vtkMath::Distance2BetweenPoints(p, q);
+			if (dist2 < minDist)
+			{
+				a = i;
+				b = j;
+				minDist = dist2;
+			}
+		}
+	}
+	//验证a，b确实是两路径的端点
+	vtkNew<vtkIdList> aCells, bCells;
+	source1->GetPointCells(a, aCells);
+	source2->GetPointCells(b, bCells);
+	if (aCells->GetNumberOfIds() != 1 || bCells->GetNumberOfIds() != 1)
+	{
+		return source1->GetNumberOfCells() > source2->GetNumberOfCells() ? source1 : source2;
+	}
+	//连接
+	double p[3], q[3];
+	source1->GetPoint(a, p);
+	source2->GetPoint(b, q);
+	vtkSmartPointer<vtkLineSource> line = vtkSmartPointer<vtkLineSource>::New();
+	line->SetPoint1(p);
+	line->SetPoint2(q);
+	line->Update();
+	vtkSmartPointer<vtkAppendPolyData> append = vtkSmartPointer<vtkAppendPolyData>::New();
+	append->AddInputData(source1);
+	append->AddInputData(line->GetOutput());
+	append->AddInputData(source2);
+	vtkSmartPointer<vtkCleanPolyData> clean = vtkSmartPointer <vtkCleanPolyData>::New();
+	clean->SetInputConnection(append->GetOutputPort());
+	clean->Update();
+	clean->GetOutput()->BuildLinks();
+	vtkNew<vtkPolyDataConnectivityFilter> temp;
+	temp->SetInputData(clean->GetOutput());
+	temp->SetExtractionModeToAllRegions();
+	temp->Update();
+	return clean->GetOutput();
+}
+
+void GeneratePathFilter::ConnectPathData(int index)
+{
+	//递归停止条件
+	if (index >= sortedPathData.size())
+	{
+		return;
+	}
+	//==========路径点连接===========
+	//取出当前路径，找出线段端点的顶点id
+	vtkSmartPointer<vtkPolyData> cur = sortedPathData[index];
+	vtkIdType pid1, pid2;
+	//确定出发顶点id
+	vtkIdType pid = -1;
+	if (ExtractPathEndPoint(cur, pid1, pid2))
+	{
+		if (index == 0)		//判断是否第一道子路径
+		{
+			pid = pid1;
+		}
+		else
+		{
+			double p[3], j[3], k[3];
+			cur->GetPoint(pid1, j);
+			cur->GetPoint(pid2, k);
+			pathPoints[pathPoints.size() - 1]->GetPoint(pathPoints[pathPoints.size() - 1]->GetNumberOfPoints() - 1, p);
+			double dist_1 = vtkMath::Distance2BetweenPoints(p, j);
+			double dist_2 = vtkMath::Distance2BetweenPoints(p, k);
+			pid = dist_1 < dist_2 ? pid1 : pid2;
+		}
+	}
+	else
+	{
+		if (index == 0)		//判断是否第一道子路径
+		{
+			pid = 0;
+		}
+		else
+		{
+			double p[3], q[3];
+			pathPoints[pathPoints.size() - 1]->GetPoint(pathPoints[pathPoints.size() - 1]->GetNumberOfPoints() - 1, p);
+			double minValue = VTK_DOUBLE_MAX;
+			for (vtkIdType j = 0; j < pathPoints[pathPoints.size() - 1]->GetNumberOfPoints(); j++)
+			{
+				cur->GetPoint(j, q);
+				double dist2 = vtkMath::Distance2BetweenPoints(p, q);
+				if (dist2 < minValue)
+				{
+					pid = j;
+					minValue = dist2;
+				}
+			}
+		}
+	}
+	//从出发顶点遍历当前子路径存入集合中
+	pathPoints.push_back(ConnectSubPathData(cur, pid));
+
+	//进入下一个递归
+	ConnectPathData(index + 1);
+}
+
+bool GeneratePathFilter::ExtractPathEndPoint(vtkSmartPointer<vtkPolyData> path, vtkIdType& pid1, vtkIdType& pid2)
+{
+	//没有找到端点返回false(圆周样式)，找到端点返回true(轴向样式)
+	bool flag = false;
+	pid1 = -1;
+	pid2 = -1;
+	int num = path->GetNumberOfPoints();
+	for (vtkIdType i = 0; i < num; i++)
+	{
+		vtkNew<vtkIdList> cells;
+		path->GetPointCells(i, cells);
+		//检查顶点的度数，度数为1才是端点
+		if (cells->GetNumberOfIds() != 1)
+		{
+			continue;
+		}
+		flag = true;
+		if (pid1 == -1)
+		{
+			pid1 = i;
+		}
+		else
+		{
+			pid2 = i;
+		}
+	}
+	return flag;
+}
+
+vtkSmartPointer<vtkPoints> GeneratePathFilter::ConnectSubPathData(vtkSmartPointer<vtkPolyData> cur, vtkIdType pid)
+{
+	vtkNew<vtkCellLocator> locator;
+	locator->SetDataSet(cur);
+	locator->BuildLocator();
+	//初始化数据
+	cur->BuildLinks();
+	cur->BuildCells();
+	set<vtkIdType> cell_dirty;
+	set<vtkIdType> point_dirty;
+	stack<vtkIdType> cell_stack;
+	vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+	//循环操作
+	while (points->GetNumberOfPoints() < cur->GetNumberOfPoints())
+	{
+		//将当前顶点加入到点集中
+		double p[3];
+		cur->GetPoint(pid, p);
+		points->InsertNextPoint(p);
+		//找出当前pid的所有cell
+		vtkNew<vtkIdList> cellIds;
+		cur->GetPointCells(pid, cellIds);
+		point_dirty.emplace(pid);
+		//方向判断放在路径数据结构处理函数中
+		//将没有访问过的cells压栈
+		for (int i = 0; i < cellIds->GetNumberOfIds(); i++)
+		{
+			if (!cell_dirty.count(cellIds->GetId(i)))
+			{
+				cell_stack.push(cellIds->GetId(i));
+			}
+		}
+		//出栈获取下一个点
+		if (!cell_stack.size())
+			break;
+		vtkIdType cid = cell_stack.top();
+		cell_stack.pop();
+		cell_dirty.emplace(cid);
+		vtkNew<vtkIdList> pointIds;
+		cur->GetCellPoints(cid, pointIds);
+		vtkIdType temp = pid;
+		for (int i = 0; i < pointIds->GetNumberOfIds(); i++)
+		{
+			if (!point_dirty.count(pointIds->GetId(i)))
+			{
+				pid = pointIds->GetId(i);
+				break;
+			}
+		}
+		//若顶点没有改变则退出循环
+		if (pid == temp)
+		{
+			break;
+		}
+	}
+	if (currentType == PathType::Boundary)
+	{
+		//取出首尾的顶点，判断距离,超出距离则插值，小于距离则调整
+		double head[3], tail[3], interpolate_point[3];
+		points->GetPoint(0, head);
+		int num = points->GetNumberOfPoints();
+		points->GetPoint(num - 1, tail);
+		double dist = sqrt(vtkMath::Distance2BetweenPoints(head, tail));
+		if (dist > diameter)
+		{
+			double alpha = (dist - this->diameter / 2) / dist;
+			interpolate_point[0] = tail[0] + alpha * (head[0] - tail[0]);
+			interpolate_point[1] = tail[1] + alpha * (head[1] - tail[1]);
+			interpolate_point[2] = tail[2] + alpha * (head[2] - tail[2]);
+			points->InsertNextPoint(interpolate_point);
+			points->Modified();
+		}
+	}
+	return points;
+}
+
+bool GeneratePathFilter::ProcessPrintPathData()
+{
+	//vtkPoints数据存入pathNode数据结构中
+	cout << "vtkPoints数据存入pathNode数据结构中" << endl;
+	vtkIdType id = 0;
+	for (int i = 0; i < pathPoints.size(); i++)
+	{
+		vector<pathNode> subPathNodes;
+		vtkSmartPointer<vtkPoints> ps = pathPoints[i];
+		for (int j = 0; j < ps->GetNumberOfPoints(); j++)
+		{
+			double p[3];
+			ps->GetPoint(j, p);
+			pathNode node;
+			node.id = id++;
+			node.corrdinate[0] = p[0];
+			node.corrdinate[1] = p[1];
+			node.corrdinate[2] = p[2];
+			node.scalar = 0;
+			subPathNodes.push_back(node);
+		}
+		pathNodes.push_back(subPathNodes);
+	}
+	cout << "路径连接" << endl;
+	//路径连接
+	for (int i = 0; i < pathNodes.size(); i++)
+	{
+		//方向判断
+		if (currentType == PathType::Boundary && i > 0)
+		{
+			int pre = i - 1;
+			int num = pathNodes[pre].size();
+			int tail = num - 1;
+			double p[3], q[3], a[3], b[3];
+			//取出上一条路径末尾的两个顶点
+			p[0] = pathNodes[pre][tail].corrdinate[0];
+			p[1] = pathNodes[pre][tail].corrdinate[1];
+			p[2] = pathNodes[pre][tail].corrdinate[2];
+			q[0] = pathNodes[pre][tail - 1].corrdinate[0];
+			q[1] = pathNodes[pre][tail - 1].corrdinate[1];
+			q[2] = pathNodes[pre][tail - 1].corrdinate[2];
+			//取出当前路径的头部两个顶点
+			a[0] = pathNodes[i][0].corrdinate[0];
+			a[1] = pathNodes[i][0].corrdinate[1];
+			a[2] = pathNodes[i][0].corrdinate[2];
+			b[0] = pathNodes[i][1].corrdinate[0];
+			b[1] = pathNodes[i][1].corrdinate[1];
+			b[2] = pathNodes[i][1].corrdinate[2];
+			//计算qpa和qpb的夹角
+			double pq[3], pa[3], pb[3];
+			vtkMath::Subtract(q, p, pq);
+			vtkMath::Subtract(a, p, pa);
+			vtkMath::Subtract(b, p, pb);
+			double angle_qpa = vtkMath::AngleBetweenVectors(pq, pa);
+			double angle_qpb = vtkMath::AngleBetweenVectors(pq, pb);
+			//翻转该单条路径的首尾
+			if (angle_qpb < angle_qpa)
+			{
+				reverse(pathNodes[i].begin(), pathNodes[i].end());
+			}
+		}
+		for (int j = 0; j < pathNodes[i].size(); j++)
+		{
+			printpath.push_back(pathNodes[i][j]);
+			printPoints->InsertNextPoint(pathNodes[i][j].corrdinate);
+		}
+	}
+	return true;
+}
+
+
+
 vtkPolyData* GeneratePathFilter::GetPrintPathPolyData()
 {
+	if (!printPoints->GetNumberOfPoints())
+	{
+		return nullptr;
+	}
+	vtkLineSource* line = vtkLineSource::New();
+	line->SetPoints(printPoints);
+	line->Update();
+	this->printpathPolyData = line->GetOutput();
 	return this->printpathPolyData;
 }
 

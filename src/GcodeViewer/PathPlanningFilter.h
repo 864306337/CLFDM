@@ -53,7 +53,13 @@ public:
     vtkPolyData* GetOutputData() override;
     //输入设置
     void SetSettings(Settings* input);
-
+    /*
+  * @brief 根据路径样式生成用于测地距离场计算的源点
+  * @param layer:单层切片模型，执行后会修改模型
+  * @param type:路径规划样式
+  * @return 用于测地距离场计算的顶点集合
+  */
+    vtkPoints* GetGeodesicSourcePoints(vtkPolyData* layer, PathType type = PathType::Boundary);
 
 
 protected:
@@ -83,6 +89,14 @@ protected:
     bool Verify(vtkPolyData* layer);
     //设置Remesh的目标边长
     void SetRemeshParameter(double param);
+
+private:
+    //边界样式源点提取
+    vtkPoints* GetBoundarySourcePoints(vtkPolyData* layer);
+    //X轴向样式源点提取
+    vtkPoints* GetXAxisSourcePoints(vtkPolyData* layer);
+    //Y轴向样式源点提取
+    vtkPoints* GetYAxieSourcePoints(vtkPolyData* layer);
     
     
 private:

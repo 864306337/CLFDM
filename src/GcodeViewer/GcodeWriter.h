@@ -168,9 +168,9 @@ private:
     //平台风扇速度
     float platform_fan_speed = 255;
     //平台最大转角
-    float platform_max_degree = 45;
+    float platform_max_degree = 30;
     //支持结构垫高
-    double support_step = 2;
+    double support_step = 0;
     //------------------------------打印模型参数------------------------------
     //层数
     int nLayers;

@@ -19,7 +19,7 @@ SupportFunction::SupportFunction()
 	AddParameter("墙壁间隔", 2, CLFDM::spinbox, 1, 5, 1);
 	AddParameter("曲面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
 	AddParameter("平面层厚", 0.2, CLFDM::spinbox, 0.1, 0.6, 0.1);
-	AddParameter("支撑垫高", 2.0, CLFDM::spinbox, 0, 5, 1);
+	AddParameter("支撑垫高", 0, CLFDM::spinbox, 0, 2, 1);
 	AddParameter("墙壁宽度", 1, CLFDM::spinbox, 1, 4, 1);
 	AddParameter("是否生成边缘支撑", 1, CLFDM::checkbox, 0, 0, 0);
 	AddParameter("墙壁支撑方向", 0, CLFDM::combobox, 0, 0, 0);
