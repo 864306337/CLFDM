@@ -336,6 +336,7 @@ void Settings::SetSupportStep(double input)
 
 double Settings::GetSupportStep()
 {
+	this->support_step = 0;
 	return this->support_step;
 }
 

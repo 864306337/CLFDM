@@ -27,7 +27,7 @@ public:
     SupportStructurePlane();
     //生成面状支撑结构(放在最后执行,必须先设置SetLayer)
     void GenerateSupportStructure() override;
-    //设置支撑结构间隔(默认2mm)
+    //设置支撑结构间隔(默认3mm)
     void SetInterval(double input);       
     //获取支撑结构间隔
     double GetInterval();                       
@@ -51,7 +51,7 @@ public:
 private:
     bool   isGenerateBoundary = true;   //生成边缘支撑
     bool   isGenerateThickness = false; //生成墙壁厚度
-    double interval = 2;                //支撑结构间隔mm
+    double interval = 3;                //支撑结构间隔mm
     double thickness = 1;               //支撑面厚度mm
     double curveThickness = 0.4;        //支撑面偏移值
     int oriented = oriented_x;          //支撑结构朝向

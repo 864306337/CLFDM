@@ -109,7 +109,7 @@ public:
     void SetCurveThickness(double thickness);
     //获取曲面层厚
     double GetCurveThickness();
-    //设置平面层厚(默认0.2)
+    //设置平面层厚(默认0.4)
     void SetPlaneThickness(double thickness);
     //获取平面层厚
     double GetPlaneThickness();
@@ -125,7 +125,7 @@ public:
     void SetPlatformFanSpeed(double input);
     //获取平台风扇功率
     double GetPlatformFanSpeed();
-    //设置支撑结构垫高高度(默认2mm)
+    //设置支撑结构垫高高度(默认0mm)
     void SetSupportStep(double input);
     //获取支撑结构垫高高度
     double GetSupportStep();
@@ -216,7 +216,7 @@ private:
     //曲面层厚:mm
     double curve_thickness = 0.4;
     //平面层厚
-    double plane_thickness = 0.2;
+    double plane_thickness = 0.4;
     //设备支持打印的最大旋转角度:degree
     double max_degree = 45;
     //喷嘴风扇功率

@@ -125,6 +125,7 @@ bool GeneratePathFilter::GenerateConnectedPath(vtkPolyData* path, vtkPolyData* l
 	InterpolateNormal();
 
 	//将路径数据结构存入结果
+	printpath.clear();
 	for (auto iter = pathNodes.begin(); iter != pathNodes.end(); iter++)
 	{
 		for (auto i = iter->begin(); i != iter->end(); i++)

@@ -587,7 +587,7 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 	for (int i = 0; i < path.size(); i++)
 	{
 		//TODO:这里应该是旋转时候出现的误差源
-		path[i].corrdinate[2] += this->support_step;	//处理支撑结构垫高
+		path[i].corrdinate[2] += 0;	//处理支撑结构垫高(0使得支撑垫高不生效)
 		auto n = path[i].normal;
 		double A = atan(n[1] / n[2]);
 		double B = atan(-n[0] / (sqrt(n[1] * n[1] + n[2] * n[2])));

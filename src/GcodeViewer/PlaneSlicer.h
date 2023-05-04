@@ -41,7 +41,7 @@ public:
 	void SetSliceModeToContour();		
 	//设置切片模式(裁剪切片)
 	void SetSliceModeToCutter();	
-	//设置平面切片层厚(默认0.2mm)
+	//设置平面切片层厚(默认0.4mm)
 	void SetLayerHeight(double input);	
 	//获取切片层数
 	int  GetNumberOfLayers();		
@@ -76,7 +76,7 @@ protected:
 	vector<list<vtkIdType>> SortLayerPoints(vtkPolyData* input);
 private:
 	int mode = 1;										//切片模式
-	double thickness = 0.2;								//切片层厚mm
+	double thickness = 0.4;								//切片层厚mm
 	int numOfLayers;									//切片层数
 	vector<vtkPolyData*> layers;						//切片数据
 	vector<vector<vector<PlaneNode>>> planPaths;		//有序规划路径点

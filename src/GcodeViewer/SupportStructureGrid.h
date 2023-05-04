@@ -23,7 +23,7 @@ public:
     SupportStructureGrid();
     //生成网格支撑结构(最后调用，必须先设置layer)
     void GenerateSupportStructure() override;
-    //设置网格间隔(默认2mm)
+    //设置网格间隔(默认3mm)
     double SetInterval(double input);
     //获取网格间隔
     double GetInterval(double input);
@@ -41,7 +41,7 @@ protected:
     //根据等高线生成墙壁(oriented:0代表X方向，1代表Y方向)
     vtkSmartPointer<vtkPolyData> GenerateWall(vtkPolyData* contourEdge,int oriented);
 private:
-    double interval = 2;
+    double interval = 3;
     double thickness = 0.4;
     bool isGenerateBoundary = true;
     double height = 0;  //记录模型包围盒高度

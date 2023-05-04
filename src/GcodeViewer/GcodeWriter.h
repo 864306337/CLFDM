@@ -94,7 +94,7 @@ public:
     void SetPlatformFanSpeed(float value);
     //设置平台最大转角(默认45度)
     void SetPlatformMaxDegree(float degree);
-    //设置支持结构垫高(默认2mm)——影响曲面Gcode的输出高度
+    //设置支持结构垫高(默认0mm)——影响曲面Gcode的输出高度
     void SetSupportStep(double step);
 protected:
     //------------------------------生成Gcode各部分信息-----------------------------

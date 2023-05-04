@@ -121,13 +121,13 @@
            <double>0.200000000000000</double>
           </property>
           <property name="maximum">
-           <double>0.400000000000000</double>
+           <double>0.600000000000000</double>
           </property>
           <property name="singleStep">
            <double>0.100000000000000</double>
           </property>
           <property name="value">
-           <double>0.200000000000000</double>
+           <double>0.400000000000000</double>
           </property>
          </widget>
         </item>
@@ -244,6 +244,9 @@
         </property>
         <item>
          <widget class="QLabel" name="supportStep">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="text">
            <string>支撑高度(mm)</string>
           </property>
@@ -264,6 +267,9 @@
         </item>
         <item>
          <widget class="QDoubleSpinBox" name="supportStepSpinBox">
+          <property name="enabled">
+           <bool>false</bool>
+          </property>
           <property name="maximumSize">
            <size>
             <width>150</width>
@@ -583,7 +589,7 @@
            <double>45.000000000000000</double>
           </property>
           <property name="value">
-           <double>30.000000000000000</double>
+           <double>15.000000000000000</double>
           </property>
          </widget>
         </item>
