@@ -25,6 +25,7 @@ MainWindow::MainWindow(QWidget *parent)
 	: QMainWindow(parent)
 	, ui(new Ui::MainWindow())
 {
+
 	if(this->parentWidget() != nullptr)
 	{
 		setAttribute(Qt::WA_DeleteOnClose);		//只作用于新建的主窗口
@@ -41,7 +42,7 @@ MainWindow::MainWindow(QWidget *parent)
 
 	/*********************** 生成UI界面 *********************************/
 	ui->setupUi(this);
-
+	this->setWindowIcon(QIcon(":/MainWindow/images/logo.png"));
 	/*********************** 菜单栏界面 *********************************/
 	ui->actionUndo->setVisible(false);
 	ui->actionRedo->setVisible(false);

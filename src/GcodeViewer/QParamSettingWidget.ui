@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>302</width>
-    <height>641</height>
+    <width>350</width>
+    <height>628</height>
    </rect>
   </property>
   <property name="minimumSize">
@@ -19,25 +19,22 @@
   <property name="windowTitle">
    <string>QParamSettingWidget</string>
   </property>
-  <layout class="QVBoxLayout" name="verticalLayout_2" stretch="6,5,5,3,1,1">
-   <property name="spacing">
-    <number>21</number>
-   </property>
-   <item>
+  <layout class="QGridLayout" name="gridLayout" rowstretch="6,4,4,3,1,1">
+   <item row="0" column="0">
     <widget class="QGroupBox" name="printBox">
      <property name="title">
       <string>打印参数</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout">
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="curveThicknessLabel">
           <property name="text">
-           <string>曲面层厚(mm)</string>
+           <string>曲面层厚</string>
           </property>
          </widget>
         </item>
@@ -58,9 +55,12 @@
          <widget class="QDoubleSpinBox" name="curveThicknessSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>mm</string>
           </property>
           <property name="decimals">
            <number>1</number>
@@ -82,14 +82,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="planeThicknessLabel">
           <property name="text">
-           <string>平面层厚(mm)</string>
+           <string>平面层厚</string>
           </property>
          </widget>
         </item>
@@ -110,9 +110,12 @@
          <widget class="QDoubleSpinBox" name="planeThicknessSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>mm</string>
           </property>
           <property name="decimals">
            <number>1</number>
@@ -134,14 +137,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="printingSpeedLabel">
           <property name="text">
-           <string>打印速度(mm/min)</string>
+           <string>打印速度</string>
           </property>
          </widget>
         </item>
@@ -162,9 +165,12 @@
          <widget class="QDoubleSpinBox" name="printSpeedSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>mm/min</string>
           </property>
           <property name="decimals">
            <number>0</number>
@@ -186,14 +192,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="alphaLabel">
           <property name="text">
-           <string>调整因子(α)</string>
+           <string>调整因子</string>
           </property>
          </widget>
         </item>
@@ -214,7 +220,7 @@
          <widget class="QDoubleSpinBox" name="alphaSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
           </property>
@@ -238,17 +244,17 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_15" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_15" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="supportStep">
           <property name="enabled">
-           <bool>false</bool>
+           <bool>true</bool>
           </property>
           <property name="text">
-           <string>支撑高度(mm)</string>
+           <string>支撑高度</string>
           </property>
          </widget>
         </item>
@@ -268,13 +274,16 @@
         <item>
          <widget class="QDoubleSpinBox" name="supportStepSpinBox">
           <property name="enabled">
-           <bool>false</bool>
+           <bool>true</bool>
           </property>
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>mm</string>
           </property>
           <property name="decimals">
            <number>1</number>
@@ -295,21 +304,21 @@
      </layout>
     </widget>
    </item>
-   <item>
+   <item row="1" column="0">
     <widget class="QGroupBox" name="nozzleBox">
      <property name="title">
       <string>喷嘴参数</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_3">
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_5" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_5" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="nozzleDiameter">
           <property name="text">
-           <string>喷嘴直径(mm)</string>
+           <string>喷嘴直径</string>
           </property>
          </widget>
         </item>
@@ -330,9 +339,12 @@
          <widget class="QDoubleSpinBox" name="nozzleDiameterSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>mm</string>
           </property>
           <property name="decimals">
            <number>1</number>
@@ -354,14 +366,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="nozzleTemper">
           <property name="text">
-           <string>喷嘴温度(℃)</string>
+           <string>喷嘴温度</string>
           </property>
          </widget>
         </item>
@@ -382,9 +394,12 @@
          <widget class="QDoubleSpinBox" name="nozzleTemperSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>℃</string>
           </property>
           <property name="decimals">
            <number>0</number>
@@ -406,14 +421,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="nozzleFan">
           <property name="text">
-           <string>风扇转速(%)</string>
+           <string>风扇转速</string>
           </property>
          </widget>
         </item>
@@ -434,9 +449,12 @@
          <widget class="QDoubleSpinBox" name="nozzleFanSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>%</string>
           </property>
           <property name="decimals">
            <number>0</number>
@@ -451,21 +469,21 @@
      </layout>
     </widget>
    </item>
-   <item>
+   <item row="2" column="0">
     <widget class="QGroupBox" name="platformBox">
      <property name="title">
       <string>平台参数</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_4">
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_8" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_8" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="platformTemper">
           <property name="text">
-           <string>平台温度(℃)</string>
+           <string>平台温度</string>
           </property>
          </widget>
         </item>
@@ -486,9 +504,12 @@
          <widget class="QDoubleSpinBox" name="platformTemperSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>℃</string>
           </property>
           <property name="decimals">
            <number>0</number>
@@ -507,14 +528,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_9" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_9" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="platformFan">
           <property name="text">
-           <string>风扇转速(%)</string>
+           <string>风扇转速</string>
           </property>
          </widget>
         </item>
@@ -535,9 +556,12 @@
          <widget class="QDoubleSpinBox" name="platformFanSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>%</string>
           </property>
           <property name="decimals">
            <number>0</number>
@@ -550,14 +574,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_10" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_10" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="platformAngle">
           <property name="text">
-           <string>最大转角(°)</string>
+           <string>最大转角</string>
           </property>
          </widget>
         </item>
@@ -578,9 +602,12 @@
          <widget class="QDoubleSpinBox" name="platformAngleSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>°</string>
           </property>
           <property name="decimals">
            <number>0</number>
@@ -598,21 +625,21 @@
      </layout>
     </widget>
    </item>
-   <item>
+   <item row="3" column="0">
     <widget class="QGroupBox" name="filamentBox">
      <property name="title">
       <string>丝材参数</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_5">
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_11" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_11" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="filamentDiameter">
           <property name="text">
-           <string>丝材直径(mm)</string>
+           <string>丝材直径</string>
           </property>
          </widget>
         </item>
@@ -633,9 +660,12 @@
          <widget class="QDoubleSpinBox" name="filamentDiameterSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>mm</string>
           </property>
           <property name="minimum">
            <double>1.000000000000000</double>
@@ -654,14 +684,14 @@
        </layout>
       </item>
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_12" stretch="2,1,2">
+       <layout class="QHBoxLayout" name="horizontalLayout_12" stretch="1,1,2">
         <property name="spacing">
-         <number>5</number>
+         <number>4</number>
         </property>
         <item>
          <widget class="QLabel" name="retractLength">
           <property name="text">
-           <string>回抽长度(mm)</string>
+           <string>回抽长度</string>
           </property>
          </widget>
         </item>
@@ -682,9 +712,12 @@
          <widget class="QDoubleSpinBox" name="retractLengthSpinBox">
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>250</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="suffix">
+           <string>mm</string>
           </property>
           <property name="decimals">
            <number>0</number>
@@ -699,8 +732,11 @@
      </layout>
     </widget>
    </item>
-   <item>
+   <item row="4" column="0">
     <layout class="QHBoxLayout" name="horizontalLayout_13" stretch="1,2,1">
+     <property name="spacing">
+      <number>4</number>
+     </property>
      <item>
       <spacer name="horizontalSpacer">
        <property name="orientation">
@@ -718,7 +754,7 @@
       <widget class="QPushButton" name="saveButton">
        <property name="maximumSize">
         <size>
-         <width>200</width>
+         <width>250</width>
          <height>50</height>
         </size>
        </property>
@@ -742,8 +778,11 @@
      </item>
     </layout>
    </item>
-   <item>
+   <item row="5" column="0">
     <layout class="QHBoxLayout" name="horizontalLayout_14" stretch="1,2,1">
+     <property name="spacing">
+      <number>4</number>
+     </property>
      <item>
       <spacer name="horizontalSpacer_3">
        <property name="orientation">
@@ -761,7 +800,7 @@
       <widget class="QPushButton" name="loadButton">
        <property name="maximumSize">
         <size>
-         <width>200</width>
+         <width>250</width>
          <height>50</height>
         </size>
        </property>

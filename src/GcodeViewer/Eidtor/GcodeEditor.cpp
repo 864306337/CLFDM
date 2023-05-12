@@ -125,9 +125,21 @@ void GcodeEditor::receiveModelSlot()
 
 void GcodeEditor::SetupUI()
 {
+	//加载样式表
+	QFile qssFile(":/Style/styles/styleEditor.qss");
+	QString qss;
+	qssFile.open(QFile::ReadOnly);
+	if (qssFile.isOpen())
+	{
+		qss = QLatin1String(qssFile.readAll());
+		this->setStyleSheet(qss);
+		qssFile.close();
+	}
+
 	QTextCodec* coder = QTextCodec::codecForName("GBK");
 	//创建描述标签
 	description = new QLabel(coder->toUnicode("Gcode编辑器"));
+	description->setStyleSheet("font-weight: bold");
 	//创建文本框
 	gcodeText = new QPlainTextEdit();
 	gcodeText->setMinimumSize(500, 400);

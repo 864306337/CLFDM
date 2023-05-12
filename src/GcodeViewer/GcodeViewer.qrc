@@ -18,5 +18,17 @@
         <file>images/view_raster.png</file>
         <file>images/logo1.png</file>
         <file>images/Loading.gif</file>
+        <file>images/go-down-symbolic.symbolic.png</file>
+        <file>images/go-next-symbolic.symbolic.png</file>
+        <file>images/go-previous-symbolic.symbolic.png</file>
+        <file>images/go-up-symbolic.symbolic.png</file>
+        <file>images/object-select-symbolic.symbolic.png</file>
+        <file>images/logo.png</file>
+    </qresource>
+    <qresource prefix="/Style">
+        <file>styles/styleMainWindow.qss</file>
+        <file>styles/styleEditor.qss</file>
+        <file>styles/styleMainTabWidget.qss</file>
+        <file>styles/stylePrinterSettings.qss</file>
     </qresource>
 </RCC>

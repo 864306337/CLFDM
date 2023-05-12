@@ -98,6 +98,17 @@ void SupportEditor::Complete()
 
 void SupportEditor::SetupUI()
 {
+	//加载样式表
+	QFile qssFile(":/Style/styles/styleEditor.qss");
+	QString qss;
+	qssFile.open(QFile::ReadOnly);
+	if (qssFile.isOpen())
+	{
+		qss = QLatin1String(qssFile.readAll());
+		this->setStyleSheet(qss);
+		qssFile.close();
+	}
+
 	QTextCodec* coder = QTextCodec::codecForName("GBK");
 	//设置界面
 	this->setMaximumSize(600, 500);
@@ -105,6 +116,7 @@ void SupportEditor::SetupUI()
 	this->setBaseSize(600, 500);
 	//创建描述标签
 	label = new QLabel(coder->toUnicode("支撑结构编辑(按R键切换 浏览模式 和 框选模式)"));
+	label->setStyleSheet("font-weight: bold");
 	//初始化场景
 	SetupScene();
 	vtkwidget = new QVTKOpenGLNativeWidget();

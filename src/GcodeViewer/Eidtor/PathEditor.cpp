@@ -182,6 +182,17 @@ void PathEditor::insertSlot()
 
 void PathEditor::SetupUI()
 {
+	//加载样式表
+	QFile qssFile(":/Style/styles/styleEditor.qss");
+	QString qss;
+	qssFile.open(QFile::ReadOnly);
+	if (qssFile.isOpen())
+	{
+		qss = QLatin1String(qssFile.readAll());
+		this->setStyleSheet(qss);
+		qssFile.close();
+	}
+
 	QTextCodec* coder = QTextCodec::codecForName("GBK");
 	//设置界面
 	this->setMaximumSize(700, 700);
@@ -189,6 +200,7 @@ void PathEditor::SetupUI()
 	this->setBaseSize(600, 600);
 	//创建描述标签
 	label = new QLabel(coder->toUnicode("路径编辑器(按R键切换 浏览模式 和 框选模式)"));
+	label->setStyleSheet("font-weight: bold");
 	//初始化场景
 	SetupScene();
 	//创建一个VTK显示窗口

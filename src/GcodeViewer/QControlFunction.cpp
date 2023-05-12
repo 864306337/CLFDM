@@ -222,9 +222,9 @@ void QControlFunction::SetupParamWidgets()
 				spinBox->setMinimum(iter->range[0]);
 				spinBox->setMaximum(iter->range[1]);
 				spinBox->setSingleStep(iter->step);
-				spinBox->setMaximumWidth(200);
-				spinBox->setMinimumWidth(150);
-				spinBox->setBaseSize(150, 20);
+				spinBox->setMaximumWidth(100);
+				spinBox->setMinimumWidth(100);
+				spinBox->setBaseSize(100, 20);
 				layout->addRow(coder->toUnicode(iter->name.c_str()), spinBox);
 				QObject::connect(spinBox, SIGNAL(valueChanged(double)), this, SLOT(updataSpinBoxSlot(double)));
 				break;
@@ -245,9 +245,9 @@ void QControlFunction::SetupParamWidgets()
 				{
 					comboBox->addItem(coder->toUnicode(j->first.c_str()));
 				}
-				comboBox->setMaximumWidth(200);
-				comboBox->setMinimumWidth(150);
-				comboBox->setBaseSize(150, 20);
+				comboBox->setMaximumWidth(100);
+				comboBox->setMinimumWidth(100);
+				comboBox->setBaseSize(100, 20);
 				layout->addRow(coder->toUnicode(iter->name.c_str()), comboBox);
 				QObject::connect(comboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(updataComboBoxSlot(int)));
 				break;

@@ -7,11 +7,147 @@
     <x>0</x>
     <y>0</y>
     <width>1099</width>
-    <height>755</height>
+    <height>753</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>MainWindow</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMainWindow {
+    background-color:#FFFFFF;
+	font-family: &quot;Microsoft YaHei&quot;;
+	
+}
+
+QLabel
+{
+	font-family: &quot;Microsoft YaHei&quot;;
+	font-size:14px;
+	color: #3d3d3d;
+}
+
+
+
+QMenuBar {
+    background-color: #FFFFFF;
+	font-family: &quot;Microsoft YaHei&quot;;
+	font-size:14px;
+}
+QMenuBar::item {
+    color: #272727;
+    spacing: 3px;
+    padding: 1px 4px;
+    background-color: #FFFFFF;
+	
+}
+
+QMenuBar::item:selected {
+    background-color: #dadada;
+    color: #272727;
+}
+QMenu {
+    background-color: #ececec;
+	font-family: &quot;Microsoft YaHei&quot;;
+	font-size:14px;
+}
+QMenu::item:selected {
+    background-color: #dadada;
+    color: #272727;
+}
+
+QMenu::item:disabled{
+	color: #616161
+}
+
+QMenu::item {
+    color: #272727;;
+    background-color: #ececec;
+}
+
+QToolButton, QCommandLinkButton{
+    padding: 0 3px 0 3px;
+
+    border-top-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #c1c9cf, stop:1 #d2d8dd);
+    border-right-color: qlineargradient(spread:pad, x1:1, y1:0, x2:0, y2:0, stop:0 #c1c9cf, stop:1 #d2d8dd);
+    border-bottom-color: qlineargradient(spread:pad, x1:0, y1:1, x2:0, y2:0, stop:0 #c1c9cf, stop:1 #d2d8dd);
+    border-left-color: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #c1c9cf, stop:1 #d2d8dd);
+    border-width: 1px;
+    border-radius: 4px;
+    color: #616161;
+	font-family: &quot;Microsoft YaHei&quot;;
+	font-size:14px;
+    font-weight: bold;
+    background-color: qlineargradient(spread:pad, x1:0.5, y1:0, x2:0.5, y2:1, stop:0 #fbfdfd, stop:0.5 #ffffff, stop:1 #fbfdfd);
+}
+QToolButton::default, QCommandLinkButton::default{
+    border: 1px solid transparent;
+    color: #FFFFFF;
+    background-color: qlineargradient(spread:pad, x1:0.5, y1:0, x2:0.5, y2:1, stop:0 #84afe5, stop:1 #1168e4);
+}
+QToolButton:hover, QCommandLinkButton:hover{
+    color: #3d3d3d;
+	border-style: solid;
+}
+QToolButton:pressed, QCommandLinkButton:pressed{
+    color: #aeaeae;
+    background-color: qlineargradient(spread:pad, x1:0.5, y1:0, x2:0.5, y2:1, stop:0 #ffffff, stop:0.5 #fbfdfd, stop:1 #ffffff);
+	border-style: inset
+}
+QToolButton:disabled, QCommandLinkButton:disabled{
+    color: #616161;
+    background-color: qlineargradient(spread:pad, x1:0.5, y1:0, x2:0.5, y2:1, stop:0 #dce7eb, stop:0.5 #e0e8eb, stop:1 #dee7ec);
+}
+
+QGroupBox{
+	border-top-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #d0e3f1, stop:1 #d0e3f1);
+    border-right-color: qlineargradient(spread:pad, x1:1, y1:0, x2:0, y2:0, stop:0 #d0e3f1, stop:1 #d0e3f1);
+    border-bottom-color: qlineargradient(spread:pad, x1:0, y1:1, x2:0, y2:0, stop:0 #d0e3f1, stop:1 #d0e3f1);
+    border-left-color: qlineargradient(spread:pad, x1:0, y1:0, x2:1, y2:0, stop:0 #d0e3f1, stop:1 #d0e3f1);
+	border-style: solid;
+	border-width: 1px;
+    border-radius: 8px;
+	font-family: &quot;Microsoft YaHei&quot;;
+	
+}
+
+QGroupBox:title
+{
+	color: #1475b7;
+}
+   
+QProgressBar {
+    max-height: 8px;
+    text-align: center;
+    font: italic bold 11px;
+    color: #3d3d3d;
+    border: 1px solid transparent;
+    border-radius:4px;
+    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #f3f8fb, stop:0.5 #f3f8fb, stop:1 #eff5fa);
+}
+QProgressBar::chunk {
+    background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 #4c94cc, stop:0.5 #3c8cc3, stop:1 #1474b4);
+    border-radius: 4px;
+}
+QProgressBar:disabled {
+    color: #616161;
+}
+QProgressBar::chunk:disabled {
+    background-color: #aeaeae;
+}
+
+QLineEdit, QTextEdit, QPlainTextEdit {
+    border-width: 0px;
+    border-radius: 8px;
+    border-style: solid;
+    border-color: #FFFFFF;
+    color: #272727;
+	font-family: &quot;SimHei&quot;;
+	font-size: 14px;
+	
+}
+
+</string>
   </property>
   <widget class="QWidget" name="mainWidget">
    <property name="sizePolicy">
@@ -46,10 +182,29 @@
         </item>
         <item>
          <widget class="QGroupBox" name="groupBox">
+          <property name="maximumSize">
+           <size>
+            <width>16777215</width>
+            <height>150</height>
+           </size>
+          </property>
           <property name="title">
            <string>输出</string>
           </property>
-          <layout class="QHBoxLayout" name="horizontalLayout_2">
+          <layout class="QVBoxLayout" name="verticalLayout_3" stretch="1,10">
+           <item>
+            <spacer name="verticalSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
            <item>
             <widget class="QPlainTextEdit" name="plainTextEdit_main_outputZone">
              <property name="readOnly">
@@ -64,20 +219,42 @@
       </item>
       <item>
        <layout class="QVBoxLayout" name="verticalLayout">
+        <property name="sizeConstraint">
+         <enum>QLayout::SetDefaultConstraint</enum>
+        </property>
         <item>
          <widget class="QGroupBox" name="groupBox_3">
+          <property name="maximumSize">
+           <size>
+            <width>400</width>
+            <height>16777215</height>
+           </size>
+          </property>
           <property name="title">
            <string>算法</string>
           </property>
           <layout class="QGridLayout" name="gridLayout_2">
            <item row="0" column="0">
-            <widget class="QMainTabWidget" name="controlWidget" native="true"/>
+            <widget class="QMainTabWidget" name="controlWidget" native="true">
+             <property name="maximumSize">
+              <size>
+               <width>400</width>
+               <height>16777215</height>
+              </size>
+             </property>
+            </widget>
            </item>
           </layout>
          </widget>
         </item>
         <item>
          <widget class="QProgressBar" name="progressBar_main">
+          <property name="maximumSize">
+           <size>
+            <width>400</width>
+            <height>10</height>
+           </size>
+          </property>
           <property name="value">
            <number>0</number>
           </property>
@@ -275,6 +452,9 @@
    </property>
   </action>
   <action name="actionUndo">
+   <property name="enabled">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>撤销</string>
    </property>
