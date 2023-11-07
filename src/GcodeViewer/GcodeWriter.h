@@ -146,17 +146,17 @@ private:
     //喷嘴直径,mm
     float nozzle_diameter = 0.4;
     //挤压规模
-    float extrude_scale = 1.1;
+    float extrude_scale = 1.05;
     //回抽长度,mm
     float retract_length = 6.0;
     //喷嘴温度,摄氏度
-    unsigned int nozzle_temperature = 215;
+    unsigned int nozzle_temperature = 200;
     //平台温度，摄氏度
-    unsigned int platform_temperature = 120;
+    unsigned int platform_temperature = 50;
     //曲面打印喷嘴移动速度,mm/min
-    float curve_speed = 2400;
+    float curve_speed = 4800;
     //平面打印喷嘴移动速度,mm/min
-    float plane_speed = 900;
+    float plane_speed = 4000;
     //已经挤出的丝材长度,mm
     float filament_length = 0;
     //层厚,mm

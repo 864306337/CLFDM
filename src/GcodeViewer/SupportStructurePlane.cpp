@@ -9,7 +9,8 @@ void SupportStructurePlane::GenerateSupportStructure()
 	//-----------------------------------------------支撑面计算--------------------------------
 	//将layer向内偏移一个层厚
 	OffsetFilter offset;
-	offset.SetThickness(curveThickness / 2);
+	//设置支撑结构间隙大小，从二分之一层厚改为一个层厚
+	offset.SetThickness(curveThickness);
 	offset.OffsetTopSurface(layer);
 	layer = offset.GetOffsetTopData();
 

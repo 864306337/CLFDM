@@ -89,7 +89,7 @@ public:
     void SetRetractLength(double length);
     //获取回抽长度
     double GetRetractLength();
-    //设置喷嘴温度(默认220)
+    //设置喷嘴温度(默认200)
     void SetNozzleTemperature(unsigned int temperature);
     //获取喷嘴温度
     unsigned int GetNozzleTemperature();
@@ -97,11 +97,11 @@ public:
     void SetPlatformTemperature(unsigned int temperature);
     //获取平台温度
     unsigned int GetPlatformTemperature();
-    //设置曲面喷嘴移动速度(默认2400)
+    //设置曲面喷嘴移动速度(默认4800)
     void SetCurveSpeed(double speed);
     //获取曲面喷嘴移动速度
     double GetCurveSpeed();
-    //设置平面喷嘴移动速度(默认900)
+    //设置平面喷嘴移动速度(默认4000)
     void SetPlaneSpeed(double speed);
     //获取平面喷嘴移动速度
     double GetPlaneSpeed();
@@ -200,17 +200,17 @@ private:
     //喷嘴直径:mm
     double nozzle_diameter = 0.4;
     //挤压规模:x
-    double extrude_scale = 1.1;
+    double extrude_scale = 1.05;
     //回抽长度
     double retract_length = 6.0;
     //喷嘴温度:degree
-    unsigned int nozzle_temperature = 220;
+    unsigned int nozzle_temperature = 200;
     //平台温度:degree
     unsigned int platform_temperature = 50;
     //曲面喷嘴移动速度:mm/s
-    double curve_speed = 2400;
+    double curve_speed = 4800;
     //平面喷嘴移动速度:mm/s
-    double plane_speed = 900;
+    double plane_speed = 4000;
     //已经挤出的丝材长度:mm
     double filament_length = 0;
     //曲面层厚:mm

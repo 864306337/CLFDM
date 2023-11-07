@@ -30,9 +30,9 @@ bool GcodeWriter::GenerateGcode(Paths input)
 	for (int i = 0; i < paths.size(); i++)
 	{
 		double safepoint[3] = { 0,0,75 };
-		//G1(gcoder, safepoint, 0, 0, this->filament_length-this->retract_length, 4200);	//TEST:回抽在实际运行时不清楚是否如此靠减法生效
+		//G1(gcoder, safepoint, 0, 0, this->filament_length-this->retract_length, 7200);	//TEST:回抽在实际运行时不清楚是否如此靠减法生效
 		gcoder << "G10" << endl;		//回抽
-		G1(gcoder, 4200, safepoint);
+		G1(gcoder, 7200, safepoint);
 		cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
 		string str = "Smooth the path of layer ";
 		str += to_string(i + 1);
@@ -71,7 +71,7 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	{
 		double *p0 = planPaths[i][0][0].p;		//获取当前平面层的第一个点坐标
 		p0[2] += 1;
-		G1(gcoder, 4200, p0);		//新一层抬高一个1mm距离，防止移动时拉丝
+		G1(gcoder, 7200, p0);		//新一层抬高一个1mm距离，防止移动时拉丝
 		this->GeneratePlanePathGcode(gcoder, planPaths[i]);
 	}
 
@@ -80,7 +80,7 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	//concurrency::parallel_for(size_t(0), paths.size(), [&](int i) {
 	//	double safepoint[3] = { 0,0,75 };
 	//	gcoder << "G10" << endl;		//回抽
-	//	G1(gcoder, 4200, safepoint);
+	//	G1(gcoder, 7200, safepoint);
 	//	cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
 	//	string str = "Smooth the path of layer ";
 	//	str += to_string(i + 1);
@@ -93,9 +93,9 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	for (int i = 0; i < paths.size(); i++)
 	{
 		double safepoint[3] = { 0,0,75 };
-		//G1(gcoder, safepoint, 0, 0, this->filament_length-this->retract_length, 4200);	//TEST:回抽在实际运行时不清楚是否如此靠减法生效
+		//G1(gcoder, safepoint, 0, 0, this->filament_length-this->retract_length, 7200);	//TEST:回抽在实际运行时不清楚是否如此靠减法生效
 		gcoder << "G10" << endl;		//回抽
-		G1(gcoder, 4200, safepoint);
+		G1(gcoder, 7200, safepoint);
 		cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
 		string str = "Smooth the path of layer ";
 		str += to_string(i + 1);
@@ -271,9 +271,9 @@ bool GcodeWriter::GenerateHeadOfGcode(ofstream& gcoder)
 bool GcodeWriter::GeneratePreProcess(ofstream& gcoder)
 {
 	gcoder << ";PreProcess Clear Nozzle." << endl;
-	gcoder << "G1 F720 X-60 Y-65 Z0.4" << endl;
+	gcoder << "G1 F720 X-60 Y-65 Z0.2" << endl;
 	gcoder << ";M221 S300				 ;set flow is 300 %" << endl;
-	gcoder << "G1 F200 X-40 E8" << endl;
+	gcoder << "G1 F200 X0 E8" << endl;
 	gcoder << ";M221 T1 S100             ;reset flow is 100%" << endl;
 	gcoder << "M82" << endl;
 	gcoder << "G92 E0" << endl;
@@ -771,7 +771,7 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		//将变换后得到的XYZAB值输出到Gcode文件中
 		if (i == 0)
 		{
-			G1(gcoder, gnodes[i].p, out_A, out_B, gnodes[i].length, 4200, 0);
+			G1(gcoder, gnodes[i].p, out_A, out_B, gnodes[i].length, 7200, 0);
 		}
 		else
 		{
@@ -801,7 +801,7 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 				tag = path[i][j].p;
 				if (j == 0)
 				{
-					G1(gcoder, tag, 0, 0, this->filament_length, 4200);
+					G1(gcoder, tag, 0, 0, this->filament_length, 7200);
 				}
 				else if (j > 0)
 				{
@@ -834,7 +834,7 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 				tag = path[i][j].p;
 				if (j == path[i].size() - 1)
 				{
-					G1(gcoder, tag, 0, 0, this->filament_length, 4200);
+					G1(gcoder, tag, 0, 0, this->filament_length, 7200);
 				}
 				else if (j < path[i].size() - 1)
 				{

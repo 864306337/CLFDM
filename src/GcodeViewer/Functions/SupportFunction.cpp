@@ -16,18 +16,18 @@ SupportFunction::SupportFunction()
 
 	//初始化参数列表
 	SetIndex(PlaneSupport);
-	AddParameter("墙壁间隔", 3, CLFDM::spinbox, 1, 5, 1);
+	AddParameter("墙壁间隔", 2, CLFDM::spinbox, 1, 5, 1);
 	AddParameter("曲面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
 	AddParameter("平面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
 	AddParameter("支撑垫高", 0, CLFDM::spinbox, 0, 2, 1);
 	AddParameter("墙壁宽度", 1, CLFDM::spinbox, 1, 4, 1);
 	AddParameter("是否生成边缘支撑", 1, CLFDM::checkbox, 0, 0, 0);
 	AddParameter("墙壁支撑方向", 0, CLFDM::combobox, 0, 0, 0);
-	AddPatern("X轴方向", 0);
-	AddPatern("Y轴方向", 1);
+	AddPatern("Y轴方向", 0);
+	AddPatern("X轴方向", 1);
 
 	SetIndex(GridSupport);
-	AddParameter("网格间隔", 3, CLFDM::spinbox, 1, 5, 0.1);
+	AddParameter("网格间隔", 2, CLFDM::spinbox, 1, 5, 0.1);
 	AddParameter("曲面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
 	AddParameter("平面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
 	AddParameter("支撑垫高", 0, CLFDM::spinbox, 0, 5, 1);

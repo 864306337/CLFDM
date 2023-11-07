@@ -26,8 +26,10 @@ int main(int argc, char** argv)
 	splash->setPixmap(pix);
 	splash->show();
 
+	auto coder = QTextCodec::codecForName("GBK");
+
 	MainWindow w;
-	w.setWindowTitle("CLFDM");
+	w.setWindowTitle(coder->toUnicode("CLFDMÎåÖáÇÐÆ¬Èí¼þ"));
 	w.show();
 
 	splash->finish(&w);

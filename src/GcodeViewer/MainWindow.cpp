@@ -273,7 +273,7 @@ void MainWindow::aboutSlot()
 	QSharedPointer<QMessageBox> aboutBox = QSharedPointer<QMessageBox>(new QMessageBox);
 	
 	aboutBox->setWindowTitle(coder->toUnicode("关于本软件"));
-	aboutBox->setText(coder->toUnicode("软件版本：1.1<br> CLFDM由季华实验室自由成型增材制造团队研发<br> 面向五轴3D打印曲面切片及路径规划的解决方案"));
+	aboutBox->setText(coder->toUnicode("软件版本：1.0<br> CLFDM由季华实验室自由成型增材制造团队研发<br> 面向五轴3D打印曲面切片及路径规划的解决方案"));
 	aboutBox->setIconPixmap(logo);
 	aboutBox->exec();
 }

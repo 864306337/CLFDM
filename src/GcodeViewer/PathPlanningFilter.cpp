@@ -59,8 +59,8 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 					int mode = i % 3;
 					switch (mode)
 					{
-					case 0: reference = this->SetPathModeToYaxis(layer);  break;
-					case 1: reference = this->SetPathModeToXaxis(layer);  break;
+					case 0: reference = this->SetPathModeToXaxis(layer);  break;
+					case 1: reference = this->SetPathModeToYaxis(layer);  break;
 					case 2: reference = this->SetPathModeToBoundary(layer);  break;
 					default:break;
 					}
@@ -82,11 +82,11 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 				//实现X轴和Y轴方向的交替
 				if (i % 2 == 0)
 				{
-					reference = this->SetPathModeToYaxis(layer);
+					reference = this->SetPathModeToXaxis(layer);
 				}
 				else if (i % 2 == 1)
 				{
-					reference = this->SetPathModeToXaxis(layer);
+					reference = this->SetPathModeToYaxis(layer);
 				}
 				break;
 			}
@@ -127,10 +127,10 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 					switch (mode)
 					{
 					case 0:
-						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::YAxis);
+						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::XAxis);
 						this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());  break;
 					case 1:
-						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::XAxis);
+						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::YAxis);
 						this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());  break;
 					case 2:
 						gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::Boundary);
@@ -158,12 +158,12 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 				//实现X轴和Y轴方向的交替
 				if (i % 2 == 0)
 				{
-					gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::YAxis);
+					gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::XAxis);
 					this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());
 				}
 				else if (i % 2 == 1)
 				{
-					gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::XAxis);
+					gpath->GenerateConnectedPath(contour.GetContourEdgePolyData(), contour.GetPolyData(), PathType::YAxis);
 					this->pathsPolyData.push_back(gpath->GetPrintPathPolyData());
 				}
 				break;

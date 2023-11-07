@@ -31,7 +31,7 @@ void PlaneSlicer::Filter(vtkPolyData* input)
 		contour->GenerateContourEdgesOn();
 		double* range = scalars->GetRange();
 		vtkIdType index = 0;
-		double value = range[0] + this->thickness;
+		double value = range[0] + this->thickness / 2;
 		while (value < range[1])
 		{
 			contour->SetValue(index++, value);
@@ -42,7 +42,7 @@ void PlaneSlicer::Filter(vtkPolyData* input)
 		outputData = contour->GetOutput(1);					//outputData保存整体结果
 		
 		Utility* u = Utility::GetInstance();
-		value = range[0] + this->thickness;
+		value = range[0] + this->thickness / 2;
 		while (value < range[1])
 		{
 			vtkThreshold* threshold = vtkThreshold::New();
@@ -59,7 +59,7 @@ void PlaneSlicer::Filter(vtkPolyData* input)
 	{
 		//提取高度范围
 		double* range = scalars->GetRange();
-		double value = range[0] + this->thickness;
+		double value = range[0] + this->thickness / 2;
 		int index = 0;
 		//遍历高度做裁剪切片
 		vtkAppendPolyData* append = vtkAppendPolyData::New();

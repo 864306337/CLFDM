@@ -626,13 +626,16 @@ QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QTimeEdit::down-arrow, QDateEd
                    <string>mm/min</string>
                   </property>
                   <property name="minimum">
-                   <number>400</number>
+                   <number>0</number>
                   </property>
                   <property name="maximum">
-                   <number>5000</number>
+                   <number>10000</number>
+                  </property>
+                  <property name="singleStep">
+                   <number>60</number>
                   </property>
                   <property name="value">
-                   <number>2400</number>
+                   <number>4800</number>
                   </property>
                   <property name="displayIntegerBase">
                    <number>10</number>
@@ -718,7 +721,7 @@ QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QTimeEdit::down-arrow, QDateEd
                 <item>
                  <widget class="QDoubleSpinBox" name="alphaSpinBox">
                   <property name="decimals">
-                   <number>1</number>
+                   <number>2</number>
                   </property>
                   <property name="maximum">
                    <double>3.000000000000000</double>
@@ -727,7 +730,7 @@ QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QTimeEdit::down-arrow, QDateEd
                    <double>0.100000000000000</double>
                   </property>
                   <property name="value">
-                   <double>1.100000000000000</double>
+                   <double>1.050000000000000</double>
                   </property>
                  </widget>
                 </item>
@@ -819,10 +822,10 @@ QSpinBox::down-arrow, QDoubleSpinBox::down-arrow, QTimeEdit::down-arrow, QDateEd
                    <number>60</number>
                   </property>
                   <property name="maximum">
-                   <number>550</number>
+                   <number>500</number>
                   </property>
                   <property name="value">
-                   <number>220</number>
+                   <number>200</number>
                   </property>
                  </widget>
                 </item>
