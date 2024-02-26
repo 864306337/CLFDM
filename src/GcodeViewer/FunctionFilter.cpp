@@ -20,6 +20,10 @@ void FunctionFilter::Filter(vtkPolyData* input)
 	this->outputData = Filter->GetOutput();
 }
 
+void FunctionFilter::Filter(vtkPolyDataCollection* input)
+{
+}
+
 void FunctionFilter::Filter(vtkAlgorithmOutput* input)
 {
 	vtkTriangleFilter* Filter = vtkTriangleFilter::New();
@@ -38,4 +42,14 @@ vtkPolyData* FunctionFilter::GetOutputData()
 vtkAlgorithmOutput* FunctionFilter::GetOutputPort()
 {
 	return outputPort;
+}
+
+vector<vector<pathNode>> FunctionFilter::GetPrintPaths()
+{
+	return vector<vector<pathNode>>();
+}
+
+vector<vtkPolyData*> FunctionFilter::GetPathsPolyData()
+{
+	return vector<vtkPolyData*>();
 }

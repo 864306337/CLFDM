@@ -12,6 +12,7 @@ SupportFunction::SupportFunction()
 	//填充支撑结构类型
 	AddType("墙壁支撑结构", PlaneSupport);
 	AddType("网格支撑结构", GridSupport);
+	AddType("切向曲面支撑结构", TangentSupport);
 	AddType("无支撑结构", NonSupport);
 
 	//初始化参数列表
@@ -32,6 +33,10 @@ SupportFunction::SupportFunction()
 	AddParameter("平面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
 	AddParameter("支撑垫高", 0, CLFDM::spinbox, 0, 5, 1);
 	AddParameter("是否生成边缘支撑", 1, CLFDM::checkbox, 0, 0, 0);
+
+	SetIndex(TangentSupport);
+	AddParameter("平面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
+	AddParameter("墙壁宽度", 2, CLFDM::spinbox, 2, 6, 0.5);
 
 	//设置默认支撑结构
 	SetIndex(PlaneSupport);
@@ -59,6 +64,10 @@ void SupportFunction::Execute()
 	{
 		QtConcurrent::run(this, &SupportFunction::ExecuteGrid);
 		break;
+	}
+	case TangentSupport:
+	{
+		QtConcurrent::run(this, &SupportFunction::ExecuteTangent);
 	}
 	case NonSupport:
 	{
@@ -134,6 +143,54 @@ void SupportFunction::ExecuteGrid()
 	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
 	polyDataStorage->SetSupportSlice(slicer->GetOutputData());
 	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
+	ProgressBar(100);
+
+	renderUpdate = true;
+	LOG("End Support Generation...");
+}
+
+void SupportFunction::ExecuteTangent()
+{
+	tangent = new SupportStructureCurve();
+	tangentSlicer = new TangentSlicer();
+	polyDataStorage = PolyDataStorage::GetInstance();
+	auto layers = polyDataStorage->GetCurveLayers();
+	//更新参数
+	tangent->SetSettings(setting);
+	tangentSlicer->SetSettings(setting);
+	//生成支撑结构
+	LOG("Generate support structure");
+	ProgressBar(20);
+	//生成支撑结构
+	auto layer = layers->GetNextItem();
+	tangent->SetLayer(layer);
+	tangent->GenerateSupportStructure();
+	vtkAppendPolyData* supportPolyData = vtkAppendPolyData::New();
+	supportPolyData->AddInputData(tangent->GetBoundarySupport());
+	supportPolyData->AddInputData(tangent->GetCurveSupport());
+	supportPolyData->Update();
+	polyDataStorage->SetSupportStructure(supportPolyData->GetOutput());	//存储支撑结构
+	ProgressBar(40);
+	//支撑结构切片
+	tangentSlicer->Start(tangent->GetBoundarySupport(), tangent->GetCurveSupport());
+	polyDataStorage->SetPlaneData(tangentSlicer->GetPlanPaths());
+	auto curveData = polyDataStorage->GetCurveData();
+	curveData.insert(curveData.begin(), *(tangentSlicer->GetCurvePaths().begin()));
+	polyDataStorage->SetCurveData(curveData);
+	
+	ProgressBar(60);
+	//生成所有曲面+支撑结构的打印路径模型
+	auto paths = polyDataStorage->GetCurvePaths();
+	vtkAppendPolyData* slicePolyData = vtkAppendPolyData::New();
+	for (int i = 0; i < paths.size(); i++)
+	{
+		slicePolyData->AddInputData(paths[i]);
+	}
+	slicePolyData->AddInputData(tangentSlicer->GetOutputData());
+	slicePolyData->Update();
+
+	polyDataStorage->SetSupportSlice(tangentSlicer->GetOutputData());
+	polyDataStorage->Add(slicePolyData->GetOutput());
 	ProgressBar(100);
 
 	renderUpdate = true;

@@ -3,6 +3,7 @@
 #include "MainWindow.h"
 #include "QtConcurrent/qtconcurrentrun.h"
 
+#include <QTime>
 #include "Logging.h"
 
 PathFunction::PathFunction()
@@ -28,6 +29,18 @@ PathFunction::PathFunction()
 	AddPatern("交替样式", 0);
 	AddPatern("边界样式", 1);
 	AddPatern("轴向样式", 2);
+	//设置变宽度路径规划
+	SetIndex(VariablePlanner);
+	//填充信息
+	AddParameter("最小路径宽度", 0.2, CLFDM::spinbox, 0.1, 0.8, 0.1);
+	AddParameter("最大路径宽度", 0.6, CLFDM::spinbox, 0.1, 0.8, 0.1);
+	AddParameter("Remesh目标边长", 1.00, CLFDM::spinbox, 0.5, 2.5, 0.1);
+	AddParameter("路径样式", 0, CLFDM::combobox);
+	AddPatern("交替样式", 0);
+	AddPatern("边界样式", 1);
+	AddPatern("轴向样式", 2);
+	//设置默认的路径规划策略
+	SetIndex(UniformPlanner);
 }
 
 PathFunction::~PathFunction()
@@ -69,21 +82,33 @@ void PathFunction::Recover()
 	setting->PathRecoverButtonDependency();
 }
 
+
 void PathFunction::ExecuteUniformPlanner()
 {
+	QTime tim1;
+	//初始化切片器
+	tim1.start();
 	//初始化路径规划器
-	path = new PathPlanningFilter();
+	path = new PathStrategy(UniformPath);
 	//读取参数
 	path->SetSettings(setting);
+	int a = tim1.elapsed();
 	//执行路径规划
+	tim1.restart();
 	polyDataStorage = PolyDataStorage::GetInstance();
-	path->Filter(polyDataStorage->GetCurveLayers());
+	path->Execute(polyDataStorage->GetCurveLayers());
+	a = tim1.elapsed();
+	string tim = to_string(a);
+	string res = "Time: ";
+	res += tim;
+	LOG(QString::fromStdString(res));
+
 	//存储结果
+	tim1.restart();
 	polyDataStorage->SetCurvePaths(path->GetPathsPolyData());
 	polyDataStorage->SetCurveData(path->GetPrintPaths());
 	polyDataStorage->Add(path->GetOutputData());
-
-	setting->PathExecuteButtonDependency();
+	a = tim1.elapsed();
 
 	renderUpdate = true;
 	ProgressBar(100);
@@ -92,10 +117,33 @@ void PathFunction::ExecuteUniformPlanner()
 
 void PathFunction::ExecuteVariablePlanner()
 {
-	setting->PathExecuteButtonDependency();
+	QTime tim1;
+	//初始化
+	tim1.start();
+	//初始化路径规划器
+	path = new PathStrategy(VariablePath);
+	//读取参数
+	path->SetSettings(setting);
+	int a = tim1.elapsed();
+	//执行路径规划
+	tim1.restart();
+	polyDataStorage = PolyDataStorage::GetInstance();
+	path->Execute(polyDataStorage->GetCurveLayers());
+	a = tim1.elapsed();
+	string tim = to_string(a);
+	string res = "Time: ";
+	res += tim;
+	LOG(QString::fromStdString(res));
+
+	//存储结果
+	tim1.restart();
+	polyDataStorage->SetCurvePaths(path->GetPathsPolyData());
+	polyDataStorage->SetCurveData(path->GetPrintPaths());
+	polyDataStorage->Add(path->GetOutputData());
+	a = tim1.elapsed();
 
 	renderUpdate = true;
 	ProgressBar(100);
 	LOG("End Path Planning...");
-	return;
 }
+

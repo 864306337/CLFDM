@@ -86,10 +86,12 @@ bool GcodeFunction::ExecuteGcodeWriter()
 	bool flag;
 	if (polyDataStorage->GetPlaneData().size() == 0)
 	{
+		qDebug() << "生成仅仅曲面路径" << endl;
 		flag = gcode->GenerateGcode(polyDataStorage->GetCurveData());
 	}
 	else
 	{
+		qDebug() << "生成平面+曲面路径" << endl;
 		flag = gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
 	}
 

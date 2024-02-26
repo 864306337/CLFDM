@@ -230,10 +230,22 @@ void SliceFilter::Filter(vtkPolyData* input)
 			fillHoles->SetHoleSize(15);
 			fillHoles->Update();
 			cout << "ÐÞ¸´ÇÐ¸îÃæ¿×¶´" << endl;
+			vtkSmartPointer<vtkDoubleArray> thicknessField = vtkSmartPointer<vtkDoubleArray>::New();
+			thicknessField->SetNumberOfTuples(fillHoles->GetOutput()->GetNumberOfPoints());
+			thicknessField->SetNumberOfComponents(1);
+			thicknessField->FillValue(settings->get<double>("ÇúÃæ²ãºñ"));
+			thicknessField->SetName("Thickness");
+			fillHoles->GetOutput()->GetPointData()->SetScalars(thicknessField);
 			this->layers->AddItem(fillHoles->GetOutput());
 		}
 		else
 		{
+			vtkSmartPointer<vtkDoubleArray> thicknessField = vtkSmartPointer<vtkDoubleArray>::New();
+			thicknessField->SetNumberOfTuples(sliceLayers[i]->GetNumberOfPoints());
+			thicknessField->SetNumberOfComponents(1);
+			thicknessField->FillValue(settings->get<double>("ÇúÃæ²ãºñ"));
+			thicknessField->SetName("Thickness");
+			sliceLayers[i]->GetPointData()->SetScalars(thicknessField);
 			this->layers->AddItem(sliceLayers[i]);
 		}
 	}

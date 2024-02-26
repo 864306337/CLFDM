@@ -14,7 +14,6 @@
 #include "GcodeWriter.h"
 #include "EditorManager.h"
 #include "PolyDataStorage.h"
-#include "PathPlanningFilter.h"
 #include "SupportStructurePlane.h"
 
 static MainWindow* mw;

@@ -71,7 +71,9 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	{
 		double *p0 = planPaths[i][0][0].p;		//获取当前平面层的第一个点坐标
 		p0[2] += 1;
+		G1(gcoder, filament_length - 2 > 0 ? filament_length - 2 : 0, 2400);	//回抽操作
 		G1(gcoder, 7200, p0);		//新一层抬高一个1mm距离，防止移动时拉丝
+		G1(gcoder, filament_length, 2400);		//出丝操作
 		this->GeneratePlanePathGcode(gcoder, planPaths[i]);
 	}
 
@@ -90,11 +92,17 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	//	});
 	
 	//串行处理路径信息
+
+	for (int i = 0; i < paths.size(); i++)
+	{
+		cout << "这一层切片有" << paths[i].size() << "个顶点" << endl;
+	}
+
 	for (int i = 0; i < paths.size(); i++)
 	{
 		double safepoint[3] = { 0,0,75 };
 		//G1(gcoder, safepoint, 0, 0, this->filament_length-this->retract_length, 7200);	//TEST:回抽在实际运行时不清楚是否如此靠减法生效
-		gcoder << "G10" << endl;		//回抽
+		G1(gcoder, filament_length - 2 > 0 ? filament_length - 2 : 0, 2400);	//回抽操作
 		G1(gcoder, 7200, safepoint);
 		cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
 		string str = "Smooth the path of layer ";
@@ -250,19 +258,19 @@ bool GcodeWriter::GenerateHeadOfGcode(ofstream& gcoder)
 	//输出Gcode头部注释信息
 	gcoder << "; This g-code file is written for test." << endl;
 	gcoder << "; The diameter of PLA filament is " << this->filament_diameter << "mm." << endl;
-	//TODO: 热床温度需要完善补充
 	gcoder << "; Begin of Gcode" << endl;
-	gcoder << "M104 S" << this->nozzle_temperature << endl; //设置喷嘴的温度
-	//gcoder << ";M105" << endl; //获取喷嘴的温度
-	gcoder << "G28" << endl; //移动喷嘴到原点
-	gcoder << "M109 S" << this->nozzle_temperature << endl; //设置喷嘴温度并等待喷嘴升温至目标温度
-	//gcoder << ";M106 S255" << endl; //打开风扇，并设置温度为最大
-	gcoder << "M82" << endl; //设置喷嘴的坐标系统为绝对模式
-	gcoder << "G1 F1800 A0 B0" << endl; //A、B轴复位
-	//gcoder << ";G1 Z100 F1200" << endl; //以1200速度线性移动喷嘴到Z值为100单位处
-	gcoder << "G92 E0" << endl; //设置位置，当前丝材长度标记为0
-	gcoder << "G1 F360 Z100 E" << this->retract_length << endl; //以600速度挤出一个回抽长度
-	gcoder << "G92 E0" << endl; //重新将当前丝材长度标记为0
+	gcoder << "M104 S" << this->nozzle_temperature << endl;			//设置喷嘴的温度
+	gcoder << "M140 S" << this->platform_temperature << endl;		//设置热床温度
+	//gcoder << ";M105" << endl;									//获取喷嘴的温度
+	gcoder << "G28" << endl;										//移动喷嘴到原点
+	gcoder << "M109 S" << this->nozzle_temperature << endl;			//设置喷嘴温度并等待喷嘴升温至目标温度
+	//gcoder << ";M106 S255" << endl;								//打开风扇，并设置温度为最大
+	gcoder << "M82" << endl;										//设置喷嘴的坐标系统为绝对模式
+	gcoder << "G1 F1800 A0 B0" << endl;								//A、B轴复位
+	//gcoder << ";G1 Z100 F1200" << endl;							//以1200速度线性移动喷嘴到Z值为100单位处
+	gcoder << "G92 E0" << endl;										//设置位置，当前丝材长度标记为0
+	gcoder << "G1 F360 Z100 E" << this->retract_length << endl;		//以600速度挤出一个回抽长度
+	gcoder << "G92 E0" << endl;										//重新将当前丝材长度标记为0
 
 	this->filament_length = 0;
 	return true;
@@ -410,14 +418,15 @@ bool GcodeWriter::GeneratePreProcess(ofstream& gcoder)
 bool GcodeWriter::GenerateTailOfGcode(ofstream& gcoder)
 {
 	//gcoder << "M107" << endl;  //关闭风扇
+	gcoder << "G1 X0.0000 Y0.0000 Z100.0000 A0.0000 B0.0000" << endl;
 	gcoder << "M104 S0" << endl; //将喷嘴温度设置为0
-	//gcoder << "M140 S0" << endl; //将热床温度快速设置为0
-	gcoder << "G92 E0" << endl; //将当前丝材长度标记为0
-	gcoder << "G1 F600 E" << -this->retract_length << endl; //回抽：以六百速度回抽一个回抽单位的丝材
-	gcoder << "G28" << endl; //喷嘴复位
+	gcoder << "M140 S0" << endl; //将热床温度快速设置为0
+	//gcoder << "G92 E0" << endl; //将当前丝材长度标记为0
+	//gcoder << "G1 F600 E" << -this->retract_length << endl; //回抽：以六百速度回抽一个回抽单位的丝材
+	//gcoder << "G28" << endl; //喷嘴复位
 	//gcoder << "G1 F600 A0 B0" << endl; //B轴复位
-	gcoder << "M84" << endl; //设置空闲保持，步进器关闭 
-	gcoder << "M104 S0" << endl; //设置喷嘴温度为0
+	//gcoder << "M84" << endl; //设置空闲保持，步进器关闭 
+	//gcoder << "M104 S0" << endl; //设置喷嘴温度为0
 	return true;
 }
 
@@ -586,14 +595,12 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 	//组织AB轴数据
 	for (int i = 0; i < path.size(); i++)
 	{
-		//TODO:这里应该是旋转时候出现的误差源
-		path[i].corrdinate[2] += 0;	//处理支撑结构垫高(0使得支撑垫高不生效)
 		auto n = path[i].normal;
 		double A = atan(n[1] / n[2]);
 		double B = atan(-n[0] / (sqrt(n[1] * n[1] + n[2] * n[2])));
 		A = math->DegreesFromRadians(A);
 		B = math->DegreesFromRadians(B);
-		//检查每一个顶点是否超出45度角，修正旋转角度
+		//检查每一个顶点是否超出最大角度，修正旋转角度
 		if (A < -platform_max_degree || A>platform_max_degree || B < -platform_max_degree || B>platform_max_degree)
 		{
 			double p[3] = { A ,B ,0 };
@@ -609,8 +616,10 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		pts->SetPoint(i, A * scale, B * scale, start);
 		start += step;
 	}
+
 	//利用样条对AB轴数据拟合并平滑
 	cout << "开始打印路径平滑" << endl;
+	
 	vtkSmartPointer<vtkPolyData> out = vtkSmartPointer<vtkPolyData>::New();
 	{
 		vtkNew<vtkSCurveSpline> xSpline;
@@ -702,7 +711,7 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 			break;
 		}
 	}
-
+	
 	//遍历resample数据(存的是角度值，需要变换回弧度值)，变换坐标轴生成G代码
 	//----------------------先处理打印速度----------------------
 	vector<Gnode> gnodes;
@@ -734,7 +743,7 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		transB->Update();
 		transB->TransformPoint(n, n); //B轴旋转法向量
 		transB->TransformPoint(p, p); //B轴旋转坐标点
-		if (isnan(p[0])){continue;}   //旋转变换后可能出现数据出错
+		if (isnan(p[0])) { continue; }   //旋转变换后可能出现数据出错
 		//计算当前路径点坐标与前一个路径点坐标的距离
 		if (i == 0)
 		{
@@ -761,7 +770,6 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		cout << "------------处理打印速度------------" << endl;
 		this->SpeedProcessByDelta(gnodes);
 	}
-	
 	//处理完打印速度后输出Gcode信息
 	for (int i = 0; i < gnodes.size(); i++)
 	{
@@ -801,7 +809,9 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 				tag = path[i][j].p;
 				if (j == 0)
 				{
-					G1(gcoder, tag, 0, 0, this->filament_length, 7200);
+					G1(gcoder, filament_length - 2.0 > 0 ? filament_length - 2.0 : 0, 2400);	//回抽操作
+					G1(gcoder, 7200, tag, 0, 0);
+					G1(gcoder, filament_length, 2400);		//出丝操作
 				}
 				else if (j > 0)
 				{
@@ -810,21 +820,6 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 				}
 				
 			}
-			//--------------只输出首尾两个点---------------
-			/*for (int j = 0; j < path[i].size(); j++)
-			{
-				if (j == 0)
-				{
-					tag = path[i][j].p;
-					G1(gcoder, tag, 0, 0, this->filament_length, plane_speed);
-				}
-				else if (j == path[i].size()-1)
-				{
-					tag = path[i][j].p;
-					this->filament_length += delta_filament_length(path[i][0], path[i][path[i].size() - 1]);
-					G1(gcoder, tag, 0, 0, this->filament_length, plane_speed);
-				}
-			}*/
 		}
 		else if(flag == 1)			//从终点向起点遍历输出
 		{
@@ -834,7 +829,9 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 				tag = path[i][j].p;
 				if (j == path[i].size() - 1)
 				{
-					G1(gcoder, tag, 0, 0, this->filament_length, 7200);
+					G1(gcoder, filament_length - 2.0 > 0 ? filament_length - 2.0 : 0, 2400);	//回抽操作
+					G1(gcoder, 7200, tag, 0, 0);
+					G1(gcoder, filament_length, 2400);		//出丝操作
 				}
 				else if (j < path[i].size() - 1)
 				{
@@ -843,21 +840,6 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 				}
 				
 			}
-			//--------------只输出首尾两个点---------------
-			/*for (int j = path[i].size() - 1; j >= 0; j--)
-			{
-				if (j == path[i].size() - 1)
-				{
-					tag = path[i][j].p;
-					G1(gcoder, tag, 0, 0, this->filament_length, plane_speed);
-				}
-				else if (j == 0)
-				{
-					tag = path[i][j].p;
-					this->filament_length += delta_filament_length(path[i][0], path[i][path[i].size() - 1]);
-					G1(gcoder, tag, 0, 0, this->filament_length, plane_speed);
-				}
-			}*/
 		}
 		
 		if (i < path.size() - 1)
@@ -886,6 +868,7 @@ float GcodeWriter::delta_filament_length(float area)
 		(0.25 * math->Pi() * filament_diameter * filament_diameter);
 }
 
+//从b到a的给丝量计算，TODO：还需要修改等厚的出丝计算逻辑
 double GcodeWriter::delta_filament_length(pathNode a, pathNode b)
 {
 	double* p = a.corrdinate;
@@ -895,28 +878,48 @@ double GcodeWriter::delta_filament_length(pathNode a, pathNode b)
 		return 0;
 	}
 	double e = 0;
-	if (a.scalar == b.scalar)    //同一条路径的顶点
+	if (a.width == -1)	//========================等厚度等宽度处理==========================
 	{
-		
-		double distance = sqrt(math->Distance2BetweenPoints(p, q));
-		e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
-	}
-	else                         //不同路径的顶点
-	{
-		//需要判断两个顶点的距离是否超过阈值，没超过可以挤丝，超过则要停止挤，阈值先设定为10倍的喷头直径
-		double distance = math->Distance2BetweenPoints(p, q);
-		if (distance < 0)
+		if (a.scalar == b.scalar)    //同一条路径的顶点
 		{
-			return 0;
+			double distance = sqrt(math->Distance2BetweenPoints(p, q));
+			e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
 		}
-		distance = sqrt(distance);
-		if (distance > 10 * this->nozzle_diameter)
+		else                         //不同路径的顶点
+		{
+			//需要判断两个顶点的距离是否超过阈值，没超过可以挤丝，超过则要停止挤，阈值先设定为10倍的喷头直径
+			double distance = sqrt(math->Distance2BetweenPoints(p, q));
+			if (distance < 0)
+			{
+				return 0;
+			}
+			if (distance > 10 * this->nozzle_diameter)
+			{
+				e = 0;
+			}
+			else
+			{
+				e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+			}
+		}
+	}
+	else    //==========================变厚度变宽度处理====================================
+	{
+		auto thickness1 = a.thickness;
+		auto width1 = a.width;
+		if (a.scalar != b.scalar)
 		{
 			e = 0;
 		}
 		else
 		{
-			e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+			auto thickness2 = b.thickness;
+			auto width2 = b.width;
+			double distance = sqrt(vtkMath::Distance2BetweenPoints(p, q));
+			double s1 = thickness1 * width1;
+			double s2 = thickness2 * width2;
+			e = ((s1 + sqrt(s1 * s2) + s2) / 3 * distance) / (vtkMath::Pi() * 0.25 * 1.75 * 1.75);
+			e = e * extrude_scale;
 		}
 	}
 	return e;

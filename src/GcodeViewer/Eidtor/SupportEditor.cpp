@@ -53,6 +53,10 @@ void SupportEditor::deleteSlot()
 		return;
 	}
 	vtkIdTypeArray* selectedCellIds = callback->GetSelectedCellIds();
+	if (!selectedCellIds)
+	{
+		return;
+	}
 	if (selectedCellIds->GetNumberOfValues() == 0)
 	{
 		return;
@@ -87,11 +91,14 @@ void SupportEditor::Complete()
 	polyDataStorage->SetSupportStructure(support);
 	polyDataStorage->SetSupportSlice(slice);
 	//更新平面切片路径点信息数据
-	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
-	vtkSmartPointer<vtkPolyData> result = slicer->GetWholeSlicePolyData(
-		polyDataStorage->GetPolyDataVector(), setting->get <double>("支撑垫高"));
-	polyDataStorage->Undo();
-	polyDataStorage->Add(result);
+	if (slicer->GetLayers().size() > 0)
+	{
+		polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
+		vtkSmartPointer<vtkPolyData> result = slicer->GetWholeSlicePolyData(
+			polyDataStorage->GetPolyDataVector(), setting->get <double>("支撑垫高"));
+		polyDataStorage->Undo();
+		polyDataStorage->Add(result);
+	}
 	MainWindow* mw = qobject_cast<MainWindow*>(this->parentWidget());
 	mw->Render();
 }

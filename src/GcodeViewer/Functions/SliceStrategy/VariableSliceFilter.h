@@ -71,6 +71,10 @@ public:
     virtual vtkPolyData* GetResultLayersData();
     //设置参数
     virtual void SetSettings(Settings* input);
+    //获取参考切片集合(存储所有细切曲面,作为生成厚度场的参考曲面)
+    vector<vtkPolyData*> GetReferenceLayers();
+    //获取厚度场数据(需要在GetResultLayersData函数后执行)
+    vector<vtkSmartPointer<vtkDoubleArray>> GetThicknessFields();
     
 protected:
     //计算三角形面积
@@ -96,6 +100,7 @@ protected:
 private:
     int method = 0;                                 //分层算法选择
     int numOfLayers = 4;                            //分层层数
+    double thicknessRange[2] = {0.2, 0.6};          //层厚变化范围
     double topTheshold = 20;                        //上表面提取阈值
     double bottomTheshold = 20;                     //下表面提取阈值
 
@@ -109,5 +114,7 @@ private:
     vtkSmartPointer<vtkPolyData> mapMeshPolyData;   //映射网格
     double* bounds;                                 //原始模型包围盒
     vtkSmartPointer<vtkPolyDataCollection> layers;  //切片集合
+    vector<vtkPolyData*> reference;                 //参考切片集合
+    vector<vtkSmartPointer<vtkDoubleArray>> layerThicknessFields;   //厚度场数据
 };
 

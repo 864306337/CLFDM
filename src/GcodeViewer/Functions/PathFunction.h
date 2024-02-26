@@ -1,8 +1,8 @@
 #pragma once
 #include "BaseFunction.h"
-#include "PathPlanningFilter.h"
 
 #include <QStackedWidget>
+#include <PathStrategy/PathStrategy.h>
 
 #define UniformPlanner 0
 #define VariablePlanner 1
@@ -18,11 +18,13 @@ public:
 	void Execute() override;
 	void Recover() override;
 private:
+	//执行等宽度路径规划算法
 	void ExecuteUniformPlanner();
+	//执行变宽度路径规划算法
 	void ExecuteVariablePlanner();
 
 private:
-	PathPlanningFilter* path;
+	PathStrategy* path;
 	
 	QStackedWidget* paramWidgets;
 };

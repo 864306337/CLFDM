@@ -42,9 +42,9 @@ public:
     //设置路径宽度(默认0.4mm)——与喷嘴直径一致
     void SetPathWidth(double width);
     //获取所有层的打印路径，层次:层——路径——路径点
-    vector<vector<pathNode>> GetPrintPaths();
+    virtual vector<vector<pathNode>> GetPrintPaths() override;
     //所有层的路径polyData集合（每层polydata都是用线连接起来的路径）
-    vector<vtkPolyData*> GetPathsPolyData();
+    virtual vector<vtkPolyData*> GetPathsPolyData() override;
     //设置路径规划模式
     void SetPathPatternMode(int mode);
     //设置使用CGAL测地距离生成器(默认使用VTK)

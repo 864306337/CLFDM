@@ -28,7 +28,9 @@ SliceFunction::SliceFunction()
 	AddParameter("分层方法", 0, CLFDM::combobox, 0, 0, 0);
 	AddPatern("曲面参数化映射", 0);
 	AddPatern("纹理贴图映射", 1);
-	AddParameter("分层数量", 4, CLFDM::spinbox, 1, 10, 1);
+	AddParameter("预计分层数量", 4, CLFDM::spinbox, 1, 10, 1);
+	AddParameter("最小可变层厚", 0.2, CLFDM::spinbox, 0.1, 0.8, 0.1);
+	AddParameter("最大可变层厚", 0.6, CLFDM::spinbox, 0.1, 0.8, 0.1);
 	AddParameter("上表面提取角度阈值", 20, CLFDM::spinbox, 0, 30, 1);
 	AddParameter("下表面提取角度阈值", 20, CLFDM::spinbox, 0, 30, 1);
 
@@ -107,26 +109,35 @@ void SliceFunction::ExecuteUniformSlicer()
 	polyDataStorage->Add(slicer->GetLayersPolyData());
 	a = tim1.elapsed();
 
+	setting->SliceExecutuButtonDependency();
 	renderUpdate = true;
-
+	ProgressBar(100);
 	LOG("End Slice...");
 }
 
 void SliceFunction::ExecuteVariableSlicer()
 {
+	QTime tim1;
+	//初始化
+	tim1.start();
 	//切片器初始化
 	slicer = new SliceStrategy(VariableSlice);
 	slicer->SetSettings(setting);
-
+	int a = tim1.elapsed();
 	//执行切片
+	tim1.restart();
 	polyDataStorage = PolyDataStorage::GetInstance();
 	slicer->Execute(polyDataStorage->Get());
-	
+	a = tim1.elapsed();
 	//数据更新
+	tim1.restart();
 	polyDataStorage->SetCurveLayers(slicer->GetLayers());
 	polyDataStorage->Add(slicer->GetLayersPolyData());
+	a = tim1.elapsed();
+	setting->SliceExecutuButtonDependency();
 
 	renderUpdate = true;
+	ProgressBar(100);
 	LOG("End Slice...");
 }
 

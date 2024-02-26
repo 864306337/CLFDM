@@ -2,11 +2,14 @@
 #include "BaseFunction.h"
 #include "SupportStructurePlane.h"
 #include "SupportStructureGrid.h"
+#include "SupportStructureCurve.h"
 #include "PlaneSlicer.h"
+#include "TangentSlicer.h"
 
 #define PlaneSupport 0
 #define GridSupport 1
-#define NonSupport 2
+#define TangentSupport 2
+#define NonSupport 3
 
 class SupportFunction : public BaseFunction
 {
@@ -23,11 +26,15 @@ private:
 	void ExecutePlane();
 	//网格支撑结构
 	void ExecuteGrid();
+	//切向曲面支撑结构
+	void ExecuteTangent();
 	//无支撑结构
 	void ExecuteNone();
 
 private:
 	SupportStructurePlane* plane;
 	SupportStructureGrid* grid;
+	SupportStructureCurve* tangent;
 	PlaneSlicer* slicer;
+	TangentSlicer* tangentSlicer;
 };

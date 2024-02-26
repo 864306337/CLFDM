@@ -14,7 +14,7 @@
 #include <vtkTransform.h>
 
 #include "Utility.h"
-#include "PathPlanningFilter.h"
+#include "PathStrategy/PathPlanningFilter.h"
 #include "PlaneSlicer.h"
 #include "Settings.h"
 
