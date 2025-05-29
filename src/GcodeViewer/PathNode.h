@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <vtkPoints.h>
+#include <Windows.h>
 using namespace std;
 
 enum PathType { Boundary, XAxis, YAxis, Round, ParamBoundary, ParamRound, ParamXAxis, ParamYAxis };

@@ -7,6 +7,9 @@
 #include "QWaitting.h"
 #include <QString>
 
+#define ABGcode 0
+#define ACGcode 1
+
 class GcodeFunction : public BaseFunction
 {
 public:

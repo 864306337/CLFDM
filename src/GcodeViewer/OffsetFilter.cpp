@@ -26,8 +26,23 @@ void OffsetFilter::Filter(vtkPolyData* input)
 	normalFilter->SetComputeCellNormals(1);
 	normalFilter->SetSplitting(0);
 	//normalFilter->SetConsistency(1);
-	//normalFilter->SetAutoOrientNormals(1);
+	normalFilter->SetAutoOrientNormals(1);
 	normalFilter->Update();
+
+	if (normalFilter->GetOutput()->GetPointData()->GetNormals()->GetTuple(0)[2] < 0)
+	{
+		auto normals = normalFilter->GetOutput()->GetPointData()->GetNormals();
+		for (int i = 0; i < normals->GetNumberOfTuples(); i++)
+		{
+			double n[3];
+			normals->GetTuple(i, n);
+			vtkMath::MultiplyScalar(n, -1);
+			normals->SetTuple(i, n);
+		}
+		
+		normalFilter->GetOutput()->GetPointData()->SetNormals(normals);
+		normalFilter->GetOutput()->GetPointData()->Modified();
+	}
 
 	vtkDataArray* pNormals = normalFilter->GetOutput()->GetPointData()->GetNormals();
 	int nNormals = pNormals->GetNumberOfTuples();
@@ -442,6 +457,55 @@ void OffsetFilter::SetRemeshOn(bool flag)
 	this->isRemesh = flag;
 }
 
+void OffsetFilter::OffsetSurfaceUpward(vtkPolyData* base)
+{
+	Utility* u = Utility::GetInstance();
+
+	this->polyData = u->RemeshByVCG(base, 2.0f);
+
+	//1.计算法向量
+	vtkSmartPointer<vtkPolyDataNormals> normalFilter = vtkSmartPointer<vtkPolyDataNormals>::New();
+	normalFilter->SetInputData(polyData);
+	normalFilter->SetComputePointNormals(1);
+	normalFilter->SetComputeCellNormals(1);
+	normalFilter->SetAutoOrientNormals(1);
+	normalFilter->Update();
+
+	auto pNormals = normalFilter->GetOutput()->GetPointData()->GetNormals();
+	int nNormals = pNormals->GetNumberOfTuples();
+	auto normalData = normalFilter->GetOutput();
+
+	vtkSmartPointer<vtkPoints> temp = vtkSmartPointer<vtkPoints>::New();
+	temp->DeepCopy(normalData->GetPoints());
+	//2.计算偏移面
+	vtkMath* math;
+	for (int i = 0; i < nNormals; i++)
+	{
+		//提取每个顶点的坐标和法向量
+		double org[3];
+		normalData->GetPoint(i, org);
+		double nor[3];
+		normalData->GetPointData()->GetNormals()->GetTuple(i, nor);
+		//根据顶点法向量偏置顶点坐标
+		double tar[3];
+		//偏置顶点
+		math->MultiplyScalar(nor, thickness);
+		math->Add(org, nor, tar);
+		//更新原数据
+		temp->SetPoint(i, tar);
+	}
+	temp->Modified();
+	//替换顶点数据作为偏置结果
+	normalData->SetPoints(temp);
+	//清理孤立点以及退化面等数据
+	vtkCleanPolyData* cleanFilter = vtkCleanPolyData::New();
+	cleanFilter->SetInputData(normalData);
+	cleanFilter->Update();
+
+	upwardData = cleanFilter->GetOutput();
+	cout << "增加层片" << endl;
+}
+
 void OffsetFilter::SetRemeshNumberOfPoints(int input)
 {
 	this->nps = input;
@@ -455,6 +519,11 @@ vtkPolyData* OffsetFilter::GetOffsetTopData()
 vtkPolyData* OffsetFilter::GetOffsetBottomData()
 {
 	return this->offsetBottomData;
+}
+
+vtkPolyData* OffsetFilter::GetUpwardData()
+{
+	return upwardData;
 }
 
 void OffsetFilter::Initialize()

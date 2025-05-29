@@ -3,6 +3,7 @@
 #include <map>
 #include <PolyDataStorage.h>
 #include <Settings.h>
+#include <Windows.h>
 using namespace std;
 
 class BaseTool

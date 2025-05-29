@@ -10,6 +10,7 @@
 #include "PolyDataStorage.h"
 #include "Actor.h"
 #include "Window.h"
+#include <Windows.h>
 using namespace std;
 
 class QMainWidget  : public QWidget

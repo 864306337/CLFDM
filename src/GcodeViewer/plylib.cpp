@@ -58,7 +58,7 @@ of Greg Turk and on the work of Claudio Rocchini
 #include <math.h>
 #include <string.h>
 #include <assert.h>
-
+#include <Windows.h>
 #include <vector>
 #include <algorithm>
 

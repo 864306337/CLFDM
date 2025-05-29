@@ -111,9 +111,12 @@ namespace
 						double pre_B = pre_rotate[1];
 
 						tmpdata = RotateModel(tmpdata, x, pre_A, y, pre_B, true);
+						//tmpdata = RotateModel(tmpdata, x, pre_A, z, pre_B, true);
+
 					}
 					//增量插入顶点路径
 					tmpdata = RotateModel(tmpdata, x, A, y, B, false);
+					//tmpdata = RotateModel(tmpdata, x, A, z, B, false);
 					tmpdata->GetPoints()->InsertNextPoint(p);
 					tmpdata->Modified();
 					this->pathPoints->InsertNextPoint(p);	//这行已经作用不大
@@ -153,7 +156,8 @@ namespace
 					double B = rotate[1];
 
 					vtkSmartPointer<vtkPolyData> tmpPlane = RotateModel(origin_plane->GetOutput(), x, A, y, B, false);
-
+					//vtkSmartPointer<vtkPolyData> tmpPlane = RotateModel(origin_plane->GetOutput(), x, A, z, B, false);
+					
 					plane->GetOutput()->SetPoints(tmpPlane->GetPoints());
 				}
 

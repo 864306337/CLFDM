@@ -52,6 +52,7 @@ public:
     //获取当前切片的路径规划数据
     Path GetPath();
     void SetGenerateWidthColorMap(bool flag = false);
+    void SetResamplePathNode(bool flag = true);
     vtkSmartPointer<vtkPolyData> GetWidthColorMap();
     //设置参数
     virtual void SetSettings(Settings* input);
@@ -116,7 +117,8 @@ protected:
     bool ComputwNumberOfSubPath(vtkSmartPointer<vtkPolyData> texture, vector<vector<Point_3>> paths);
     //计算路径顶点宽度图
     void ComputeWidthColorMap(vector<vtkSmartPointer<vtkPoints>>coords, vector<vector<double>> widthFields);
-
+    //计算子路径数量
+    int ComputeNumberOfSubPaths(vtkSmartPointer<vtkPolyData> layer);
 private:
     Utility* u;
     int numOfSub = 50;                                              //单条路径数量
@@ -131,6 +133,7 @@ private:
     vector<vtkSmartPointer<vtkPoints>> pointCoords;                 //路径点坐标
     Path path;                                                      //当前切片路径数据
     bool isColorMap = false;                                        //是否生成颜色图
+    bool isResamplePathNode = true;                                 //是否对生成路径点做重采样处理(默认true)
     vtkSmartPointer<vtkPolyData> colorData;                         //宽度颜色点云数据
 };
 

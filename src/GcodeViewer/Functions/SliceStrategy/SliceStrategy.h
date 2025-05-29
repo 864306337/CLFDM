@@ -1,9 +1,11 @@
 #pragma once
 #include "SliceFilter.h"
 #include "VariableSliceFilter.h"
+#include "PlaneSlicer.h"
+#include "UniformSliceFilter.h"
 
 //切片算法类型
-enum StrategyType{ UniformSlice, VariableSlice };
+enum StrategyType{ UniformSlice, VariableSlice, PlaneSlice, CustomUniformSlice };
 
 //切片算法策略
 class SliceStrategy 

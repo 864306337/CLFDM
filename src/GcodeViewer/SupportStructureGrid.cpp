@@ -9,7 +9,7 @@ void SupportStructureGrid::GenerateSupportStructure()
 	//-----------------------------------------------支撑面计算--------------------------------
 	//将layer向内偏移一个层厚
 	OffsetFilter offset;
-	offset.SetThickness(thickness * -1.0);
+	offset.SetThickness(thickness * 1.0);
 	offset.OffsetTopSurface(layer);
 	layer = offset.GetOffsetTopData();
 

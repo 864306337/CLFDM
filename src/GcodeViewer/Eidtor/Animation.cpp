@@ -138,6 +138,7 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	//----------------------------设置渲染器---------------------------
 	//设置摄像头参数
 	renderer->GetActiveCamera()->SetPosition(0, -250, 300);
+	//renderer->GetActiveCamera()->SetPosition(0, -500, 0);
 	renderer->GetActiveCamera()->SetFocalPoint(0, 0, 0);
 	renderer->GetActiveCamera()->Modified();
 
@@ -159,6 +160,7 @@ void Animation::SetPoints(vtkPoints* ps, vtkDoubleArray* rotates, vtkDataArray* 
 	{
 		renderer->AddActor(tubeActor);
 	}
+	renderer->ResetCamera();
 	renderer->SetBackground(1, 1, 1);
 	renWin->AddRenderer(renderer);
 	renWin->SetSize(700, 700);

@@ -9,6 +9,7 @@
 #include <vtkCleanPolyData.h>
 #include <vtkFeatureEdges.h>
 #include <vtkSphereSource.h>
+#include <vtkPlane.h>
 #include <vtkSphere.h>
 #include <vtkCutter.h>
 #include <vtkThreshold.h>
@@ -23,6 +24,7 @@
 #include <vtkBandedPolyDataContourFilter.h>
 #include <vtkPolyDataConnectivityFilter.h>
 #include <vtkParametricFunctionSource.h>
+#include <vtkDijkstraGraphGeodesicPath.h>
 #include "vtkFastMarchingGeodesicDistance.h"
 #include "ResamplePolyLineFilter.h"
 
@@ -81,8 +83,6 @@ void VariablePathFilter::Compute(vtkPolyData* input)
 	if (!ComputePath(pathType))
 		return;
 
-	cout << "该层路径顶点数量：" << pointCoords[0]->GetNumberOfPoints() << endl;
-
 	//整理路径点数据
 	if (!ProcessPathPoints(pathType))
 		return;
@@ -97,6 +97,11 @@ Path VariablePathFilter::GetPath()
 void VariablePathFilter::SetGenerateWidthColorMap(bool flag)
 {
 	isColorMap = flag;
+}
+
+void VariablePathFilter::SetResamplePathNode(bool flag)
+{
+	this->isResamplePathNode = flag;
 }
 
 vtkSmartPointer<vtkPolyData> VariablePathFilter::GetWidthColorMap()
@@ -143,7 +148,7 @@ vtkIdType VariablePathFilter::GetSourcePointIdByTop()
 vtkIdType VariablePathFilter::GetSourcePointIdByCenter()
 {
 	vtkIdType id = -1;
-	double *center = polyData->GetCenter();
+	double* center = polyData->GetCenter();
 	vtkNew<vtkCellLocator> locator;
 	locator->SetDataSet(polyData);
 	locator->Update();
@@ -188,18 +193,17 @@ vtkIdType VariablePathFilter::GetSourcePointIdByGeodesicTop()
 	features->Update();
 
 	auto pids = features->GetOutput()->GetPointData()->GetArray("PointIds");
-	vtkNew<vtkIdList> ids; 
+	vtkNew<vtkIdList> ids;
 	for (int j = 0; j < pids->GetNumberOfTuples(); j++)
 	{
 		ids->InsertNextId(pids->GetTuple1(j));
 	}
 
-	vtkNew<vtkFastMarchingGeodesicDistance> fastMarching;
+	vtkSmartPointer<vtkFastMarchingGeodesicDistance> fastMarching = vtkSmartPointer<vtkFastMarchingGeodesicDistance>::New();
 	fastMarching->SetInputData(polyData);
 	fastMarching->SetSeeds(ids);
 	fastMarching->SetFieldDataName("FMMDist");
 	fastMarching->Update();
-
 
 	auto field = fastMarching->GetOutput()->GetPointData()->GetArray("FMMDist");
 	double maxmium = VTK_DOUBLE_MIN;
@@ -348,7 +352,7 @@ bool VariablePathFilter::ComputePathByBoundary()
 	vtkSmartPointer<vtkAppendPolyData> append = vtkSmartPointer<vtkAppendPolyData>::New();
 	//因为细分等分的缘故，所以从夹心点出发遍历，夹心点即真实路径点
 	//i = 3 开始：去掉第一条路径(因为离得太近)
-	for (int i = 3; i < numOfSub * 2 ; i += 2)
+	for (int i = 3; i < numOfSub * 2; i += 2)
 	{
 		vector<double> pointWidth;
 		vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();
@@ -370,7 +374,7 @@ bool VariablePathFilter::ComputePathByBoundary()
 			{
 				j2++;
 			}
-			
+
 		}
 		if (ps->GetNumberOfPoints() < 3)
 			continue;
@@ -448,7 +452,7 @@ bool VariablePathFilter::ComputePathByXAxis()
 		if (sourceFaces.count(f) > 0 || f > mesh.number_of_faces())
 			continue;
 		sourceFaces.insert(f);
-		shortest_paths.add_source_point(v);							
+		shortest_paths.add_source_point(v);
 	}
 
 	//计算所有边界顶点到源点的最短路径
@@ -650,7 +654,7 @@ bool VariablePathFilter::ComputePathByRound()
 		shortest_paths.shortest_path_points_to_source_points(vertex_descriptor(orderedIds->GetId(i)), std::back_inserter(points));
 		paths.push_back(points);
 	}
-	
+
 	//-------------------最短连接线形成打印路径-----------------------
 	//this->outputData = ResampleShortestLine(paths);
 
@@ -742,8 +746,6 @@ bool VariablePathFilter::ComputePathByParameterAxis()
 	normals->ComputePointNormalsOn();
 	normals->AutoOrientNormalsOn();
 	normals->Update();
-	//normals->FlipNormalsOn();
-	//normals->Update();
 	polyData = normals->GetOutput();
 	//--------------创建参数化平面---------------
 	Mesh mesh;
@@ -773,6 +775,8 @@ bool VariablePathFilter::ComputePathByParameterAxis()
 	fields->SetNumberOfComponents(1);
 	//轴向路径生成
 	//计算路径数量
+	numOfSub = ComputeNumberOfSubPaths(polyData);
+	cout << "路径数量：" << numOfSub << endl;
 	double* bounds = polyData->GetBounds();
 	for (int i = 0; i < fields->GetNumberOfTuples(); i++)
 	{
@@ -781,14 +785,10 @@ bool VariablePathFilter::ComputePathByParameterAxis()
 		if (pathType == PathType::ParamXAxis)		//X轴向，即生成Y值的等值线，属性值应该填入Y值
 		{
 			fields->SetTuple1(i, p[1]);
-			numOfSub = (bounds[3] - bounds[2]) / ((range[1] + range[0]) / 2);
-			//numOfSub = ((bounds[3] - bounds[2]) / range[0] + (bounds[3] - bounds[2]) / range[1]) / 2;
 		}
 		else if (pathType == PathType::ParamYAxis)	//Y轴向，即生成X值的等值线，属性值应该填入Y值
 		{
 			fields->SetTuple1(i, p[0]);
-			numOfSub = (bounds[1] - bounds[0]) / ((range[1] + range[0]) / 2);
-			//numOfSub = ((bounds[1] - bounds[0]) / range[0] + (bounds[1] - bounds[0]) / range[1]) / 2;
 		}
 	}
 
@@ -797,18 +797,18 @@ bool VariablePathFilter::ComputePathByParameterAxis()
 	//根据属性创建等值线
 	vtkSmartPointer<vtkBandedPolyDataContourFilter> contour = vtkSmartPointer<vtkBandedPolyDataContourFilter>::New();
 	contour->SetInputData(texture);
-	//contour->SetScalarModeToIndex();
 	contour->SetScalarModeToValue();
 	contour->SetClipping(true);
 	contour->GenerateContourEdgesOn();
 	int index = 0;
 	//确定步长和起始值
-	double step = (fields->GetRange()[1] - fields->GetRange()[0]) / (numOfSub * 2);	
-	double value = fields->GetRange()[0];
-	while (value < fields->GetRange()[1])
+	vector<double> valueBuffer;
+	double value = 0;
+	for (int i = 0; i <= numOfSub; i++)
 	{
+		value = fields->GetRange()[0] + double(i) / double(numOfSub) * (fields->GetRange()[1] - fields->GetRange()[0]);
 		contour->SetValue(index++, value);
-		value += step;
+		valueBuffer.push_back(value);
 	}
 	contour->Update();
 	contour->GetOutput(1)->GetPointData()->SetScalars(contour->GetOutput()->GetPointData()->GetScalars());
@@ -816,10 +816,10 @@ bool VariablePathFilter::ComputePathByParameterAxis()
 	vector<vtkSmartPointer<vtkPolyData>> projectionCoords;	//投影点坐标数据
 	vector<vector<double>> projectionWidthFields;			//投影点宽度场
 	vector<vector<Point_3>> paths;
-	value = fields->GetRange()[0];
-	while (value < fields->GetRange()[1])
+	for (int i = 0; i < index; i++)
 	{
 		//取出单条等高线
+		value = valueBuffer[i];
 		vtkSmartPointer<vtkThreshold> threshold = vtkSmartPointer<vtkThreshold>::New();
 		threshold->SetAllScalars(true);
 		threshold->SetLowerThreshold(value);
@@ -850,12 +850,11 @@ bool VariablePathFilter::ComputePathByParameterAxis()
 		}
 		//重新采样后存储
 		vector<Point_3> path;
-		for (int j = 0;j<singlePathPoints.size(); j++)
+		for (int j = 0; j < singlePathPoints.size(); j++)
 		{
 			path.push_back(Point_3(singlePathPoints[j][0], singlePathPoints[j][1], singlePathPoints[j][2]));
 		}
 		paths.push_back(path);
-		value += step;
 	}
 	projectionCoords = ResampleShortestLine(paths);
 
@@ -912,114 +911,48 @@ bool VariablePathFilter::ComputePathByParameterAxis()
 	}
 	cout << "计算投影点坐标值完成" << endl;
 	//--------------对投影后顶点计算宽度值-----------------------
-	//以每条路径的每点的宽度存入projectionWidth中
-	for (int i = 0; i < projectionCoords.size(); i++)
+	//取中间插值点作为路径顶点并计算宽度值
+	vtkSmartPointer<vtkPoints> tempPoints = vtkSmartPointer<vtkPoints>::New();	//用于按顺序存储所有路径顶点
+	bool tik = 0;	//用于控制路径遍历方向
+	for (int i = 1; i < index; i++)
 	{
-		auto curPoints = projectionCoords[i];
-		vector<double> projectionWidth;
-		for (int j = 0; j < curPoints->GetNumberOfPoints(); j++)
-		{
-			double p[3], q[3], s[3];
-			curPoints->GetPoint(i, p);
-			if (i == 0)
-			{
-				projectionCoords[i + 1]->GetPoint(j, q);
-				projectionCoords[i + 1]->GetPoint(j, s);
-			}
-			else if (i == projectionCoords.size() - 1)
-			{
-				projectionCoords[i - 1]->GetPoint(j, q);
-				projectionCoords[i - 1]->GetPoint(j, s);
-			}
-			else
-			{
-				projectionCoords[i + 1]->GetPoint(j, q);
-				projectionCoords[i - 1]->GetPoint(j, s);
-			}
-			projectionWidth.push_back(sqrt(vtkMath::Distance2BetweenPoints(p, q)) + sqrt(vtkMath::Distance2BetweenPoints(p, s)));
-		}
-		projectionWidthFields.push_back(projectionWidth);
-	}
-	cout << "计算投影点宽度值完成" << endl;
-	//--------------下采样连接路径点的坐标和宽度-----------------
-	vtkSmartPointer<vtkPoints> tempPoints = vtkSmartPointer<vtkPoints>::New();
-	bool tik = 0;
-	for (int i = 1; i < projectionCoords.size(); i += 2)
-	{
-		auto pathPoints = projectionCoords[i];
-		vector<double> pointWidth; //单条路径的宽度
-		vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();							//单条路径的顶点集
-		double theshold = (range[0] + range[1]) / 2 + sin((double(i) / double(numOfSub * 2)) * vtkMath::Pi()) * (range[1] - range[0]);	//阈值
+		vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();	//记录单条路径的顶点坐标
+		vector<double> ws;													//记录单条路径的宽度值
+		//当前遍历方向判断
+		int begin = 0;
+		int end = 0;
+		int step = 0;
 		if (tik == 0)
 		{
-			int j1 = 0, j2 = 1;
-			while (j2 < pathPoints->GetNumberOfPoints())
-			{
-				double q[3], s[3];
-				pathPoints->GetPoint(j1, q);
-				pathPoints->GetPoint(j2, s);
-				if (theshold <= sqrt(vtkMath::Distance2BetweenPoints(q, s)))
-				{
-					ps->InsertNextPoint(q);
-					tempPoints->InsertNextPoint(q);
-					vtkMath::ClampValue(&projectionWidthFields[i][j1], range);
-					pointWidth.push_back(projectionWidthFields[i][j1]);
-					j1 = j2;
-				}
-				else
-				{
-					j2++;
-					if (j2 == pathPoints->GetNumberOfPoints() - 1)
-					{
-						pathPoints->GetPoint(j2, q);
-						ps->InsertNextPoint(q);
-						tempPoints->InsertNextPoint(q);
-						vtkMath::ClampValue(&projectionWidthFields[i][j2], range);
-						pointWidth.push_back(projectionWidthFields[i][j2]);
-						break;
-					}
-				}
-			}
 			tik = 1;
+			begin = 0;
+			end = projectionCoords[i]->GetNumberOfPoints();
+			step = 1;
 		}
-		else if(tik == 1)
+		else if (tik == 1)
 		{
-			int j1 = pathPoints->GetNumberOfPoints() - 1;
-			int j2 = j1 - 1;
-			while (j2 >= 0)
-			{
-				double q[3], s[3];
-				pathPoints->GetPoint(j1, q);
-				pathPoints->GetPoint(j2, s);
-				if (theshold <= sqrt(vtkMath::Distance2BetweenPoints(q, s)))
-				{
-					ps->InsertNextPoint(q);
-					tempPoints->InsertNextPoint(q);
-					vtkMath::ClampValue(&projectionWidthFields[i][j1], range);
-					pointWidth.push_back(projectionWidthFields[i][j1]);
-					j1 = j2;
-				}
-				else
-				{
-					j2--;
-					if (j2 == 0)
-					{
-						pathPoints->GetPoint(j2, q);
-						ps->InsertNextPoint(q);
-						tempPoints->InsertNextPoint(q);
-						vtkMath::ClampValue(&projectionWidthFields[i][j2], range);
-						pointWidth.push_back(projectionWidthFields[i][j2]);
-						break;
-					}
-				}
-			}
 			tik = 0;
+			begin = projectionCoords[i]->GetNumberOfPoints() - 1;
+			end = -1;
+			step = -1;
 		}
-		
-		if (ps->GetNumberOfPoints() < 3)
-			continue;
-		pointWidths.push_back(pointWidth);			//记录当前路径的厚度数据
-		pointCoords.push_back(ps);					//记录当前路径的坐标数据	
+		while (begin != end)
+		{
+			double p[3], q[3], pq[3], t[3];
+			projectionCoords[i - 1]->GetPoint(begin, p);
+			projectionCoords[i]->GetPoint(begin, q);
+			vtkMath::Subtract(q, p, pq);
+			vtkMath::MultiplyScalar(pq, 0.5);
+			vtkMath::Add(p, pq, t);
+			double w = sqrt(vtkMath::Distance2BetweenPoints(p, q));
+			ps->InsertNextPoint(t);
+			tempPoints->InsertNextPoint(t);
+			ws.push_back(w);
+			begin = begin + step;
+		}
+
+		pointCoords.push_back(ps);
+		pointWidths.push_back(ws);
 	}
 	cout << "连接打印路径完成" << endl;
 	vtkSmartPointer<vtkLineSource> pathModel = vtkSmartPointer<vtkLineSource>::New();
@@ -1136,7 +1069,7 @@ vtkIdList* VariablePathFilter::SortBoundaryPoints(vtkPoints* pts, vtkDataArray* 
 	}
 
 	vtkNew<vtkIdList> order;
-	
+
 	vtkNew<vtkKdTree> kdtree;
 	kdtree->BuildLocatorFromPoints(pts);
 
@@ -1218,7 +1151,7 @@ bool VariablePathFilter::ProcessPathPoints(PathType type)
 	case PathType::Boundary:
 		return ProcessPathPointsForBoundary();
 	case PathType::XAxis:
-		return ProcessPathPointsForXAxis(); 
+		return ProcessPathPointsForXAxis();
 	case PathType::YAxis:
 		return ProcessPathPointsForYAxis();
 	case PathType::ParamBoundary:
@@ -1270,6 +1203,8 @@ bool VariablePathFilter::ProcessPathPointsForBoundary()
 		}
 	}
 
+	
+
 	//计算顶点的法向量
 	polyData->BuildLinks();
 	vtkNew<vtkCellLocator> cellLocator;
@@ -1278,7 +1213,7 @@ bool VariablePathFilter::ProcessPathPointsForBoundary()
 	vtkNew<vtkKdTreePointLocator> pointLocator;
 	pointLocator->SetDataSet(polyData);
 	pointLocator->BuildLocator();
-	//遍历每条路径的每个顶点
+	//遍历每条路径的每个顶点，插值法向量
 	int k = 0;
 	for (int i = 0; i < pointCoords.size(); i++)
 	{
@@ -1384,10 +1319,67 @@ bool VariablePathFilter::ProcessPathPointsForParameterPattern()
 	vtkNew<vtkCellLocator> locator;
 	locator->SetDataSet(polyData);
 	locator->Update();
+
+	//是否重采样路径顶点
+	if (isResamplePathNode)
+	{
+		cout << "变宽度路径点重采样" << endl;
+
+		//重采样并插值顶点坐标和宽度
+		for (int i = 0; i < pointCoords.size(); i++)
+		{
+			auto ps = pointCoords[i];
+			cout << "重采样前顶点数:" << ps->GetNumberOfPoints() << endl;
+			//计算单条路径的长度
+			double sum = 0;
+			for (int j = 1; j < ps->GetNumberOfPoints(); j++)
+			{
+				double p[3], q[3];
+				ps->GetPoint(j, p);
+				ps->GetPoint(j - 1, q);
+				sum += sqrt(vtkMath::Distance2BetweenPoints(p, q));
+			}
+			//组织属性数据
+			vtkSmartPointer<vtkDoubleArray> field = vtkSmartPointer<vtkDoubleArray>::New();
+			field->SetNumberOfComponents(1);
+			field->SetName("Width");
+			for (int j = 0; j < pointWidths[i].size(); j++)
+			{
+				field->InsertNextTuple1(pointWidths[i][j]);
+			}
+
+			//执行重采样
+			vtkSmartPointer<vtkLineSource> line = vtkSmartPointer<vtkLineSource>::New();
+			line->SetPoints(ps);
+			line->Update();
+			ResamplePolyLineFilter* resample = new ResamplePolyLineFilter();
+			resample->SetNumberOfSubdivision(sum * 2 > 10 ? sum * 2 : 10);
+			resample->Compute(line->GetOutput(), field);
+
+			//重新存入顶点
+			pointCoords[i] = resample->GetOutputData()->GetPoints();
+			cout << "重采样后顶点数:" << pointCoords[i]->GetNumberOfPoints() << endl;
+			//重新存入宽度值
+			auto interpolateWidths = resample->GetInterpolateAttrib();
+			vector<double> newWidths;
+			for (int j = 0; j < interpolateWidths->GetNumberOfTuples(); j++)
+			{
+				newWidths.push_back(interpolateWidths->GetTuple1(j));
+			}
+			pointWidths[i] = newWidths;
+		}
+	}
+
 	int id = 0;
+	vtkSmartPointer<vtkAppendPolyData> append = vtkSmartPointer<vtkAppendPolyData>::New();
+	
 	for (int i = 0; i < pointCoords.size(); i++)
 	{
 		auto ps = pointCoords[i];
+		vtkSmartPointer<vtkLineSource> line = vtkSmartPointer<vtkLineSource>::New();
+		line->SetPoints(ps);
+		line->Update();
+		append->AddInputData(line->GetOutput());
 		for (int j = 0; j < ps->GetNumberOfPoints(); j++)
 		{
 			double p[3];
@@ -1428,15 +1420,15 @@ bool VariablePathFilter::ProcessPathPointsForParameterPattern()
 			node.normal[0] = n[0] / 3.0f;
 			node.normal[1] = n[1] / 3.0f;
 			node.normal[2] = n[2] / 3.0f;
-			node.id = id++;					
+			node.id = id++;
 			node.scalar = i;
 			node.thickness = t;
-			node.width = pointWidths[i][j];
+			node.width = vtkMath::ClampValue(pointWidths[i][j], range[0], range[1]);
 			path.emplace_back(node);
 		}
 	}
-
-
+	append->Update();
+	this->outputData = append->GetOutput();
 	return true;
 }
 
@@ -1453,7 +1445,7 @@ bool VariablePathFilter::AddReferencePoints(PathType type, vtkIdList* pids)
 	default:
 		return false;
 	}
-	
+
 	return true;
 }
 
@@ -1752,7 +1744,7 @@ void VariablePathFilter::ExtractCenterOfLine(vtkPolyData* line, double center[3]
 		}
 		if (curCell == -1)
 			return;
-		
+
 		//选择好该线段的起点和终点，起点选择为当前顶点
 		vtkNew<vtkIdList> points;
 		double origin[3], target[3];
@@ -1782,7 +1774,7 @@ void VariablePathFilter::ExtractCenterOfLine(vtkPolyData* line, double center[3]
 			center[2] = target[2];
 			return;
 		}
-		else if(sum > midValue)
+		else if (sum > midValue)
 		{
 			double alpha = 1 - (sum - midValue) / dist;
 			double vec[3];
@@ -1953,67 +1945,51 @@ vtkSmartPointer<vtkPolyData> VariablePathFilter::Projection(vtkSmartPointer<vtkP
 		projectionCoords.push_back(data);
 	}
 
-	//计算投影点宽度数据
+	//计算投影点宽度数据与形成路径连接点
+
 	for (int i = 0; i < projectionCoords.size(); i++)
 	{
-
 		auto ps = projectionCoords[i]->GetPoints();
+		vtkSmartPointer<vtkPoints> candidates = vtkSmartPointer<vtkPoints>::New();
 		vector<double> projectionWidth;
-		for (int j = 0; j < ps->GetNumberOfPoints(); j++)
+		for (int j = 1; j < ps->GetNumberOfPoints(); j++)
 		{
-			double p[3], q[3], s[3];
-			if (j == 0)
-			{
-				ps->GetPoint(j, p);
-				ps->GetPoint(j + 1, q);
-				ps->GetPoint(j + 1, s);
-			}
-			else if (j == ps->GetNumberOfPoints() - 1)
-			{
-				ps->GetPoint(j, p);
-				ps->GetPoint(j - 1, q);
-				ps->GetPoint(j - 1, s);
-			}
-			else
-			{
-				ps->GetPoint(j, p);
-				ps->GetPoint(j - 1, q);
-				ps->GetPoint(j + 1, s);
-			}
-			double w = sqrt(vtkMath::Distance2BetweenPoints(p, q)) + sqrt(vtkMath::Distance2BetweenPoints(p, s));
+			double p[3], q[3];
+			ps->GetPoint(j - 1, p);
+			ps->GetPoint(j, q);
+			double pq[3];
+			double t[3];
+			vtkMath::Subtract(q, p, pq);
+			vtkMath::MultiplyScalar(pq, 0.5);
+			vtkMath::Add(p, pq, t);
+
+			double w = sqrt(vtkMath::Distance2BetweenPoints(p, q));
+			candidates->InsertNextPoint(t);
 			projectionWidth.push_back(w);
 		}
+		vtkSmartPointer<vtkLineSource> candidateData = vtkSmartPointer<vtkLineSource>::New();
+		candidateData->SetPoints(candidates);
+		candidateData->Update();
+		projectionCoords[i] = candidateData->GetOutput();
 		projectionWidthFields.push_back(projectionWidth);
 	}
-	
-	//连接形成路径并更新宽度场
+
+	////连接形成路径并更新宽度场
 	vtkSmartPointer<vtkPoints> tempPoints = vtkSmartPointer<vtkPoints>::New();
-	for (int i = 1; i < numOfSub * 2; i += 2)
+
+	for (int i = 0; i < numOfSub; i++)
 	{
-		vector<double> pointWidth;	//单条路径的宽度
-		vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();							//单条路径的顶点集
-		double theshold = range[1] - (double(i) / double(numOfSub * 2)) * (range[1] - range[0]);	//阈值
-		int j1 = 0, j2 = 1;
-		while (j2 < projectionCoords.size())
+		vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();
+		vector<double> ws;
+		//按圈顺序存入ps
+		for (int j = 0; j < projectionCoords.size(); j++)
 		{
-			double q[3], s[3];
-			projectionCoords[j1]->GetPoint(i, q);
-			projectionCoords[j2]->GetPoint(i, s);
-			if (theshold <= sqrt(vtkMath::Distance2BetweenPoints(q, s)))
-			{
-				ps->InsertNextPoint(q);
-				tempPoints->InsertNextPoint(q);
-				vtkMath::ClampValue(&projectionWidthFields[j1][i], range);
-				pointWidth.push_back(projectionWidthFields[j1][i]);
-				j1 = j2;
-			}
-			else
-			{
-				j2++;
-			}
+			double q[3];
+			projectionCoords[j]->GetPoint(i, q);
+			ps->InsertNextPoint(q);
+			tempPoints->InsertNextPoint(q);
+			ws.push_back(projectionWidthFields[j][i]);
 		}
-		if (ps->GetNumberOfPoints() < 3)
-			continue;
 		//末尾插值
 		double front[3], back[3];
 		ps->GetPoint(0, front);
@@ -2028,13 +2004,15 @@ vtkSmartPointer<vtkPolyData> VariablePathFilter::Projection(vtkSmartPointer<vtkP
 			interpolate[2] = back[2] + alpha * (front[2] - back[2]);
 			ps->InsertNextPoint(interpolate);
 			tempPoints->InsertNextPoint(interpolate);
-			double w = pointWidth[pointWidth.size() - 1] * (1 - alpha) + pointWidth[0] * alpha;
-			vtkMath::ClampValue(&w, range);
-			pointWidth.push_back(w);
+			double fw = ws[0];
+			double bw = ws[ws.size() - 1];
+			ws.push_back(bw + alpha * (fw - bw));
 		}
-		pointWidths.push_back(pointWidth);			//记录当前路径的厚度数据
-		pointCoords.push_back(ps);					//记录当前路径的坐标数据
+
+		pointWidths.push_back(ws);									//记录当前路径的厚度数据
+		pointCoords.push_back(ps);									//记录当前路径的坐标数据
 	}
+
 	vtkSmartPointer<vtkLineSource> pathModel = vtkSmartPointer<vtkLineSource>::New();
 	pathModel->SetPoints(tempPoints);
 	pathModel->Update();
@@ -2066,14 +2044,14 @@ vector<vtkSmartPointer<vtkPolyData>> VariablePathFilter::ResampleShortestLine(ve
 		line->SetPoints(ps);
 		line->Update();
 		ResamplePolyLineFilter* resample = new ResamplePolyLineFilter();
-		
+
 		if (pathType == PathType::ParamXAxis || pathType == PathType::ParamYAxis)
 		{
-			resample->SetNumberOfSubdivision(numOfSub);
+			resample->SetNumberOfSubdivision(numOfSub / 2);
 		}
 		else
 		{
-			resample->SetNumberOfSubdivision(numOfSub * 2);		//numOfSub * 2: 生成双倍数量的路径点，使得产生真实路径点，相当于细分等分
+			resample->SetNumberOfSubdivision(numOfSub);		//numOfSub * 2: 生成双倍数量的路径点，使得产生真实路径点，相当于细分等分
 		}
 		resample->Filter(line->GetOutput());
 		resamples.push_back(resample->GetOutputData()->GetPoints());
@@ -2097,7 +2075,7 @@ bool VariablePathFilter::ComputwNumberOfSubPath(vtkSmartPointer<vtkPolyData> tex
 
 	for (int i = 0; i < paths.size(); i++)
 	{
-		
+
 		vector<Point_3> points = paths[i];
 		vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();
 		for (int j = 0; j < points.size(); j++)
@@ -2150,6 +2128,7 @@ bool VariablePathFilter::ComputwNumberOfSubPath(vtkSmartPointer<vtkPolyData> tex
 			ps->GetPoint(j - 1, q);
 			length += sqrt(vtkMath::Distance2BetweenPoints(p, q));
 		}
+
 		maxLength = maxLength < length ? length : maxLength;
 		minLength = minLength > length ? length : minLength;
 	}
@@ -2163,8 +2142,10 @@ bool VariablePathFilter::ComputwNumberOfSubPath(vtkSmartPointer<vtkPolyData> tex
 	////取中间值作为子路径数量
 	//numOfSub = (shortNum + longNum) / 2;
 	numOfSub = shortNum < longNum ? shortNum : longNum;
+	//TEST:
+	numOfSub = ceil(maxLength / ((range[0] + range[1]) / 2));
 	cout << "路径数量:" << numOfSub << endl;
-	
+
 	return true;
 }
 
@@ -2203,6 +2184,97 @@ void VariablePathFilter::ComputeWidthColorMap(vector<vtkSmartPointer<vtkPoints>>
 	colorData = glyph->GetOutput();
 }
 
+int VariablePathFilter::ComputeNumberOfSubPaths(vtkSmartPointer<vtkPolyData> layer)
+{
+	vtkNew<vtkFeatureEdges> boundary;
+	boundary->SetInputData(layer);
+	boundary->BoundaryEdgesOn();
+	boundary->Update();
+
+	auto b = boundary->GetOutput();
+	std::pair<vtkIdType, double> x_max(-1, VTK_DOUBLE_MIN);
+	std::pair<vtkIdType, double> x_min(-1, VTK_DOUBLE_MAX);
+	std::pair<vtkIdType, double> y_max(-1, VTK_DOUBLE_MIN);
+	std::pair<vtkIdType, double> y_min(-1, VTK_DOUBLE_MAX);
+
+	for (vtkIdType i = 0; i < b->GetNumberOfPoints(); i++)
+	{
+		double p[3];
+		b->GetPoint(i, p);
+		if (p[0] > x_max.second)
+		{
+			x_max.first = i;
+			x_max.second = p[0];
+		}
+		if (p[0] < x_min.second)
+		{
+			x_min.first = i;
+			x_min.second = p[0];
+		}
+		if (p[1] > y_max.second)
+		{
+			y_max.first = i;
+			y_max.second = p[1];
+		}
+		if (p[1] < y_min.second)
+		{
+			y_min.first = i;
+			y_min.second = p[1];
+		}
+	}
+	double x_range = x_max.second - x_min.second;
+	double y_range = y_max.second - y_min.second;
+	double origin[3], point1[3], point2[3], normal[3], v1[3], v2[3];
+	if (this->pathType == PathType::ParamYAxis)
+	{
+		b->GetPoint(y_min.first, origin);
+		b->GetPoint(y_max.first, point1);
+		b->GetPoint(y_min.first, point2);
+	}
+	else if(this->pathType == PathType::ParamXAxis)
+	{
+		b->GetPoint(x_min.first, origin);
+		b->GetPoint(x_max.first, point1);
+		b->GetPoint(x_min.first, point2);
+	}
+
+	point2[2] += 10;
+	vtkMath::Subtract(point1, origin, v1);
+	vtkMath::Subtract(point2, origin, v2);
+	vtkMath::Normalize(v1);
+	vtkMath::Normalize(v2);
+	vtkMath::Cross(v1, v2, normal);
+
+	vtkNew<vtkPlane> plane;
+	plane->SetOrigin(origin);
+	plane->SetNormal(normal);
+
+	vtkSmartPointer<vtkCutter> cutter = vtkSmartPointer<vtkCutter>::New();
+	cutter->SetInputData(layer);
+	cutter->SetCutFunction(plane);
+	cutter->Update();
+
+	auto line = cutter->GetOutput();
+	double len = 0;
+	if (line->GetNumberOfPoints() == 0)
+	{
+		if (this->pathType == PathType::ParamYAxis)
+			len = y_range;
+		else if (this->pathType == PathType::ParamXAxis)
+			len = x_range;
+	}
+	else
+	{
+		len = GetLength(line);
+	}
+	int num = 0;
+
+	num = ceil(len / (range[1] + range[0]) * 2);
+	
+	return num;
+
+}
+
 bool VariablePathFilter::AddReferencePointsByAxis(PathType type, vtkIdList* pids)
 {
 	Mesh mesh;
@@ -2211,7 +2283,7 @@ bool VariablePathFilter::AddReferencePointsByAxis(PathType type, vtkIdList* pids
 	Vertex_distance_map vertex_distance = mesh.add_property_map
 		<vertex_descriptor, double>("v:distance", 0).first;
 
-	double *bounds = polyData->GetBounds();
+	double* bounds = polyData->GetBounds();
 	vtkNew<vtkPlaneSource> plane;
 	vtkNew<vtkSphereSource> sphere;
 	switch (type)
@@ -2232,7 +2304,7 @@ bool VariablePathFilter::AddReferencePointsByAxis(PathType type, vtkIdList* pids
 		break;
 	case PathType::Round:
 		double center[3];
-		polyData->GetPoint(source, center);	
+		polyData->GetPoint(source, center);
 		sphere->SetCenter(center);
 		sphere->SetRadius(0.4);
 		sphere->SetPhiResolution(32);
@@ -2249,7 +2321,7 @@ bool VariablePathFilter::AddReferencePointsByAxis(PathType type, vtkIdList* pids
 	}
 	else
 	{
-		planedata  = u->RemeshByVCG(plane->GetOutput(), 0.5);
+		planedata = u->RemeshByVCG(plane->GetOutput(), 0.5);
 	}
 	cout << "planedata:" << planedata->GetNumberOfPoints() << endl;
 	Mesh refine_plane;
@@ -2284,7 +2356,7 @@ bool VariablePathFilter::AddReferencePointsByAxis(PathType type, vtkIdList* pids
 
 	//根据坐标找到对应的顶点返回id
 	polyData = u->SurfaceMeshToPolyData(mesh);
-	for (int i = 0; i<points->GetNumberOfPoints();i++)
+	for (int i = 0; i < points->GetNumberOfPoints(); i++)
 	{
 		double p[3];
 		points->GetPoint(i, p);
@@ -2293,7 +2365,7 @@ bool VariablePathFilter::AddReferencePointsByAxis(PathType type, vtkIdList* pids
 			continue;
 		pids->InsertNextId(id);
 	}
-	
+
 	planedata->Delete();
 	return true;
 }
@@ -2303,3 +2375,4 @@ void VariablePathFilter::SetSettings(Settings* input)
 	this->SetWidthRange(input->get<double>("最小路径宽度"), input->get<double>("最大路径宽度"));
 	this->SetPathType(PathType(input->get<double>("路径样式")));
 }
+

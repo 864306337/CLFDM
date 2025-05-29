@@ -11,8 +11,7 @@
 #include <vtkThreshold.h>
 #include <vtkSelectPolyData.h>
 #include <vtkTransformPolyDataFilter.h>
-
-#include "Utility.h"
+#include <Windows.h>
 #include "Settings.h"
 
 constexpr auto ContourMode = 1;
@@ -58,6 +57,9 @@ public:
 	vtkPolyData* GetWholeSlicePolyData(vector<vtkPolyData*> curves, double step);
 	//设置参数
 	void SetSettings(Settings* input);
+	
+	vtkPolyDataCollection* GetResultLayers() override;
+	vtkPolyData* GetResultLayersData() override;
 
 protected:
 	/*
@@ -74,12 +76,14 @@ protected:
 	* @return path:单层切片的拓扑有序索引
 	*/
 	vector<list<vtkIdType>> SortLayerPoints(vtkPolyData* input);
+	
 private:
 	int mode = 1;										//切片模式
 	double thickness = 0.4;								//切片层厚mm
 	int numOfLayers;									//切片层数
 	vector<vtkPolyData*> layers;						//切片数据
 	vector<vector<vector<PlaneNode>>> planPaths;		//有序规划路径点
-	
+	vtkSmartPointer<vtkPolyDataCollection> resultLayers;//平面切片分片数模型
+	vtkSmartPointer<vtkPolyData> resultLayersPoly;		//平面切片整体模型
 };
 

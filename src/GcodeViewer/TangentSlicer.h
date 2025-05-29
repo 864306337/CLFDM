@@ -4,6 +4,7 @@
 #include "GeneratePathFilter.h"
 #include "GeodeticFieldFilter.h"
 #include "IsoContourFilter.h"
+#include "PathStrategy/VariablePathFilter.h"
 #include "Utility.h"
 
 class TangentSlicer :
@@ -12,7 +13,7 @@ class TangentSlicer :
 public:
     TangentSlicer();
     //执行切向路径规划算法(包括边界支撑平面切片以及曲面支撑切向路径生成)
-    void Start(vtkSmartPointer<vtkPolyData> boundary, vtkSmartPointer<vtkPolyData> curve);
+    void Start(vtkSmartPointer<vtkPolyData> brim, vtkSmartPointer<vtkPolyData> boundary, vtkSmartPointer<vtkPolyData> curve);
     //获取有序规划的平面切片路径点(结构：层集->路径集->路径点集->顶点坐标信息)
     vector<vector<vector<PlaneNode>>> GetPlanPaths();
     //获取曲面打印路径点

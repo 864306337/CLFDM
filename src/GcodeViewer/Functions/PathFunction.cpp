@@ -61,11 +61,13 @@ void PathFunction::Execute()
 	{
 	case UniformPlanner:
 	{
+		setting->add("路径算法类型", "0");
 		QtConcurrent::run(this, &PathFunction::ExecuteUniformPlanner);
 		break;
 	}
 	case VariablePlanner:
 	{
+		setting->add("路径算法类型", "1");
 		QtConcurrent::run(this, &PathFunction::ExecuteVariablePlanner);
 		break;
 	}

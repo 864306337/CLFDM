@@ -56,6 +56,8 @@ public:
     * @return 一条完整的连接路径polydata
     */
     vtkPolyData* GenerateLinkedPath(IsoContourFilter input, int mode);
+    //设置原始层片模型数据(以获得厚度数据
+    void SetOrigin(vtkSmartPointer<vtkPolyData> input);
     //设置打印机喷嘴直径
     void SetDiameter(double input);
     //取出打印机喷嘴直径
@@ -146,20 +148,20 @@ private:
     vtkPolyData* printpathPolyData;
 
     double diameter = 0.4;
+    vtkSmartPointer<vtkPolyData> origin;                                    //原始层片模型数据
+    vtkPolyData* pathData;                                                  //路径模型数据
+    vtkPolyData* layerData;                                                 //切片模型数据
+    vtkDataArray* normals;                                                  //切片顶点法向量数据
+    vtkDataArray* cell_normals;                                             //切片三角面法向量数据
+    PathType currentType;                                                   //记录当前路径样式
+    unordered_map<double, vtkSmartPointer<vtkPolyData>> originPathData;     //原始路径数据(键:测地距离值, 值:对应路径模型)
+    vector<vtkSmartPointer<vtkPolyData>> sortedPathData;                    //排序路径数据(从低到高或者沿轴方向)
+    double* range;                                                          //测地距离范围
+    vtkDataArray* geodesicField;                                            //测地距离场
+    vector<vector<pathNode>> pathNodes;                                     //路径信息集合
+    vector<vtkSmartPointer<vtkPoints>> pathPoints;                          //路径顶点集合
 
-    vtkPolyData* pathData;          //路径模型数据
-    vtkPolyData* layerData;         //切片模型数据
-    vtkDataArray* normals;          //切片顶点法向量数据
-    vtkDataArray* cell_normals;     //切片三角面法向量数据
-    PathType currentType;           //记录当前路径样式
-    unordered_map<double, vtkSmartPointer<vtkPolyData>> originPathData;   //原始路径数据(键:测地距离值, 值:对应路径模型)
-    vector<vtkSmartPointer<vtkPolyData>> sortedPathData;                  //排序路径数据(从低到高或者沿轴方向)
-    double* range;                  //测地距离范围
-    vtkDataArray* geodesicField;    //测地距离场
-    vector<vector<pathNode>> pathNodes;                     //路径信息集合
-    vector<vtkSmartPointer<vtkPoints>> pathPoints;          //路径顶点集合
-
-    vector<pathNode> printpath;                             //打印路径点顺序集
-    vtkSmartPointer<vtkPoints> printPoints;                 //路径点坐标集
+    vector<pathNode> printpath;                                             //打印路径点顺序集
+    vtkSmartPointer<vtkPoints> printPoints;                                 //路径点坐标集
 };
 

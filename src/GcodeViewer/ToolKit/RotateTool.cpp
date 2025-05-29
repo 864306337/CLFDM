@@ -1,6 +1,7 @@
 #include "RotateTool.h"
 
 #include <iostream>
+#include <Windows.h>
 using namespace std;
 
 RotateTool::RotateTool()

@@ -71,9 +71,9 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	{
 		double *p0 = planPaths[i][0][0].p;		//获取当前平面层的第一个点坐标
 		p0[2] += 1;
-		G1(gcoder, filament_length - 2 > 0 ? filament_length - 2 : 0, 2400);	//回抽操作
+		//G1(gcoder, filament_length - 2 > 0 ? filament_length - 2 : 0, 2400);	//回抽操作
 		G1(gcoder, 7200, p0);		//新一层抬高一个1mm距离，防止移动时拉丝
-		G1(gcoder, filament_length, 2400);		//出丝操作
+		//G1(gcoder, filament_length, 2400);		//出丝操作
 		this->GeneratePlanePathGcode(gcoder, planPaths[i]);
 	}
 
@@ -102,7 +102,7 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	{
 		double safepoint[3] = { 0,0,75 };
 		//G1(gcoder, safepoint, 0, 0, this->filament_length-this->retract_length, 7200);	//TEST:回抽在实际运行时不清楚是否如此靠减法生效
-		G1(gcoder, filament_length - 2 > 0 ? filament_length - 2 : 0, 2400);	//回抽操作
+		//G1(gcoder, filament_length - 2 > 0 ? filament_length - 2 : 0, 2400);	//回抽操作
 		G1(gcoder, 7200, safepoint);
 		cout << "生成第" << i + 1 << "层曲面Gcode信息" << endl;
 		string str = "Smooth the path of layer ";
@@ -118,6 +118,51 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	return true;
 }
 
+bool GcodeWriter::GenerateACGcode(Paths curve, PlanePath plane)
+{
+	this->planPaths = plane;
+	this->paths = curve;
+	
+	ofstream gcoder;
+	gcoder.open(this->filepath, ios::trunc);
+	if (!gcoder)
+	{
+		return false;
+	}
+	gcoder.setf(ios::fixed, ios::floatfield);
+	gcoder.precision(4);
+
+	
+
+	//生成AC转台Gcode
+	double x[3] = { 1,0,0 };
+	double y[3] = { 0,1,0 };
+	double z[3] = { 0,0,1 };
+	
+
+	for (int layer = 0; layer < this->paths.size(); layer++)
+	{
+		vtkPoints* printPoints = vtkPoints::New();
+		vtkPoints* originPoints = vtkPoints::New();
+		vtkPoints* rotateDegree = vtkPoints::New();
+		vtkDoubleArray* normals = vtkDoubleArray::New();
+		normals->SetNumberOfComponents(3);
+		normals->SetName("Normals");
+
+		double preC = 0;
+
+		vector<vtkIdType> sgns;	//记录当前C角度是负号的id
+		for (int i = 0; i < node.size(); i++)
+		{
+			auto point = node[i].corrdinate;
+			auto normal = node[i].normal;
+		}
+	}
+	
+
+	return false;
+}
+
 void GcodeWriter::SetSettings(Settings* setting)
 {
 	SetFilepath(setting->get<string>("Gcode文件路径"));
@@ -130,11 +175,20 @@ void GcodeWriter::SetSettings(Settings* setting)
 	SetCurveSpeed(setting->get<double>("曲面打印速度"));
 	SetPlaneSpeed(setting->get<double>("平面打印速度"));
 	SetThickness(setting->get<double>("曲面层厚"));
+	SetPathWidth(setting->get<double>("路径宽度"));
 	SetPlaneThicknee(setting->get<double>("平面层厚"));
 	SetNozzleFanSpeed(setting->get<double>("喷嘴风扇转速"));
 	SetPlatformFanSpeed(setting->get<double>("平台风扇转速"));
 	SetPlatformMaxDegree(setting->get<double>("最大转角"));
 	SetSupportStep(setting->get<double>("支撑垫高"));
+	SetXOffset(setting->get<double>("X轴偏移量"));
+	SetYOffset(setting->get<double>("Y轴偏移量"));
+	SetZOffset(setting->get<double>("Z轴偏移量"));
+	SetAOffset(setting->get<double>("A轴偏移量"));
+	SetBOffset(setting->get<double>("B轴偏移量"));
+	SetSmooth(setting->get<double>("是否平滑旋转"));
+	SetPathAlgorithm(setting->get<double>("路径算法类型"));
+	SetSliceAlgorithm(setting->get<double>("切片算法类型"));
 }
 
 void GcodeWriter::SetFilepath(string path)
@@ -187,6 +241,11 @@ void GcodeWriter::SetThickness(float thickness)
 	this->layer_height = thickness;
 }
 
+void GcodeWriter::SetPathWidth(float width)
+{
+	this->path_width = width;
+}
+
 void GcodeWriter::SetPlaneThicknee(float thickness)
 {
 	this->plane_height = thickness;
@@ -215,6 +274,46 @@ void GcodeWriter::SetPlatformMaxDegree(float degree)
 void GcodeWriter::SetSupportStep(double step)
 {
 	this->support_step = step;
+}
+
+void GcodeWriter::SetXOffset(double offset)
+{
+	this->x_offset = offset;
+}
+
+void GcodeWriter::SetYOffset(double offset)
+{
+	this->y_offset = offset;
+}
+
+void GcodeWriter::SetZOffset(double offset)
+{
+	z_offset = offset;
+}
+
+void GcodeWriter::SetAOffset(double offset)
+{
+	a_offset = vtkMath::RadiansFromDegrees(offset);
+}
+
+void GcodeWriter::SetBOffset(double offset)
+{
+	b_offset = vtkMath::RadiansFromDegrees(offset);
+}
+
+void GcodeWriter::SetSmooth(bool flag)
+{
+	isSmooth = flag;
+}
+
+void GcodeWriter::SetPathAlgorithm(int index)
+{
+	this->path_algorithm = index;
+}
+
+void GcodeWriter::SetSliceAlgorithm(int index)
+{
+	this->slice_algorithm = index;
 }
 
 //bool GcodeWriter::GenerateHeadOfGcode()
@@ -510,11 +609,6 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 	//处理支撑结构垫高
 	for (int i = 0; i < path.size(); i++)
 	{
-		path[i].corrdinate[2] += this->support_step;	//额外处理了支撑结构垫高
-	}
-
-	for (int i = 0; i < path.size(); i++)
-	{
 		auto p = path[i].corrdinate;
 		auto n = path[i].normal;
 		//1.计算A、B方法一（自研计算公式）
@@ -616,102 +710,113 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		pts->SetPoint(i, A * scale, B * scale, start);
 		start += step;
 	}
-
-	//利用样条对AB轴数据拟合并平滑
-	cout << "开始打印路径平滑" << endl;
-	
-	vtkSmartPointer<vtkPolyData> out = vtkSmartPointer<vtkPolyData>::New();
+	if (this->isSmooth)
 	{
-		vtkNew<vtkSCurveSpline> xSpline;
-		vtkNew<vtkSCurveSpline> ySpline;
-		vtkNew<vtkSCurveSpline> zSpline;
+		//利用样条对AB轴数据拟合并平滑
+		cout << "开始打印路径平滑" << endl;
 
-		vtkNew<vtkParametricSpline> spline;
-		spline->SetXSpline(xSpline);
-		spline->SetYSpline(ySpline);
-		spline->SetZSpline(zSpline);
-		spline->SetPoints(pts);
-
-		vtkNew<vtkParametricFunctionSource> functionSource;
-		functionSource->SetParametricFunction(spline);
-		functionSource->SetUResolution(pts->GetNumberOfPoints() / 10);
-		functionSource->SetVResolution(pts->GetNumberOfPoints() / 10);
-		functionSource->SetWResolution(pts->GetNumberOfPoints() / 10);
-		functionSource->Update();
-		out = functionSource->GetOutput();
-	}
-
-	{
-		vtkNew<vtkKochanekSpline> xSpline;
-		vtkNew<vtkKochanekSpline> ySpline;
-		vtkNew<vtkKochanekSpline> zSpline;
-
-		vtkNew<vtkParametricSpline> spline;
-		spline->SetXSpline(xSpline);
-		spline->SetYSpline(ySpline);
-		spline->SetZSpline(zSpline);
-		spline->SetPoints(out->GetPoints());
-
-		vtkNew<vtkParametricFunctionSource> functionSource;
-		functionSource->SetParametricFunction(spline);
-		functionSource->SetUResolution(5 * pts->GetNumberOfPoints());
-		functionSource->SetVResolution(5 * pts->GetNumberOfPoints());
-		functionSource->SetWResolution(5 * pts->GetNumberOfPoints());
-		functionSource->Update();
-		out = functionSource->GetOutput();
-	}
-	cout << "完成打印路径平滑" << endl;
-	//结果out为平滑后的AB数据，需要进行重新取值存入resample中
-	double end = pts->GetPoint(pts->GetNumberOfPoints() - 1)[2];
-	start = 0;
-	for (int i = 0; i < out->GetNumberOfPoints() - 1; i++)
-	{
-		double p[3], q[3];
-		out->GetPoint(i, p);
-		out->GetPoint(i + 1, q);
-		if (p[2] == start)
+		vtkSmartPointer<vtkPolyData> out = vtkSmartPointer<vtkPolyData>::New();
 		{
-			resample->InsertNextPoint(p);
+			vtkNew<vtkSCurveSpline> xSpline;
+			vtkNew<vtkSCurveSpline> ySpline;
+			vtkNew<vtkSCurveSpline> zSpline;
+
+			vtkNew<vtkParametricSpline> spline;
+			spline->SetXSpline(xSpline);
+			spline->SetYSpline(ySpline);
+			spline->SetZSpline(zSpline);
+			spline->SetPoints(pts);
+
+			vtkNew<vtkParametricFunctionSource> functionSource;
+			functionSource->SetParametricFunction(spline);
+			functionSource->SetUResolution(pts->GetNumberOfPoints() / 10);
+			functionSource->SetVResolution(pts->GetNumberOfPoints() / 10);
+			functionSource->SetWResolution(pts->GetNumberOfPoints() / 10);
+			functionSource->Update();
+			out = functionSource->GetOutput();
 		}
-		else if (q[2] == start)
+
 		{
-			resample->InsertNextPoint(q);
+			vtkNew<vtkKochanekSpline> xSpline;
+			vtkNew<vtkKochanekSpline> ySpline;
+			vtkNew<vtkKochanekSpline> zSpline;
+
+			vtkNew<vtkParametricSpline> spline;
+			spline->SetXSpline(xSpline);
+			spline->SetYSpline(ySpline);
+			spline->SetZSpline(zSpline);
+			spline->SetPoints(out->GetPoints());
+
+			vtkNew<vtkParametricFunctionSource> functionSource;
+			functionSource->SetParametricFunction(spline);
+			functionSource->SetUResolution(5 * pts->GetNumberOfPoints());
+			functionSource->SetVResolution(5 * pts->GetNumberOfPoints());
+			functionSource->SetWResolution(5 * pts->GetNumberOfPoints());
+			functionSource->Update();
+			out = functionSource->GetOutput();
 		}
-		else if (p[2]<start && q[2]>start)
+		cout << "完成打印路径平滑" << endl;
+
+		//结果out为平滑后的AB数据，需要进行重新取值存入resample中
+		double end = pts->GetPoint(pts->GetNumberOfPoints() - 1)[2];
+		start = 0;
+		for (int i = 0; i < out->GetNumberOfPoints() - 1; i++)
 		{
-			if ((start - p[2]) < (q[2] - start))
+			double p[3], q[3];
+			out->GetPoint(i, p);
+			out->GetPoint(i + 1, q);
+			if (p[2] == start)
 			{
 				resample->InsertNextPoint(p);
 			}
-			else
+			else if (q[2] == start)
 			{
 				resample->InsertNextPoint(q);
 			}
-		}
-		else if (p[2] > start)
-		{
-			resample->InsertNextPoint(p);
-		}
-		else if (q[2] < start)
-		{
-			continue;
-		}
-		start += step;
-		if (start > end)
-		{
-			if (resample->GetNumberOfPoints() != pts->GetNumberOfPoints())
+			else if (p[2]<start && q[2]>start)
 			{
-				for (int j = resample->GetNumberOfPoints(); j < pts->GetNumberOfPoints(); j++)
+				if ((start - p[2]) < (q[2] - start))
 				{
-					double p[3];
-					pts->GetPoint(j, p);
 					resample->InsertNextPoint(p);
 				}
+				else
+				{
+					resample->InsertNextPoint(q);
+				}
 			}
-			break;
+			else if (p[2] > start)
+			{
+				resample->InsertNextPoint(p);
+			}
+			else if (q[2] < start)
+			{
+				continue;
+			}
+			start += step;
+			if (start > end)
+			{
+				if (resample->GetNumberOfPoints() != pts->GetNumberOfPoints())
+				{
+					for (int j = resample->GetNumberOfPoints(); j < pts->GetNumberOfPoints(); j++)
+					{
+						double p[3];
+						pts->GetPoint(j, p);
+						resample->InsertNextPoint(p);
+					}
+				}
+				break;
+			}
 		}
 	}
-	
+	else
+	{
+		for(int i = 0; i < pts->GetNumberOfPoints(); i++)
+		{
+			double ab[3];
+			pts->GetPoint(i, ab);
+			resample->InsertNextPoint(ab);
+		}
+	}
 	//遍历resample数据(存的是角度值，需要变换回弧度值)，变换坐标轴生成G代码
 	//----------------------先处理打印速度----------------------
 	vector<Gnode> gnodes;
@@ -764,27 +869,44 @@ bool GcodeWriter::GeneratePrintPathGcode(ofstream& gcoder, Path path)
 		g.q = path[i].corrdinate;
 		gnodes.push_back(g);
 	}
-	//处理速度
-	if (isVariableSpeed == true)
-	{
-		cout << "------------处理打印速度------------" << endl;
-		this->SpeedProcessByDelta(gnodes);
-	}
+	
 	//处理完打印速度后输出Gcode信息
 	for (int i = 0; i < gnodes.size(); i++)
 	{
-		double out_A = math->RadiansFromDegrees(gnodes[i].a);
-		
-		double out_B = math->RadiansFromDegrees(gnodes[i].b);
+		//处理速度
+		double radio = 1;
+		if (isVariableSpeed == true && i > 1)
+		{
+			auto cur_g = gnodes[i - 1];
+			auto pre_g = gnodes[i - 2];
+			double delta_xyz = math->Distance2BetweenPoints(cur_g.p, pre_g.p);
+			double delta_a = (math->RadiansFromDegrees(cur_g.a) - math->RadiansFromDegrees(pre_g.a))
+				* (math->RadiansFromDegrees(cur_g.a) - math->RadiansFromDegrees(pre_g.a));
+			double delta_b = (math->RadiansFromDegrees(cur_g.b) - math->RadiansFromDegrees(pre_g.b))
+				* (math->RadiansFromDegrees(cur_g.b) - math->RadiansFromDegrees(pre_g.b));
+			double delta_e = (cur_g.length - pre_g.length) * (cur_g.length - pre_g.length);
+			radio = sqrt(delta_xyz + delta_a + delta_b + delta_e) / sqrt(delta_xyz);
+			radio = math->ClampValue<double>(radio, 1.0, 2.0);
+		}
+		double out_A = math->RadiansFromDegrees(gnodes[i].a) + a_offset;
+		double out_B = math->RadiansFromDegrees(gnodes[i].b) + b_offset;;
 		//将变换后得到的XYZAB值输出到Gcode文件中
 		if (i == 0)
 		{
-			G1(gcoder, gnodes[i].p, out_A, out_B, gnodes[i].length, 7200, 0);
+			double location[3];
+			location[0] = gnodes[i].p[0] + x_offset;
+			location[1] = gnodes[i].p[1] + y_offset;
+			location[2] = gnodes[i].p[2] + z_offset;
+			G1(gcoder, location, out_A, out_B, gnodes[i].length, 7200, 0);
 		}
 		else
 		{
 			double distance = sqrt(math->Distance2BetweenPoints(gnodes[i].q, gnodes[i - 1].q));
-			G1(gcoder, gnodes[i].p, out_A, out_B, gnodes[i].length, gnodes[i].speed);
+			double location[3];
+			location[0] = gnodes[i].p[0] + x_offset;
+			location[1] = gnodes[i].p[1] + y_offset;
+			location[2] = gnodes[i].p[2] + z_offset;
+			G1(gcoder, location, out_A, out_B, gnodes[i].length, floor(gnodes[i].speed * radio));
 		}
 	}
 
@@ -807,16 +929,19 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 			for (int j = 0; j < path[i].size(); j++)
 			{
 				tag = path[i][j].p;
+				tag[0] += x_offset;
+				tag[1] += y_offset;
+				tag[2] += z_offset;
 				if (j == 0)
 				{
-					G1(gcoder, filament_length - 2.0 > 0 ? filament_length - 2.0 : 0, 2400);	//回抽操作
-					G1(gcoder, 7200, tag, 0, 0);
-					G1(gcoder, filament_length, 2400);		//出丝操作
+					//G1(gcoder, filament_length - 2.0 > 0 ? filament_length - 2.0 : 0, 2400);	//回抽操作
+					G1(gcoder, 7200, tag, 0 + a_offset, 0 + b_offset);
+					//G1(gcoder, filament_length, 2400);		//出丝操作
 				}
 				else if (j > 0)
 				{
 					this->filament_length += delta_filament_length(path[i][j], path[i][j - 1]);
-					G1(gcoder, tag, 0, 0, this->filament_length, plane_speed);
+					G1(gcoder, tag, 0 + a_offset, 0 + b_offset, this->filament_length, plane_speed);
 				}
 				
 			}
@@ -827,16 +952,19 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 			for (int j = path[i].size() - 1; j >= 0; j--)
 			{
 				tag = path[i][j].p;
+				tag[0] += x_offset;
+				tag[1] += y_offset;
+				tag[2] += z_offset;
 				if (j == path[i].size() - 1)
 				{
-					G1(gcoder, filament_length - 2.0 > 0 ? filament_length - 2.0 : 0, 2400);	//回抽操作
-					G1(gcoder, 7200, tag, 0, 0);
-					G1(gcoder, filament_length, 2400);		//出丝操作
+					//G1(gcoder, filament_length - 2.0 > 0 ? filament_length - 2.0 : 0, 2400);	//回抽操作
+					G1(gcoder, 7200, tag, 0 + a_offset, 0 + b_offset);
+					//G1(gcoder, filament_length, 2400);		//出丝操作
 				}
 				else if (j < path[i].size() - 1)
 				{
 					this->filament_length += delta_filament_length(path[i][j], path[i][j + 1]);
-					G1(gcoder, tag, 0, 0, this->filament_length, plane_speed);
+					G1(gcoder, tag, 0 + a_offset, 0 + b_offset, this->filament_length, plane_speed);
 				}
 				
 			}
@@ -857,7 +985,6 @@ bool GcodeWriter::GeneratePlanePathGcode(ofstream& gcoder, vector<vector<PlaneNo
 		}
 		
 	}
-	//TODO:加入回抽，还需要确定回抽怎么样确定
 	return true;
 }
 
@@ -878,12 +1005,15 @@ double GcodeWriter::delta_filament_length(pathNode a, pathNode b)
 		return 0;
 	}
 	double e = 0;
-	if (a.width == -1)	//========================等厚度等宽度处理==========================
+
+	//if (a.width == -1)	//========================等厚度等宽度处理==========================
+	if(slice_algorithm == 0 && path_algorithm == 0)
 	{
 		if (a.scalar == b.scalar)    //同一条路径的顶点
 		{
 			double distance = sqrt(math->Distance2BetweenPoints(p, q));
-			e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+			//e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+			e = extrude_scale * (layer_height * path_width * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
 		}
 		else                         //不同路径的顶点
 		{
@@ -899,14 +1029,16 @@ double GcodeWriter::delta_filament_length(pathNode a, pathNode b)
 			}
 			else
 			{
-				e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+				//e = extrude_scale * (layer_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+				e = extrude_scale * (0.25 * vtkMath::Pi() * layer_height * path_width * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
 			}
 		}
 	}
-	else    //==========================变厚度变宽度处理====================================
+	else   //==========================变厚度变宽度处理====================================
 	{
 		auto thickness1 = a.thickness;
 		auto width1 = a.width;
+		//cout << "thickness:" << thickness1 << "   width:" << width1 << endl;
 		if (a.scalar != b.scalar)
 		{
 			e = 0;
@@ -918,8 +1050,12 @@ double GcodeWriter::delta_filament_length(pathNode a, pathNode b)
 			double distance = sqrt(vtkMath::Distance2BetweenPoints(p, q));
 			double s1 = thickness1 * width1;
 			double s2 = thickness2 * width2;
-			e = ((s1 + sqrt(s1 * s2) + s2) / 3 * distance) / (vtkMath::Pi() * 0.25 * 1.75 * 1.75);
-			e = e * extrude_scale;
+			cout << thickness1 << "=====" << width1 << endl;
+			double V = (2 * width1 * thickness1 + width1 * thickness2 + width2 * thickness1 + 2 * width2 * thickness2) * distance / 6;
+			//e = ((s1 + sqrt(s1 * s2) + s2) / 3 * distance) / (vtkMath::Pi() * 0.25 * 1.75 * 1.75);
+			//e = V / (vtkMath::Pi() * 0.25 * 1.75 * 1.75);
+			e = (distance * thickness1 * width1) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+			e = e * extrude_scale * 0.25 * vtkMath::Pi();
 		}
 	}
 	return e;
@@ -931,7 +1067,7 @@ double GcodeWriter::delta_filament_length(PlaneNode a, PlaneNode b)
 	double* p = a.p;
 	double* q = b.p;
 	double distance = sqrt(math->Distance2BetweenPoints(p, q));
-	e = (plane_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
+	e = (extrude_scale * 0.25 * vtkMath::Pi() * plane_height * nozzle_diameter * distance) / (math->Pi() * 0.25 * (filament_diameter) * (filament_diameter));
 	return e;
 }
 

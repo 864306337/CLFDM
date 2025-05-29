@@ -123,9 +123,11 @@ vtkSmartPointer<vtkPolyData> FileReader::GcodeToModel()
 			double pre_B = pre_rotate[1];
 
 			tmpdata = RotateModel(tmpdata, x, pre_A, y, pre_B, true);
+			//tmpdata = RotateModel(tmpdata, x, pre_A, z, pre_B, true);
 			
 		}
 		tmpdata = RotateModel(tmpdata, x, A, y, B);
+		//tmpdata = RotateModel(tmpdata, x, A, z, B);
 		
 		double p[3];
 		gcodeXYZ->GetPoint(i, p);
@@ -139,6 +141,7 @@ vtkSmartPointer<vtkPolyData> FileReader::GcodeToModel()
 	double pre_B = pre_rotate[1];
 
 	tmpdata = RotateModel(tmpdata, x, pre_A, y, pre_B, true);
+	//tmpdata = RotateModel(tmpdata, x, pre_A, z, pre_B, true);
 	//生成连线模型
 	vtkSmartPointer<vtkLineSource> line = vtkSmartPointer<vtkLineSource>::New();
 	line->SetPoints(tmpdata->GetPoints());

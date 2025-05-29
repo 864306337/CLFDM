@@ -14,7 +14,7 @@
 
 #include "Utility.h"
 #include "GeneratePathFilter.h"
-
+#include <Windows.h>
 using namespace std;
 
 struct SNode    //柱子起止点坐标

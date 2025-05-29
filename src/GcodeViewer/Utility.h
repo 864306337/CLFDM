@@ -79,7 +79,7 @@
 #include<wrap/io_trimesh/import_ply.h>
 #include <wrap/io_trimesh/export_off.h>
 #include <wrap/io_trimesh/export_stl.h>
-
+#include <Windows.h>
 using namespace std;
 
 class MyEdge;

@@ -30,7 +30,7 @@ void IsoContourFilter::Filter(vtkPolyData* input, vtkDoubleArray* field)
     this->nContours = contour->GetNumberOfContours();
     this->nLines = contour->GetOutput(1)->GetNumberOfLines();
     this->nPoints = contour->GetOutput(1)->GetNumberOfPoints();
-
+    this->values = contour->GetValues();
     // Color actor
     vtkNew<vtkPolyDataMapper> colorMapper;
     colorMapper->SetInputConnection(contour->GetOutputPort(0));
@@ -155,6 +155,16 @@ double IsoContourFilter::GetDiameter()
 double* IsoContourFilter::GetRange()
 {
     return this->range;
+}
+
+vtkIdType IsoContourFilter::GetNumberofContours()
+{
+    return this->nContours;
+}
+
+double* IsoContourFilter::GetValues()
+{
+    return this->values;
 }
 
 vtkActor* IsoContourFilter::GetColorActor()

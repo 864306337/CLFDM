@@ -18,6 +18,7 @@
 #include "PlaneSlicer.h"
 #include "Settings.h"
 
+#include <Windows.h>
 using namespace std;
 
 typedef vector<vector<pathNode>> Paths;
@@ -84,6 +85,8 @@ public:
     void SetPlaneSpeed(float speed);
     //设置曲面切层层厚(默认0.4mm)
     void SetThickness(float thickness);
+    //设置曲面路径宽度(默认0.4mm)
+    void SetPathWidth(float width);
     //设置支撑结构平面层层厚(默认0.2mm)
     void SetPlaneThicknee(float thickness);
     //设置曲面打印速度是否变化(默认:false)
@@ -96,6 +99,22 @@ public:
     void SetPlatformMaxDegree(float degree);
     //设置支持结构垫高(默认0mm)——影响曲面Gcode的输出高度
     void SetSupportStep(double step);
+    //设置X轴偏移量
+    void SetXOffset(double offset);
+    //设置Y轴偏移量
+    void SetYOffset(double offset);
+    //设置Z轴偏移量
+    void SetZOffset(double offset);
+    //设置A轴偏移量
+    void SetAOffset(double offset);
+    //设置B轴偏移量
+    void SetBOffset(double offset);
+    //设置是否平滑
+    void SetSmooth(bool flag);
+    //设置路径算法类型
+    void SetPathAlgorithm(int index);
+    //设置切片算法类型
+    void SetSliceAlgorithm(int index);
 protected:
     //------------------------------生成Gcode各部分信息-----------------------------
     //生成Gcode文件的头部信息
@@ -161,6 +180,8 @@ private:
     float filament_length = 0;
     //层厚,mm
     float layer_height = 0.4;
+    //路径宽度,mm
+    float path_width = 0.4;
     //支撑结构平面层厚,mm
     float plane_height = 0.2;
     //喷嘴风扇速度
@@ -171,6 +192,20 @@ private:
     float platform_max_degree = 30;
     //支持结构垫高
     double support_step = 0;
+    //X轴偏移量
+    double x_offset = 0.0f;
+    //Y轴偏移量
+    double y_offset = 0.0f;
+    //Z轴偏移量
+    double z_offset = 0.0f;
+    //A轴偏移量
+    double a_offset = 0.0f;
+    //B轴偏移量
+    double b_offset = 0.0f;
+    //切片算法类型: 0-等厚度切片，1-变厚度切片，2-平面切片
+    int slice_algorithm = 0;
+    //路径算法类型: 0-等宽度路径，1-变宽度路径
+    int path_algorithm = 0;
     //------------------------------打印模型参数------------------------------
     //层数
     int nLayers;
@@ -181,6 +216,7 @@ private:
     Utility *u = Utility::GetInstance();
     PlanePath planPaths;		//有序规划路径点
     //设置曲面打印速度变化
-    bool isVariableSpeed = false;
+    bool isVariableSpeed = true;
+    bool isSmooth = true;
 };
 

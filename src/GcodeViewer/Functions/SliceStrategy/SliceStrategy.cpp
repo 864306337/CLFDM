@@ -15,6 +15,12 @@ SliceStrategy::SliceStrategy(StrategyType type)
 	case VariableSlice:
 		sliceFilter = new VariableSliceFilter();
 		break;
+	case PlaneSlice:
+		sliceFilter = new PlaneSlicer();
+		break;
+	case CustomUniformSlice:
+		sliceFilter = new UniformSliceFilter();
+		break;
 	default:break;
 	}
 }

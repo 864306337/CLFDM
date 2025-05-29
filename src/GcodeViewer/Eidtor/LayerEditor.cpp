@@ -1,6 +1,7 @@
 #include "LayerEditor.h"
 #include "MainWindow.h"
 #include "PathEditor.h"
+#include "OffsetFilter.h"
 #include <vtkFeatureEdges.h>
 #include <vtkPolyDataConnectivityFilter.h>
 
@@ -124,16 +125,51 @@ void LayerEditor::smoothSlot()
 {
 	if (!curLayer)
 		return;
-	vtkSmartPointer<vtkSmoothPolyDataFilter> smooth = vtkSmartPointer<vtkSmoothPolyDataFilter>::New();
-	smooth->SetInputData(curLayer);
-	smooth->SetBoundarySmoothing(false);
-	smooth->SetNumberOfIterations(5);
-	smooth->Update();
-	//替换原来的层片
-	curLayer->SetPoints(smooth->GetOutput()->GetPoints());
-	curLayer->SetPolys(smooth->GetOutput()->GetPolys());
-	curLayer->Modified();
+	//vtkSmartPointer<vtkSmoothPolyDataFilter> smooth = vtkSmartPointer<vtkSmoothPolyDataFilter>::New();
+	//smooth->SetInputData(curLayer);
+	//smooth->SetBoundarySmoothing(false);
+	//smooth->SetNumberOfIterations(5);
+	//smooth->Update();
+	////替换原来的层片
+	//curLayer->SetPoints(smooth->GetOutput()->GetPoints());
+	//curLayer->SetPolys(smooth->GetOutput()->GetPolys());
+	//curLayer->Modified();
+	
+	layers->InitTraversal();
+	vtkPolyData* l;
+	for (int i = 0; i < layers->GetNumberOfItems(); i++)
+	{
+		l = layers->GetNextItem();
+	}
+
+	OffsetFilter* offset = new OffsetFilter();
+	offset->SetThickness(setting->get<double>("曲面层厚"));
+	offset->OffsetSurfaceUpward(l);
+	auto newl = offset->GetUpwardData();
+
+	vtkSmartPointer<vtkDoubleArray> thicknessField = vtkSmartPointer<vtkDoubleArray>::New();
+	thicknessField->SetNumberOfTuples(newl->GetNumberOfPoints());
+	thicknessField->SetNumberOfComponents(1);
+	thicknessField->FillValue(setting->get<double>("曲面层厚"));
+	thicknessField->SetName("Thickness");
+	newl->GetPointData()->SetScalars(thicknessField);
+
+	layers->AddItem(newl);
+	layers->Modified();
+
 	//刷新窗口
+	renderWindow->Render();
+}
+
+void LayerEditor::removeSlot()
+{
+	if (!curLayer)
+		return;
+	layers->RemoveItem(this->curId);
+	layers->Modified();
+	curLayer->Delete();
+	qDebug() << "剩余层数:" << layers->GetNumberOfItems() ;
+	//刷新渲染器
 	renderWindow->Render();
 }
 
@@ -199,7 +235,9 @@ void LayerEditor::SetupUI()
 	//创建填孔按钮
 	fillHoleButton = new QPushButton(coder->toUnicode("表面填孔"));
 	//创建平滑按钮
-	smoothButton = new QPushButton(coder->toUnicode("曲面平滑"));
+	smoothButton = new QPushButton(coder->toUnicode("增加层片"));
+	//创建移除按钮
+	removeButton = new QPushButton(coder->toUnicode("移除层片"));
 	//调整布局
 	QGridLayout* layout = new QGridLayout(this);
 	layout->addWidget(label, 0, 0);
@@ -225,6 +263,7 @@ void LayerEditor::SetupUI()
 	hbox4->addWidget(deleteButton, 1);
 	hbox4->addWidget(fillHoleButton, 1);
 	hbox4->addWidget(smoothButton, 1);
+	hbox4->addWidget(removeButton, 1);
 	layout->addLayout(hbox4, 7, 0);
 	//this->setLayout(layout);
 
@@ -239,7 +278,7 @@ void LayerEditor::SetupUI()
 	QObject::connect(deleteButton, SIGNAL(clicked()), this, SLOT(deleteSlot()));
 	QObject::connect(fillHoleButton, SIGNAL(clicked()), this, SLOT(fillHoleSlot()));
 	QObject::connect(smoothButton, SIGNAL(clicked()), this, SLOT(smoothSlot()));
-
+	QObject::connect(removeButton, SIGNAL(clicked()), this, SLOT(removeSlot()));
 }
 
 void LayerEditor::SetupScene()
@@ -279,6 +318,7 @@ void LayerEditor::SetupScene()
 void LayerEditor::Complete()
 {
 	polyDataStorage->Add(layers);
+	polyDataStorage->SetCurveLayers(layers);
 	vtkSmartPointer<vtkAppendPolyData> append = vtkSmartPointer<vtkAppendPolyData>::New();
 	layers->InitTraversal();
 	for (int i = 0; i < layers->GetNumberOfItems(); i++)

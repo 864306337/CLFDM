@@ -11,9 +11,12 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 {
 	this->layers = input;
 	this->layers->InitTraversal();
+	cout << "切片层数： " << layers->GetNumberOfItems() << endl;
 	for (int i = 0; i < layers->GetNumberOfItems(); i++)
 	{
 		vtkPolyData* layer = layers->GetNextItem();
+		vtkSmartPointer<vtkPolyData> origin = vtkSmartPointer<vtkPolyData>::New();
+		origin->DeepCopy(layer);
 		//合法性检查
 		if (!Verify(layer)) continue;
 		//计算边界
@@ -107,12 +110,12 @@ void PathPlanningFilter::Filter(vtkPolyDataCollection* input)
 		IsoContourFilter contour;
 		contour.SetDiameter(this->pathWidth);
 		contour.Filter(geodetic->GetOutputData(), geodetic->getGeodeticField());
-
 		paths->AddItem(contour.GetEdgeActor());
 		cout << "完成一层路径规划" << endl;
 
 		//开始按序存储路径节点
 		GeneratePathFilter* gpath = new GeneratePathFilter();
+		gpath->SetOrigin(origin);
 		gpath->SetDiameter(this->pathWidth);
 		gpath->isVisualizeThePath(this->isPathVisualize);
 		//B:根据不同的路径模式执行路径连接（需要与上面的A保持一致性）

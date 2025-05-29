@@ -155,6 +155,7 @@ void SupportFunction::ExecuteTangent()
 	tangentSlicer = new TangentSlicer();
 	polyDataStorage = PolyDataStorage::GetInstance();
 	auto layers = polyDataStorage->GetCurveLayers();
+	layers->InitTraversal();
 	//更新参数
 	tangent->SetSettings(setting);
 	tangentSlicer->SetSettings(setting);
@@ -163,26 +164,32 @@ void SupportFunction::ExecuteTangent()
 	ProgressBar(20);
 	//生成支撑结构
 	auto layer = layers->GetNextItem();
+	vtkSmartPointer<vtkPolyData> l = vtkSmartPointer<vtkPolyData>::New();
+	l->DeepCopy(layer);
 	tangent->SetLayer(layer);
 	tangent->GenerateSupportStructure();
 	vtkAppendPolyData* supportPolyData = vtkAppendPolyData::New();
 	supportPolyData->AddInputData(tangent->GetBoundarySupport());
 	supportPolyData->AddInputData(tangent->GetCurveSupport());
+	supportPolyData->AddInputData(tangent->GetBrimSupport());
 	supportPolyData->Update();
 	polyDataStorage->SetSupportStructure(supportPolyData->GetOutput());	//存储支撑结构
 	ProgressBar(40);
 	//支撑结构切片
-	tangentSlicer->Start(tangent->GetBoundarySupport(), tangent->GetCurveSupport());
+	tangentSlicer->Start(tangent->GetBrimSupport(), tangent->GetBoundarySupport(), l);
 	polyDataStorage->SetPlaneData(tangentSlicer->GetPlanPaths());
 	auto curveData = polyDataStorage->GetCurveData();
-	curveData.insert(curveData.begin(), *(tangentSlicer->GetCurvePaths().begin()));
+	
+	//curveData.insert(curveData.begin(), *(tangentSlicer->GetCurvePaths().begin()));
+	//将曲面路径第一层换成切向打印面路径数据
+	*(curveData.begin()) = *(tangentSlicer->GetCurvePaths().begin());
 	polyDataStorage->SetCurveData(curveData);
 	
 	ProgressBar(60);
 	//生成所有曲面+支撑结构的打印路径模型
 	auto paths = polyDataStorage->GetCurvePaths();
 	vtkAppendPolyData* slicePolyData = vtkAppendPolyData::New();
-	for (int i = 0; i < paths.size(); i++)
+	for (int i = 1; i < paths.size(); i++)
 	{
 		slicePolyData->AddInputData(paths[i]);
 	}

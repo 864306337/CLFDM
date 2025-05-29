@@ -1,4 +1,5 @@
 #include "VariableSliceFilter.h"
+#include <vtkHausdorffDistancePointSetFilter.h>
 
 VariableSliceFilter::VariableSliceFilter()
 {
@@ -203,87 +204,88 @@ vtkSmartPointer<vtkPolyData> VariableSliceFilter::GetMapMesh()
 
 vtkSmartPointer<vtkPolyDataCollection> VariableSliceFilter::GetMultiLayers()
 {
-	layers = vtkSmartPointer<vtkPolyDataCollection>::New();
+	//layers = vtkSmartPointer<vtkPolyDataCollection>::New();
+	//layers->InitTraversal();
+
+	////修正numOfLayers,防止超出范围
+	//double maxDist = VTK_DOUBLE_MIN;
+	//double minDist = VTK_DOUBLE_MAX;
+	//for (int i = 0; i < mapPoints->GetNumberOfPoints(); i++)
+	//{
+	//	double p[3];
+	//	double q[3];
+	//	top->GetPoint(i, p);
+	//	mapPoints->GetPoint(i, q);
+	//	double dist = sqrt(vtkMath::Distance2BetweenPoints(p, q));
+	//	maxDist = dist > maxDist ? dist : maxDist;
+	//	minDist = dist < minDist ? dist : minDist;
+	//}
+	//double thinNum = minDist / thicknessRange[0];
+	//double boldNum = maxDist / thicknessRange[1];
+	//numOfLayers = thinNum < boldNum ? int(thinNum) : int(boldNum);
+	////numOfLayers = int((thinNum + boldNum) / 2);
+	//cout << "计算层数:" << numOfLayers << endl;
+
+	////开始分层
+	//double total = 0;
+	//double layerHeight = 1 / double(numOfLayers * 2);		//归一化等分初始层高
+	//double step = 1 / double(numOfLayers);					//层高步长
+	////计算出所有层的顶点
+	//while (total <= 1)
+	//{
+	//	vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();
+	//	ps->SetNumberOfPoints(mapPoints->GetNumberOfPoints());
+	//	for (int i = 0; i < mapPoints->GetNumberOfPoints(); i++)
+	//	{
+	//		double p[3];
+	//		double q[3];
+	//		top->GetPoint(i, p);
+	//		mapPoints->GetPoint(i, q);
+	//		double c[3];
+	//		vtkMath::Subtract(p, q, c);
+	//		vtkMath::MultiplyScalar(c, total);
+	//		double t[3];
+	//		vtkMath::Add(q, c, t);
+	//		ps->SetPoint(i, t);
+	//	}
+	//	vtkPolyData* poly = vtkPolyData::New();
+	//	poly->SetPolys(top->GetPolys());
+	//	poly->SetPoints(ps);
+	//	reference.push_back(poly);
+	//	total += layerHeight;
+	//}
+
+	//int index = 1;
+	////计算厚度场
+	////用奇数层来算厚度
+	//while (index < numOfLayers * 2)
+	//{
+	//	auto curPoints = reference[index]->GetPoints();
+	//	vtkSmartPointer<vtkDoubleArray> thickness = vtkSmartPointer<vtkDoubleArray>::New();
+	//	thickness->SetNumberOfComponents(1);
+	//	thickness->SetNumberOfTuples(curPoints->GetNumberOfPoints());
+	//	thickness->SetName("Thickness");
+	//	for (int i = 0; i < curPoints->GetNumberOfPoints(); i++)
+	//	{
+	//		double p[3], q[3], c[3];
+	//		curPoints->GetPoint(i, c);
+	//		reference[index - 1]->GetPoint(i, p);
+	//		reference[index + 1]->GetPoint(i, q);
+	//		double t = sqrt(vtkMath::Distance2BetweenPoints(p, c)) + sqrt(vtkMath::Distance2BetweenPoints(c, q)) / 2;
+	//		thickness->SetValue(i, t);
+	//	}
+	//	reference[index + 1]->GetPointData()->SetScalars(thickness);
+	//	layerThicknessFields.push_back(thickness);
+	//	index = index + 2;
+	//}
+	////用偶数层的顶点作为路径点
+	//index = 2;
+	//while (index <= numOfLayers * 2)
+	//{
+	//	layers->AddItem(reference[index]);
+	//	index = index + 2;
+	//}
 	layers->InitTraversal();
-
-	//修正numOfLayers,防止超出范围
-	double maxDist = VTK_DOUBLE_MIN;
-	double minDist = VTK_DOUBLE_MAX;
-	for (int i = 0; i < mapPoints->GetNumberOfPoints(); i++)
-	{
-		double p[3];
-		double q[3];
-		top->GetPoint(i, p);
-		mapPoints->GetPoint(i, q);
-		double dist = sqrt(vtkMath::Distance2BetweenPoints(p, q));
-		maxDist = dist > maxDist ? dist : maxDist;
-		minDist = dist < minDist ? dist : minDist;
-	}
-	double thinNum = minDist / thicknessRange[0];
-	double boldNum = maxDist / thicknessRange[1];
-	numOfLayers = thinNum < boldNum ? int(thinNum) : int(boldNum);
-	//numOfLayers = int((thinNum + boldNum) / 2);
-	cout << "计算层数:" << numOfLayers << endl;
-
-	//开始分层
-	double total = 0;
-	double layerHeight = 1 / double(numOfLayers * 2);		//归一化等分初始层高
-	double step = 1 / double(numOfLayers);					//层高步长
-	//计算出所有层的顶点
-	while (total <= 1)
-	{
-		vtkSmartPointer<vtkPoints> ps = vtkSmartPointer<vtkPoints>::New();
-		ps->SetNumberOfPoints(mapPoints->GetNumberOfPoints());
-		for (int i = 0; i < mapPoints->GetNumberOfPoints(); i++)
-		{
-			double p[3];
-			double q[3];
-			top->GetPoint(i, p);
-			mapPoints->GetPoint(i, q);
-			double c[3];
-			vtkMath::Subtract(p, q, c);
-			vtkMath::MultiplyScalar(c, total);
-			double t[3];
-			vtkMath::Add(q, c, t);
-			ps->SetPoint(i, t);
-		}
-		vtkPolyData* poly = vtkPolyData::New();
-		poly->SetPolys(top->GetPolys());
-		poly->SetPoints(ps);
-		reference.push_back(poly);
-		total += layerHeight;
-	}
-
-	int index = 1;
-	//计算厚度场
-	//用奇数层来算厚度
-	while (index < numOfLayers * 2)
-	{
-		auto curPoints = reference[index]->GetPoints();
-		vtkSmartPointer<vtkDoubleArray> thickness = vtkSmartPointer<vtkDoubleArray>::New();
-		thickness->SetNumberOfComponents(1);
-		thickness->SetNumberOfTuples(curPoints->GetNumberOfPoints());
-		thickness->SetName("Thickness");
-		for (int i = 0; i < curPoints->GetNumberOfPoints(); i++)
-		{
-			double p[3], q[3], c[3];
-			curPoints->GetPoint(i, c);
-			reference[index - 1]->GetPoint(i, p);
-			reference[index + 1]->GetPoint(i, q);
-			double t = sqrt(vtkMath::Distance2BetweenPoints(p, c)) + sqrt(vtkMath::Distance2BetweenPoints(c, q)) / 2;
-			thickness->SetValue(i, t);
-		}
-		reference[index + 1]->GetPointData()->SetScalars(thickness);
-		layerThicknessFields.push_back(thickness);
-		index = index + 2;
-	}
-	//用偶数层的顶点作为路径点
-	index = 2;
-	while (index <= numOfLayers * 2)
-	{
-		layers->AddItem(reference[index]);
-		index = index + 2;
-	}
 	return layers;
 }
 
@@ -382,6 +384,9 @@ void VariableSliceFilter::ExcuteByTextureMapping()
 		uvPoints->SetPoint(i, p);
 	}
 	this->mapPoints = ProjectSurface(bottom, mapMesh, uvPoints);
+
+	//--------------生成层片-------------------
+	ComputeSlice();
 	
 }
 
@@ -421,6 +426,9 @@ void VariableSliceFilter::ExcuteByMeshParameterization()
 	
 	//--------------顶点映射-------------------
 	this->mapPoints = ProjectSurface(bottom, bottomTexture, topTexture);
+
+	//--------------生成层片-------------------
+	ComputeSlice();
 }
 
 vtkSmartPointer<vtkPolyData> VariableSliceFilter::CreateTexture(vtkPolyData* face, Mesh m, UV_map uv_map)
@@ -555,5 +563,112 @@ vtkSmartPointer<vtkPoints> VariableSliceFilter::ProjectSurface(vtkPolyData* bott
 		if (flag) missPoints->InsertNextPoint(p);
 	}
 	return newPoints;
+}
+
+void VariableSliceFilter::ComputeSlice()
+{
+	layers = vtkSmartPointer<vtkPolyDataCollection>::New();
+	layers->InitTraversal();
+
+	//利用豪斯多夫距离计算层厚
+	vtkSmartPointer<vtkPolyData> bottomMap = vtkSmartPointer<vtkPolyData>::New();
+	bottomMap->SetPoints(mapPoints);
+	bottomMap->SetPolys(top->GetPolys());
+
+	vtkNew<vtkHausdorffDistancePointSetFilter> hausdorff;
+	hausdorff->SetInputData(0, top);
+	hausdorff->SetInputData(1, bottomMap);
+	hausdorff->SetTargetDistanceMethodToPointToCell();
+	hausdorff->Update();
+
+	double distance = static_cast<vtkPointSet*>(hausdorff->GetOutput(0))
+		->GetFieldData()
+		->GetArray("HausdorffDistance")
+		->GetComponent(0, 0);
+
+
+	//修正numOfLayers,防止超出范围
+	double maxDist = VTK_DOUBLE_MIN;
+	double sumDist = 0;
+	for (int i = 0; i < mapPoints->GetNumberOfPoints(); i++)
+	{
+		double p[3];
+		double q[3];
+		top->GetPoint(i, p);
+		mapPoints->GetPoint(i, q);
+		double dist = sqrt(vtkMath::Distance2BetweenPoints(p, q));
+		maxDist = dist > maxDist ? dist : maxDist;
+		sumDist += dist;
+	}
+	sumDist /= mapPoints->GetNumberOfPoints();
+	//numOfLayers = ceil(maxDist / thicknessRange[1]);
+	//numOfLayers = floor(2 * sumDist / (thicknessRange[0] + thicknessRange[1]));
+	//cout << "计算层数:" << numOfLayers << endl;
+	numOfLayers = ceil(distance / thicknessRange[1]);
+	cout << " 豪斯多夫距离:" << distance << " 计算层数:" << numOfLayers << endl;
+	//开始对每条连接线段生成等分点，由底部顶点mapPoints连接上顶部顶点top
+	vector<vtkSmartPointer<vtkPolyData>> lines;
+	for (int i = 0; i < mapPoints->GetNumberOfPoints(); i++)
+	{
+		double p[3], q[3];
+		mapPoints->GetPoint(i, p);
+		top->GetPoint(i, q);
+		vtkSmartPointer<vtkLineSource> line = vtkSmartPointer<vtkLineSource>::New();
+		line->SetPoint1(p);
+		line->SetPoint2(q);
+		line->Update();
+		ResamplePolyLineFilter* resample = new ResamplePolyLineFilter();
+		resample->SetNumberOfSubdivision(numOfLayers);
+		resample->Filter(line->GetOutput());
+		lines.push_back(resample->GetOutputData());
+	}
+	cout << "完成重采样" << endl;
+	//等分重采样后生成层
+	vector<vtkSmartPointer<vtkPoints>> candidates;//存放等分重采样后生成的层
+	for (int i = 0; i <= numOfLayers; i++)
+	{
+		vtkSmartPointer<vtkPoints> pointData = vtkSmartPointer<vtkPoints>::New();
+		for (int j = 0; j < lines.size(); j++)
+		{
+			double p[3];
+			lines[j]->GetPoint(i, p);
+			pointData->InsertNextPoint(p);
+		}
+		
+		candidates.push_back(pointData);
+	}
+	cout << "完成重采样层组织" << endl;
+	//利用重采样层数据计算厚度值和最终层片顶点
+	//结果存入layers
+	//存放顶层的坐标点（而非底层或者夹层）
+	for (int i = 1; i < candidates.size(); i++)
+	{
+		vtkSmartPointer<vtkPolyData> layer = vtkSmartPointer<vtkPolyData>::New();
+		vtkSmartPointer<vtkPoints> points = vtkSmartPointer<vtkPoints>::New();
+		vtkSmartPointer<vtkDoubleArray> thickness = vtkSmartPointer<vtkDoubleArray>::New();
+		thickness->SetNumberOfComponents(1);
+		thickness->SetName("Thickness");
+		for (int j = 0; j < top->GetNumberOfPoints(); j++)
+		{
+			//计算插值点
+			double p[3], q[3];
+			candidates[i - 1]->GetPoint(j, p);
+			candidates[i]->GetPoint(j, q);
+			points->InsertNextPoint(q);
+			//计算厚度值
+			double t = sqrt(vtkMath::Distance2BetweenPoints(p, q));
+			t = vtkMath::ClampValue(t, thicknessRange[0], thicknessRange[1]);
+			thickness->InsertNextValue(t);
+		}
+		layer->SetPoints(points);
+		layer->GetPointData()->SetScalars(thickness);
+		layer->GetPointData()->SetActiveScalars("Thickness");
+		layer->SetPolys(top->GetPolys());
+		layerThicknessFields.push_back(thickness);
+		layers->AddItem(layer);
+	}
+	cout << "完成坐标点和厚度的计算" << endl;
+
+	layers->InitTraversal();
 }
 

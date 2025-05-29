@@ -1,5 +1,12 @@
 #include "PlaneSlicer.h"
 #include "Logging.h"
+#include "Utility.h"
+#include "ExtractSurfaceFilter.h"
+#include <vtkDelaunay2D.h>
+#include <vtkTriangleFilter.h>
+#include <vtkCleanPolyData.h>
+#include <vtkLinearExtrusionFilter.h>
+
 
 PlaneSlicer::PlaneSlicer()
 {
@@ -50,8 +57,8 @@ void PlaneSlicer::Filter(vtkPolyData* input)
 			threshold->SetUpperThreshold(value);
 			threshold->SetLowerThreshold(value);
 			threshold->Update();
-		
-			layers.push_back(u->UnstructuredGridToPolyData(threshold->GetOutput()));
+			auto l = u->UnstructuredGridToPolyData(threshold->GetOutput());
+			layers.push_back(l);
 			value += thickness;
 		}
 	}
@@ -76,14 +83,19 @@ void PlaneSlicer::Filter(vtkPolyData* input)
 			cutter->SetGenerateCutScalars(true);
 			cutter->SetSortByToSortByCell();
 			cutter->Update();
+			auto l = cutter->GetOutput();
 			//存储当前层切片
-			layers.push_back(cutter->GetOutput());			//layers按数组保存各层结果
+			layers.push_back(l);			//layers按数组保存各层结果
 			append->AddInputData(cutter->GetOutput());
 			value += thickness;
 		}
 		append->Update();
 		outputData = append->GetOutput();					//outputData保存整体结果
 	}
+
+
+
+
 	//------------------------------------------------路径点顺序处理-----------------------------------
 	for (int i = 0; i < layers.size(); i++)														//逐层处理切片路径
 	{
@@ -163,6 +175,59 @@ vtkPolyData* PlaneSlicer::GetWholeSlicePolyData(vector<vtkPolyData*> curves, dou
 void PlaneSlicer::SetSettings(Settings* input)
 {
 	SetLayerHeight(input->get<double>("平面层厚"));
+}
+
+vtkPolyDataCollection* PlaneSlicer::GetResultLayers()
+{
+	//------------------------------------------------生成切片平面------------------------------------
+	this->resultLayers = vtkSmartPointer<vtkPolyDataCollection>::New();
+	Utility* u = Utility::GetInstance();
+	for (int i = 0; i < layers.size(); i++)
+	{
+		auto l = layers[i];
+
+		vtkSmartPointer<vtkLinearExtrusionFilter> extrusion = vtkSmartPointer<vtkLinearExtrusionFilter>::New();
+		extrusion->SetInputData(l);
+		extrusion->SetExtrusionTypeToVectorExtrusion();
+		extrusion->SetVector(0, 0, -1);
+		extrusion->SetScaleFactor(5);
+		extrusion->Update();
+
+		vtkSmartPointer<vtkFillHolesFilter> fill = vtkSmartPointer<vtkFillHolesFilter>::New();
+		fill->SetInputData(extrusion->GetOutput());
+		fill->SetHoleSize(150);
+		fill->Update();
+
+		ExtractSurfaceFilter* extract = new ExtractSurfaceFilter();
+		extract->ExtractTopSurface(u->RemeshByVCG(fill->GetOutput(), 2.0));
+		vtkSmartPointer<vtkCleanPolyData> clean = vtkSmartPointer<vtkCleanPolyData>::New();
+		clean->SetInputData(extract->GetTopSurface());
+		clean->Update();
+		l = u->RemeshByVCG(clean->GetOutput(), 2.0);
+
+		vtkSmartPointer<vtkDoubleArray> ts = vtkSmartPointer<vtkDoubleArray>::New();
+		ts->SetNumberOfComponents(1);
+		ts->SetName("Thickness");
+		ts->SetNumberOfTuples(l->GetNumberOfPoints());
+		ts->Fill(this->thickness);
+		l->GetPointData()->SetScalars(ts);
+		l->GetPointData()->SetActiveScalars("Thickness");
+
+		resultLayers->AddItem(l);
+	}
+	resultLayers->InitTraversal();
+	return resultLayers;
+}
+
+vtkPolyData* PlaneSlicer::GetResultLayersData()
+{
+	vtkAppendPolyData* append = vtkAppendPolyData::New();
+	for (int i = 0; i <layers.size(); i++)
+	{
+		append->AddInputData(layers[i]);
+	}
+	append->Update();
+	return append->GetOutput();
 }
 
 int PlaneSlicer::GetNeibourPointId(vtkIdType& pid, vtkIdType& cid, vtkPolyData* data)

@@ -6,7 +6,7 @@
 #include "PolyDataStorage.h"
 #include "Settings.h"
 #include "Logging.h"
-
+#include <Windows.h>
 using namespace std;
 
 namespace CLFDM 
@@ -75,7 +75,7 @@ private:
 	string message;								//功能卡信息
 	vector<vector<ParamNode>> paramList;		//功能参数
 	int nGroups = 0;							//类型个数
-	vector<pair<string, double>> patternList;	//参数模式
+	vector<vector<pair<string, double>>> patternList;	//参数模式
 	vector<pair<string, double>> typeList;		//功能类型
 	int index = 0;								//当前类型
 	int currentPattern = 0;						//当前模式

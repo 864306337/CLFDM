@@ -54,11 +54,14 @@ public:
     //设置偏移后是否做Remesh操作，默认false
     //TODO:Remesh功能还要修复测试，主要是偏移面remesh也会出问题
     void SetRemeshOn(bool flag);
+    //向上偏置切片
+    void OffsetSurfaceUpward(vtkPolyData* base);
 
     void SetRemeshNumberOfPoints(int input);
 
     vtkPolyData* GetOffsetTopData();
     vtkPolyData* GetOffsetBottomData();
+    vtkPolyData* GetUpwardData();
 
     void Initialize();
 protected:
@@ -71,16 +74,16 @@ protected:
     //Remesh操作
     //vtkPolyData* Remesh(vtkPolyData* input);
 private:
-    double thickness = 0.4; //切层层厚，即偏移距离
-    vtkPolyData* offsetTopData; //上表面偏置面
-    vtkPolyData* offsetBottomData; //下表面偏置面
+    double thickness = 0.4;             //切层层厚，即偏移距离
+    vtkPolyData* offsetTopData;         //上表面偏置面
+    vtkPolyData* offsetBottomData;      //下表面偏置面
+    vtkPolyData* upwardData;            //向上偏置切片
+    int t = 0;                          //偏置计数器，计算偏置前进行简化的次数
+    int times = 2;                      //控制简化操作的次数上限
 
-    int t = 0; //偏置计数器，计算偏置前进行简化的次数
-    int times = 2; //控制简化操作的次数上限
+    bool isStrict = false;              //定义偏移表面后是否采用严格的修复策略
 
-    bool isStrict = false; //定义偏移表面后是否采用严格的修复策略
-
-    bool isRemesh = false; //定义偏移表面后是否进行Remesh操作
+    bool isRemesh = false;              //定义偏移表面后是否进行Remesh操作
 
     vtkMath* math;
     struct Edge

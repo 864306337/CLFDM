@@ -536,6 +536,11 @@ vtkPolyData* GeneratePathFilter::GenerateLinkedPath(IsoContourFilter input, int 
 	return output;
 }
 
+void GeneratePathFilter::SetOrigin(vtkSmartPointer<vtkPolyData> input)
+{
+	this->origin = input;
+}
+
 void GeneratePathFilter::SetDiameter(double input)
 {
 	this->diameter = input;
@@ -773,7 +778,9 @@ vtkPolyData* GeneratePathFilter::ConnectPath(int mode)
 					node.normal[1] = normal[1];
 					node.normal[2] = normal[2];
 					node.scalar = scalar;
-					node.thickness = settings->get<double>("曲面层厚");
+					node.width = settings->get<double>("路径宽度");
+					//node.thickness = settings->get<double>("曲面层厚");
+					//node.width = -1;
 					this->printpath.push_back(node);
 
 				}
@@ -797,7 +804,8 @@ vtkPolyData* GeneratePathFilter::ConnectPath(int mode)
 					node.normal[1] = normal[1];
 					node.normal[2] = normal[2];
 					node.scalar = scalar;
-					node.thickness = settings->get<double>("曲面层厚");
+					node.width = settings->get<double>("路径宽度");
+					//node.thickness = settings->get<double>("曲面层厚");
 					this->printpath.push_back(node);
 				}
 				p[0] = (*iter).front().corrdinate[0];
@@ -856,7 +864,8 @@ vtkPolyData* GeneratePathFilter::ConnectPath(int mode)
 					node.normal[1] = normal[1];
 					node.normal[2] = normal[2];
 					node.scalar = scalar;
-					node.thickness = settings->get<double>("曲面层厚");
+					node.width = settings->get<double>("路径宽度");
+					//node.thickness = settings->get<double>("曲面层厚");
 					this->printpath.push_back(node);
 				}
 				else if (isFind == false)
@@ -878,7 +887,8 @@ vtkPolyData* GeneratePathFilter::ConnectPath(int mode)
 				node.normal[1] = normal[1];
 				node.normal[2] = normal[2];
 				node.scalar = scalar;
-				node.thickness = settings->get<double>("曲面层厚");
+				node.width = settings->get<double>("路径宽度");
+				//node.thickness = settings->get<double>("曲面层厚");
 				this->printpath.push_back(node);
 			}
 			if (!front.empty())
@@ -910,13 +920,40 @@ vtkPolyData* GeneratePathFilter::ConnectPath(int mode)
 					node.normal[1] = closest_normal[1];
 					node.normal[2] = closest_normal[2];
 					node.scalar = interpolate_scalar;
-					node.thickness = settings->get<double>("曲面层厚");
+					node.width = settings->get<double>("路径宽度");
+					//node.thickness = settings->get<double>("曲面层厚");
 					this->printpath.push_back(node);
 				}
 			}
 		}
 	}
+	//插值路径厚度
+	origin->BuildLinks();
+	vtkNew<vtkCellLocator> locator;
+	locator->SetDataSet(origin);
+	locator->Update();
+	auto thicknessField = origin->GetPointData()->GetScalars("Thickness");
 
+	for (int i = 0; i < printpath.size(); i++)
+	{
+		auto p = printpath[i].corrdinate;
+		auto cellID = locator->FindCell(p);
+		if (cellID == -1)
+		{
+			double c[3];
+			int subId;
+			double dist2;
+			locator->FindClosestPoint(p, c, cellID, subId, dist2);
+		}
+		vtkSmartPointer<vtkIdList> ids = origin->GetCell(cellID)->GetPointIds();
+		double t1, t2, t3;
+		t1 = thicknessField->GetTuple1(ids->GetId(0));
+		t2 = thicknessField->GetTuple1(ids->GetId(1));
+		t3 = thicknessField->GetTuple1(ids->GetId(2));
+		double t = 0;
+		t = (t1 + t2 + t3) / 3;
+		printpath[i].thickness = t;
+	}
 	//根据处理好的有序路径信息，连接成polyData用于可视乎输出，要求：包含标量和法向量属性
 	vtkDoubleArray* scalarAttributes = vtkDoubleArray::New();
 	scalarAttributes->SetNumberOfComponents(1);
@@ -1377,7 +1414,7 @@ void GeneratePathFilter::ResampleLinkedPaths()
 			resamplePoints->GetPoint(i, node.corrdinate);
 			resamplePoints->GetPoint(i, base);
 			node.scalar = scalar;
-			node.thickness = settings->get<double>("曲面层厚");
+			//node.thickness = settings->get<double>("曲面层厚");
 			resamplePath.push_back(node);
 		}
 		
@@ -1852,6 +1889,14 @@ bool GeneratePathFilter::ProcessPrintPathData()
 {
 	Settings* settings = Settings::GetInstance();
 	//vtkPoints数据存入pathNode数据结构中
+	
+	//插值路径厚度
+	origin->BuildLinks();
+	vtkNew<vtkCellLocator> locator;
+	locator->SetDataSet(origin);
+	locator->Update();
+	auto thicknessField = origin->GetPointData()->GetScalars("Thickness");
+
 	cout << "vtkPoints数据存入pathNode数据结构中" << endl;
 	vtkIdType id = 0;
 	for (int i = 0; i < pathPoints.size(); i++)
@@ -1868,7 +1913,26 @@ bool GeneratePathFilter::ProcessPrintPathData()
 			node.corrdinate[1] = p[1];
 			node.corrdinate[2] = p[2];
 			node.scalar = 0;
-			node.thickness = settings->get<double>("曲面层厚");
+			node.width = settings->get<double>("路径宽度");
+			//插值路径点厚度
+			auto cellID = locator->FindCell(p);
+			if (cellID == -1)
+			{
+				double c[3];
+				int subId;
+				double dist2;
+				locator->FindClosestPoint(p, c, cellID, subId, dist2);
+			}
+			
+			vtkSmartPointer<vtkIdList> ids = origin->GetCell(cellID)->GetPointIds();
+			double t1, t2, t3;
+			t1 = thicknessField->GetTuple1(ids->GetId(0));
+			t2 = thicknessField->GetTuple1(ids->GetId(1));
+			t3 = thicknessField->GetTuple1(ids->GetId(2));
+			double t = 0;
+			t = (t1 + t2 + t3) / 3;
+			node.thickness = t;
+			//保存路径点记录
 			subPathNodes.push_back(node);
 		}
 		pathNodes.push_back(subPathNodes);
@@ -1878,6 +1942,9 @@ bool GeneratePathFilter::ProcessPrintPathData()
 	for (int i = 0; i < pathNodes.size(); i++)
 	{
 		//方向判断
+		if (pathNodes[i].size() <= 0)
+			continue;
+
 		if (currentType == PathType::Boundary && i > 0)
 		{
 			int pre = i - 1;
@@ -1911,11 +1978,15 @@ bool GeneratePathFilter::ProcessPrintPathData()
 				reverse(pathNodes[i].begin(), pathNodes[i].end());
 			}
 		}
-		for (int j = 0; j < pathNodes[i].size(); j++)
+		if (pathNodes[i].size() > 0)
 		{
-			printpath.push_back(pathNodes[i][j]);
-			printPoints->InsertNextPoint(pathNodes[i][j].corrdinate);
+			for (int j = 0; j < pathNodes[i].size(); j++)
+			{
+				printpath.push_back(pathNodes[i][j]);
+				printPoints->InsertNextPoint(pathNodes[i][j].corrdinate);
+			}
 		}
+		
 	}
 	return true;
 }

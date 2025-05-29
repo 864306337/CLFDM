@@ -10,8 +10,8 @@ GcodeFunction::GcodeFunction()
 	SetTypeName("生成Gcode文件");
 	SetFirstButtonName("生成Gcode");
 	//填充类型，类型数为1时将不会被显示
-	AddType("五轴Gcode", 0);
-
+	AddType("五轴AB型转台", ABGcode);
+	AddType("五轴AC型转台", ACGcode);
 	//初始化参数表
 	SetIndex(0);
 	AddParameter("喷嘴直径", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
@@ -25,6 +25,34 @@ GcodeFunction::GcodeFunction()
 	AddParameter("曲面打印速度", 4800, CLFDM::spinbox, 0, 10000, 10);
 	AddParameter("平面打印速度", 4000, CLFDM::spinbox, 0, 10000, 10);
 	AddParameter("调整因子", 1.05, CLFDM::spinbox, 0.5, 1.5, 0.01);
+	AddParameter("X轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("Y轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("Z轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("A轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("B轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("是否平滑旋转", 1, CLFDM::checkbox, 0, 0, 0);
+
+	//初始化参数表
+	SetIndex(1);
+	AddParameter("喷嘴直径", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
+	AddParameter("喷嘴温度", 220, CLFDM::spinbox, 50, 550, 1);
+	AddParameter("喷嘴风扇转速", 100, CLFDM::spinbox, 0, 100, 1);
+	AddParameter("平台风扇转速", 100, CLFDM::spinbox, 0, 100, 1);
+	AddParameter("平台温度", 50, CLFDM::spinbox, 20, 150, 1);
+	AddParameter("最大转角", 15, CLFDM::spinbox, 0, 45, 1);
+	AddParameter("丝材直径", 1.75, CLFDM::spinbox, 1.0, 2.0, 0.01);
+	AddParameter("回抽长度", 0, CLFDM::spinbox, 0, 10, 1);
+	AddParameter("曲面打印速度", 4800, CLFDM::spinbox, 0, 10000, 10);
+	AddParameter("平面打印速度", 4000, CLFDM::spinbox, 0, 10000, 10);
+	AddParameter("调整因子", 1.05, CLFDM::spinbox, 0.5, 1.5, 0.01);
+	AddParameter("X轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("Y轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("Z轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("A轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("B轴偏移量", 0, CLFDM::spinbox, -5.0, 5.0, 0.1);
+	AddParameter("是否平滑旋转", 1, CLFDM::checkbox, 0, 0, 0);
+
+	SetIndex(0);
 	//加载动画
 	waitting = new QWaitting();
 	
@@ -81,19 +109,36 @@ void GcodeFunction::UpdateParameter(int index, double value)
 bool GcodeFunction::ExecuteGcodeWriter()
 {
 	polyDataStorage = PolyDataStorage::GetInstance();
-	gcode = new GcodeWriter();
-	gcode->SetSettings(setting);
 	bool flag;
-	if (polyDataStorage->GetPlaneData().size() == 0)
+	switch (GetIndex())
 	{
-		qDebug() << "生成仅仅曲面路径" << endl;
-		flag = gcode->GenerateGcode(polyDataStorage->GetCurveData());
-	}
-	else
+	case ABGcode:
 	{
-		qDebug() << "生成平面+曲面路径" << endl;
-		flag = gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
+		gcode = new GcodeWriter();
+		gcode->SetSettings(setting);
+
+		if (polyDataStorage->GetPlaneData().size() == 0)
+		{
+			qDebug() << "生成仅仅曲面路径" << endl;
+			flag = gcode->GenerateGcode(polyDataStorage->GetCurveData());
+		}
+		else
+		{
+			qDebug() << "生成平面+曲面路径" << endl;
+			flag = gcode->GenerateGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
+		}
+		break;
 	}
+	case ACGcode:
+	{
+
+		break;
+	}
+	default:
+		break;
+	}
+
+	
 
 	renderUpdate = true;
 	LOG("Generate Gcode File Completed...");

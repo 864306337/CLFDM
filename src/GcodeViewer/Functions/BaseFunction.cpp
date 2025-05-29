@@ -2,7 +2,7 @@
 
 BaseFunction::BaseFunction()
 {
-	
+	patternList.resize(10);
 }
 
 BaseFunction::~BaseFunction()
@@ -52,12 +52,12 @@ vector<pair<string, double>> BaseFunction::GetType()
 
 void BaseFunction::AddPatern(string key, double value)
 {
-	patternList.push_back(pair<string,double>(key, value));
+	patternList[index].push_back(pair<string,double>(key, value));
 }
 
 vector<pair<string, double>> BaseFunction::GetPattern()
 {
-	return patternList;
+	return patternList[index];
 }
 
 void BaseFunction::SetCurrentPattern(int i)

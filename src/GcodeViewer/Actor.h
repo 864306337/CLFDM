@@ -8,6 +8,7 @@
 #include <vtkAppendPolyData.h>
 #include <vtkPolyDataCollection.h>
 #include <vector>
+#include <Windows.h>
 using namespace std;
 
 class Actor

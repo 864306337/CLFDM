@@ -25,6 +25,8 @@ public:
     vtkSmartPointer<vtkPolyData> GetCurveSupport();
     //获取平面支撑部分(用于生成平面切片)
     vtkSmartPointer<vtkPolyData> GetBoundarySupport();
+    //获取底座支撑部分(用于生成底面支撑)
+    vtkSmartPointer<vtkPolyData> GetBrimSupport();
 private:
     double thickness = 0.4;                     //曲面层厚(底面偏移值)
     unsigned int method = 0;                    //支撑曲面的生成方法
@@ -32,5 +34,6 @@ private:
 
     vtkSmartPointer<vtkPolyData> curve;        //曲面支撑
     vtkSmartPointer<vtkPolyData> boundary;     //边缘支撑
+    vtkSmartPointer<vtkPolyData> brim;         //底座支撑
 };
 

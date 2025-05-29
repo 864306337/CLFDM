@@ -42,6 +42,8 @@ public slots:
 	void fillHoleSlot();
 	//平滑
 	void smoothSlot();
+	//移除层片
+	void removeSlot();
 	//确认修改并将结果存入显示数据缓存中
 	void Complete();
 	//验证切片问题
@@ -82,6 +84,7 @@ private:
 	QPushButton* deleteButton;						//删除框选面片按钮
 	QPushButton* fillHoleButton;					//填孔按钮
 	QPushButton* smoothButton;						//平滑按钮
+	QPushButton* removeButton;						//移除层片按钮
 
 	vtkPolyDataCollection* layers;					//各层切片PolyData
 	vtkActorCollection* actors;						//各层切片Actor

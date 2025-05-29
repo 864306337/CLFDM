@@ -3,6 +3,7 @@
 #include "Utility.h"
 #include "Settings.h"
 #include "ExtractSurfaceFilter.h"
+#include "../PathStrategy/ResamplePolyLineFilter.h"
 #include <set>
 #include <vtkSphereSource.h>
 #include <vtkFeatureEdges.h>
@@ -96,6 +97,8 @@ protected:
     */
     vtkSmartPointer<vtkPoints> ProjectSurface(vtkPolyData* bottomSurface, vtkPolyData* bottomTexture, vtkPolyData* topTexture);
     vtkSmartPointer<vtkPoints> ProjectSurface(vtkPolyData* bottomSurface, vtkPolyData* bottomTexture, vtkPoints* topUVs);
+    //处理切片操作
+    void ComputeSlice();
 
 private:
     int method = 0;                                 //分层算法选择

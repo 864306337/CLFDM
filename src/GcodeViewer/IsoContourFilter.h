@@ -22,6 +22,7 @@
 #include <vector>
 #include <set>
 #include <list>
+#include <Windows.h>
 using namespace std;
 //根据测地距离场计算等高线(接着GeodeticFieldFilter后使用)
 
@@ -69,6 +70,10 @@ public:
     double GetDiameter();
     //获取测地距离场值范围
     double* GetRange();
+    //获取等值线数量
+    vtkIdType GetNumberofContours();
+    //获取等值线的值集
+    double* GetValues();
     //获取等高线polyData的actor
     vtkActor* GetColorActor();
     //获取等高线顶点连线的actor
@@ -115,5 +120,6 @@ private:
     vtkIdType nContours = 0;
     vtkIdType nLines = 0;
     vtkIdType nPoints = 0;
+    double* values;
 };
 

@@ -6,7 +6,7 @@
 #include "GeneratePathFilter.h"
 #include "vtkAutoInit.h"
 #include <vtkGenericOpenGLRenderWindow.h>
-
+#include <Windows.h>
 using namespace std;
 
 //存储vtkPolyData的仓库(单例模式)
