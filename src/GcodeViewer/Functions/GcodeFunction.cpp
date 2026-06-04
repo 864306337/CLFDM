@@ -131,6 +131,20 @@ bool GcodeFunction::ExecuteGcodeWriter()
 	}
 	case ACGcode:
 	{
+		gcode = new GcodeWriter();
+		gcode->SetSettings(setting);
+
+		if (polyDataStorage->GetPlaneData().size() == 0)
+		{
+			qDebug() << "生成仅仅曲面路径" << endl;
+			PlanePath planeData;
+			flag = gcode->GenerateACGcode(polyDataStorage->GetCurveData(), planeData);
+		}
+		else
+		{
+			qDebug() << "生成平面+曲面路径" << endl;
+			flag = gcode->GenerateACGcode(polyDataStorage->GetCurveData(), polyDataStorage->GetPlaneData());
+		}
 
 		break;
 	}

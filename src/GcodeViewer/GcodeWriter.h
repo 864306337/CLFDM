@@ -64,6 +64,13 @@ public:
     //输入setting管理器，同步参数设置
     void SetSettings(Settings* setting);
 
+    /*
+    * @brief 生成AC转台Gcode
+    * @param curve 曲面切片路径内容
+    * @param plane 平面切片路径内容
+    */
+    bool GenerateACGcode(Paths curve, PlanePath plane);
+
     //------------------------------自定义参数设置-----------------------------
     //设置Gcode文件保存
     void SetFilepath(string path);

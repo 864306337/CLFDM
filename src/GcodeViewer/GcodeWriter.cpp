@@ -118,6 +118,7 @@ bool GcodeWriter::GenerateGcode(Paths curve, PlanePath plane)
 	return true;
 }
 
+//TODO:把AC生成代码改为子函数，平面部分做判断加输出，曲面角度加约束
 bool GcodeWriter::GenerateACGcode(Paths curve, PlanePath plane)
 {
 	this->planPaths = plane;
@@ -132,14 +133,11 @@ bool GcodeWriter::GenerateACGcode(Paths curve, PlanePath plane)
 	gcoder.setf(ios::fixed, ios::floatfield);
 	gcoder.precision(4);
 
-	
-
 	//生成AC转台Gcode
 	double x[3] = { 1,0,0 };
 	double y[3] = { 0,1,0 };
 	double z[3] = { 0,0,1 };
 	
-
 	for (int layer = 0; layer < this->paths.size(); layer++)
 	{
 		vtkPoints* printPoints = vtkPoints::New();
@@ -150,17 +148,198 @@ bool GcodeWriter::GenerateACGcode(Paths curve, PlanePath plane)
 		normals->SetName("Normals");
 
 		double preC = 0;
+		auto node = paths[layer];
 
 		vector<vtkIdType> sgns;	//记录当前C角度是负号的id
 		for (int i = 0; i < node.size(); i++)
 		{
 			auto point = node[i].corrdinate;
 			auto normal = node[i].normal;
+			originPoints->InsertNextPoint(point);
+			normals->InsertNextTuple(normal);
+
+			double a = 0;
+			double c = 0;
+			//计算AC转台旋转角
+			a = vtkMath::DegreesFromRadians(vtkMath::SignedAngleBetweenVectors(normal, z, z));
+			double r[3];
+			vtkMath::Cross(normal, z, r);
+			//vtkMath::Cross(temp_n, z, r);
+			vtkMath::Normalize(r);
+
+			c = vtkMath::DegreesFromRadians(vtkMath::SignedAngleBetweenVectors(r, x, z));
+
+			//计算喷嘴运动坐标
+			double p[3], n[3];
+			vtkNew<vtkTransform> trans;
+			trans->RotateX(a);
+			trans->RotateZ(c);
+			trans->Update();
+			trans->TransformPoint(point, p);
+			trans->TransformVector(normal, n);
+
+			printPoints->InsertNextPoint(p);
+			rotateDegree->InsertNextPoint(a, c, i);
+		}
+
+		//平滑处理
+		vtkSmartPointer<vtkPolyData> out = vtkSmartPointer<vtkPolyData>::New();
+		{
+			vtkNew<vtkSCurveSpline> xSpline;
+			vtkNew<vtkSCurveSpline> ySpline;
+			vtkNew<vtkSCurveSpline> zSpline;
+
+			vtkNew<vtkParametricSpline> spline;
+			spline->SetXSpline(xSpline);
+			spline->SetYSpline(ySpline);
+			spline->SetZSpline(zSpline);
+			spline->SetPoints(rotateDegree);
+
+			vtkNew<vtkParametricFunctionSource> functionSource;
+			functionSource->SetParametricFunction(spline);
+			functionSource->SetUResolution(rotateDegree->GetNumberOfPoints() / 10);
+			functionSource->SetVResolution(rotateDegree->GetNumberOfPoints() / 10);
+			functionSource->SetWResolution(rotateDegree->GetNumberOfPoints() / 10);
+			functionSource->Update();
+			out = functionSource->GetOutput();
+		}
+
+		{
+			vtkNew<vtkKochanekSpline> xSpline;
+			vtkNew<vtkKochanekSpline> ySpline;
+			vtkNew<vtkKochanekSpline> zSpline;
+
+			vtkNew<vtkParametricSpline> spline;
+			spline->SetXSpline(xSpline);
+			spline->SetYSpline(ySpline);
+			spline->SetZSpline(zSpline);
+			spline->SetPoints(out->GetPoints());
+
+			vtkNew<vtkParametricFunctionSource> functionSource;
+			functionSource->SetParametricFunction(spline);
+			functionSource->SetUResolution(5 * rotateDegree->GetNumberOfPoints());
+			functionSource->SetVResolution(5 * rotateDegree->GetNumberOfPoints());
+			functionSource->SetWResolution(5 * rotateDegree->GetNumberOfPoints());
+			functionSource->Update();
+			out = functionSource->GetOutput();
+		}
+		cout << "完成打印路径平滑" << endl;
+		vtkPoints* resample = vtkPoints::New();
+		double end = rotateDegree->GetPoint(rotateDegree->GetNumberOfPoints() - 1)[2];
+		double start = 0;
+
+		for (int i = 0; i < out->GetNumberOfPoints() - 1; i++)
+		{
+			double p[3], q[3];
+			out->GetPoint(i, p);
+			out->GetPoint(i + 1, q);
+			if (p[2] == start)
+			{
+				resample->InsertNextPoint(p);
+			}
+			else if (q[2] == start)
+			{
+				resample->InsertNextPoint(q);
+			}
+			else if (p[2]<start && q[2]>start)
+			{
+				if ((start - p[2]) < (q[2] - start))
+				{
+					resample->InsertNextPoint(p);
+				}
+				else
+				{
+					resample->InsertNextPoint(q);
+				}
+			}
+			else if (p[2] > start)
+			{
+				resample->InsertNextPoint(p);
+			}
+			else if (q[2] < start)
+			{
+				continue;
+			}
+			start += 1;
+			if (start > end)
+			{
+				if (resample->GetNumberOfPoints() != rotateDegree->GetNumberOfPoints())
+				{
+					for (int j = resample->GetNumberOfPoints(); j < rotateDegree->GetNumberOfPoints(); j++)
+					{
+						double p[3];
+						rotateDegree->GetPoint(j, p);
+						resample->InsertNextPoint(p);
+					}
+				}
+				break;
+			}
+		}
+
+		vector<Gnode> gnodes;
+		vtkPoints* newPoints = vtkPoints::New();
+		vtkDoubleArray* newAngles = vtkDoubleArray::New();
+		newAngles->SetNumberOfComponents(2);
+		for (int i = 0; i < originPoints->GetNumberOfPoints(); i++)
+		{
+			double p[3], r[3], point[3];
+			originPoints->GetPoint(i, p);
+			resample->GetPoint(i, r);
+
+			vtkNew<vtkTransform> trans;
+			trans->RotateX(r[0]);
+			trans->RotateZ(r[1]);
+			trans->TransformPoint(p, point);
+
+			if (isnan(p[0])) { continue; }   //旋转变换后可能出现数据出错
+			if (i == 0)
+			{
+				this->filament_length += 0;
+			}
+			else
+			{
+				this->filament_length += delta_filament_length(node[i], node[i - 1]);
+			}
+
+			//生成Gnode点存储,可用于做点处理
+			Gnode g;
+			g.id = i;
+			g.p = p;
+			g.a = r[0];
+			g.b = r[1];
+			g.speed = curve_speed;
+			g.length = filament_length;
+			g.q = node[i].corrdinate;
+			gnodes.push_back(g);
+
+			//G1(gcoder, point, vtkMath::RadiansFromDegrees(r[0]), vtkMath::RadiansFromDegrees(r[1]), this->filament_length, this->curve_speed);
+			newPoints->InsertNextPoint(point);
+			newAngles->InsertNextTuple2(vtkMath::RadiansFromDegrees(r[0]), vtkMath::RadiansFromDegrees(r[1]));
+		}
+
+		//输出
+		for (int i = 0; i < gnodes.size(); i++)
+		{
+			auto tag = gnodes[i].p;
+			tag[0] += x_offset;
+			tag[1] += y_offset;
+			tag[2] += z_offset;
+
+			double out_A = math->RadiansFromDegrees(gnodes[i].a) + a_offset;
+			double out_B = math->RadiansFromDegrees(gnodes[i].b) + b_offset;
+
+			if (i == 0)
+			{
+				G1(gcoder, tag, out_A, out_B, gnodes[i].length, 4200, 0);
+			}
+			else
+			{
+				G1(gcoder, tag, out_A, out_B, gnodes[i].length, gnodes[i].speed);
+			}
 		}
 	}
-	
 
-	return false;
+	return true;
 }
 
 void GcodeWriter::SetSettings(Settings* setting)
