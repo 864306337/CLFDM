@@ -1,0 +1,80 @@
+#pragma once
+#include <vector>
+#include "vtkPolyData.h"
+#include "vtkPolyDataCollection.h"
+#include "PlaneSlicer.h"
+#include "GeneratePathFilter.h"
+
+using namespace std;
+
+//存储vtkPolyData的仓库(单例模式)
+class PolyDataStorage
+{
+public:
+	static PolyDataStorage* GetInstance()
+	{
+		static PolyDataStorage instance;
+		return &instance;
+	}
+	
+private:
+	PolyDataStorage() { totalData = 0; curPointer = -1; }
+
+public:
+	void SetPolyData(vtkPolyData* input);
+	vtkPolyData* GetPolyData();
+
+	void SetPolyDataCollection(vtkPolyDataCollection* input);
+	vtkPolyDataCollection* GetPolyDataCollection();
+
+	void SetPolyDataVector(vector<vtkPolyData*> input);
+	vector<vtkPolyData*> GetPolyDataVector();
+
+	void SetCurveLayers(vtkPolyDataCollection* input);
+	vtkPolyDataCollection* GetCurveLayers();
+
+	void SetInputPolyData(vtkPolyData* input);
+	vtkPolyData* GetInputPolyData();
+
+	void SetCurvePaths(vector<vtkPolyData*> input);
+	vector<vtkPolyData*> GetCurvePaths();
+
+	void SetCurveData(vector<vector<pathNode>> data);
+	vector<vector<pathNode>> GetCurveData();
+
+	void SetPlaneData(vector<vector<vector<PlaneNode>>> data);
+	vector<vector<vector<PlaneNode>>> GetPlaneData();
+
+	void Add(vtkPolyData* polydata);
+	void Add(vtkPolyDataCollection* collection);
+	void Undo();
+	void Redo();
+
+	vtkPolyData* Get();
+	vtkPolyData* Get(int index);
+	vtkPolyDataCollection* GetCollection();
+	vtkPolyData* GetCurrent();
+
+	//释放内存
+	void Release();
+
+private:
+	vtkPolyData* polyData;
+	vtkPolyDataCollection* polyDataCollection;
+	vector<vtkPolyData*> polyDataVector;
+
+	vtkPolyData* inputPolyData;											//输入模型
+	vtkPolyDataCollection* curveLayers;									//曲面切片层
+	vector<vtkPolyData*> curvePaths;									//曲面层路径集合
+
+	vector<vector<pathNode>> curveData;									//曲面路径数据
+	vector<vector<vector<PlaneNode>>> planeData;						//平面路径数据
+
+	vtkPolyData* cur;													//当前polyData指针
+	vector<vtkPolyData*> polyDataContainer;								//polyData数据容器
+	vector<vtkPolyDataCollection*> polyDataCollecitonContainer;			//polyDataCollection容器
+
+	int totalData;													//当前polyData容器的总数
+	int curPointer;													//当前容器的指针
+};
+

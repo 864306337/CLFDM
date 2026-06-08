@@ -1,0 +1,43 @@
+#include "RotateTool.h"
+
+#include <iostream>
+using namespace std;
+
+RotateTool::RotateTool()
+{
+	//初始化描述
+	SetTitle("旋转");
+	SetDescription("请输入旋转角度值");
+	//初始化参数列表
+	AddParameter("roll", 0);
+	AddParameter("pitch", 0);
+	AddParameter("yaw", 0);
+
+	transform = vtkTransformPolyDataFilter::New();
+}
+
+RotateTool::~RotateTool()
+{
+	transform->Delete();
+}
+
+void RotateTool::ExecuteTool()
+{
+	polyDataStorage = PolyDataStorage::GetInstance();
+	
+	auto paramList = GetParameterList();
+	vtkSmartPointer<vtkTransform> t = vtkSmartPointer<vtkTransform>::New();
+	t->RotateX(paramList[0].second);
+	t->RotateY(paramList[1].second);
+	t->RotateZ(paramList[2].second);
+	t->Update();
+	
+	transform->SetInputData(polyDataStorage->Get());
+	transform->SetTransform(t);
+	transform->Update();
+
+	vtkPolyData* ref = vtkPolyData::New();
+	ref->DeepCopy(transform->GetOutput());
+
+	polyDataStorage->Add(ref);
+}

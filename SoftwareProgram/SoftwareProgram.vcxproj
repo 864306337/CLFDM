@@ -1,0 +1,247 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.props" Condition="Exists('..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.props')" />
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>16.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{d4bfa951-325f-43ba-bec4-d41dffbd0ab3}</ProjectGuid>
+    <RootNamespace>SoftwareProgram</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <ProjectName>FILTER_DEVELOPMENT</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>false</UseOfMfc>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v142</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseOfMfc>Static</UseOfMfc>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <LinkIncremental>true</LinkIncremental>
+    <IncludePath>C:\Program Files (x86)\VTK\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <LinkIncremental>false</LinkIncremental>
+    <IncludePath>C:\Program Files\VTK\include;$(IncludePath)</IncludePath>
+    <LibraryPath>E:\GeodesicsOnMeshes\FastMarching\releaseBuild\bin\Release;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;WIN32;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>C:\Program Files (x86)\VTK\include\vtk-9.1;E:\GeodesicsOnMeshes\FastMarching;E:\GeodesicsOnMeshes\FastMarching\gw_core;E:\GeodesicsOnMeshes\FastMarching\gw_geodesic;C:\Program Files %28x86%29\ACVD\include;E:\vcglib-2022.02\vcglib-2022.02;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/bigobj /D_CRT_SECURE_NO_WARNINGS %(AdditionalOptions)</AdditionalOptions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>C:\Program Files (x86)\VTK\lib;C:\Program Files (x86)\VTK\lib\vtk\hierarchy\VTK;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>opengl32.lib;C:\Program Files (x86)\VTK\lib\*.lib;E:\GeodesicsOnMeshes\FastMarching\out\build\x64-Debug\bin\MeshGeodesics.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+    <ProjectReference>
+      <LinkLibraryDependencies>false</LinkLibraryDependencies>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;WIN32;_WINDOWS;_USE_MATH_DEFINES;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>C:\Program Files %28x86%29\ACVD\include\ACVD;C:\Program Files %28x86%29\ACVD\include\ACVD\VolumeProcessing;C:\Program Files %28x86%29\ACVD\include\ACVD\DiscreteRemeshing;C:\Program Files %28x86%29\ACVD\include\ACVD\Common;C:\Program Files\VTK\include\vtk-9.0;E:\GeodesicsOnMeshes\FastMarching;E:\GeodesicsOnMeshes\FastMarching\gw_core;E:\GeodesicsOnMeshes\FastMarching\gw_geodesic;C:\Program Files %28x86%29\ACVD\include;E:\vcglib-2022.02\vcglib-2022.02;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalOptions>/bigobj /D_CRT_SECURE_NO_WARNINGS %(AdditionalOptions)</AdditionalOptions>
+      <RuntimeLibrary>MultiThreadedDebugDLL</RuntimeLibrary>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <OptimizeReferences>true</OptimizeReferences>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>E:\GeodesicsOnMeshes\FastMarching\releaseBuild\bin\Release;C:\Program Files %28x86%29\ACVD\lib;C:\Program Files\VTK\lib;C:\Program Files\VTK\lib\vtk\hierarchy\VTK;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>C:\Program Files\VTK\lib\*.lib;MeshGeodesics.lib;C:\Program Files (x86)\ACVD\lib\*.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="..\..\..\vcglib-2022.02\vcglib-2022.02\wrap\ply\plylib.cpp" />
+    <ClCompile Include="Actor.cpp" />
+    <ClCompile Include="Animation.cpp" />
+    <ClCompile Include="BottomFilter.cpp" />
+    <ClCompile Include="ClipFilter.cpp" />
+    <ClCompile Include="ConnectPointsToLine.cpp" />
+    <ClCompile Include="CubeAxesActor.cpp" />
+    <ClCompile Include="ExtractSurfaceFilter.cpp" />
+    <ClCompile Include="FileReader.cpp" />
+    <ClCompile Include="FunctionFilter.cpp" />
+    <ClCompile Include="GcodeWriter.cpp" />
+    <ClCompile Include="GeneratePathFilter.cpp" />
+    <ClCompile Include="GeodeticFieldFilter.cpp" />
+    <ClCompile Include="IsoContourFilter.cpp" />
+    <ClCompile Include="OffsetFilter.cpp" />
+    <ClCompile Include="PathFilter.cpp" />
+    <ClCompile Include="PathPlanningFilter.cpp" />
+    <ClCompile Include="PlaneSlicer.cpp" />
+    <ClCompile Include="PrintPlatform.cpp" />
+    <ClCompile Include="ResamplePolyLineFilter.cpp" />
+    <ClCompile Include="Settings.cpp" />
+    <ClCompile Include="SliceFilter.cpp" />
+    <ClCompile Include="SoftwareProgram.cpp" />
+    <ClCompile Include="SupportStructure.cpp" />
+    <ClCompile Include="SupportStructureColumn.cpp" />
+    <ClCompile Include="SupportStructureGrid.cpp" />
+    <ClCompile Include="SupportStructurePlane.cpp" />
+    <ClCompile Include="SurfaceReconstructionFilter.cpp" />
+    <ClCompile Include="Utility.cpp" />
+    <ClCompile Include="vtkFastMarchingGeodesicDistance.cxx" />
+    <ClCompile Include="vtkFastMarchingGeodesicPath.cxx" />
+    <ClCompile Include="vtkIsotropicRemeshingFilter.cxx" />
+    <ClCompile Include="vtkPolyDataGeodesicDistance.cxx" />
+    <ClCompile Include="vtkPolygonalSurfaceContourLineInterpolator2.cxx" />
+    <ClCompile Include="Window.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\..\vcglib-2022.02\vcglib-2022.02\wrap\ply\plylib.h" />
+    <ClInclude Include="Actor.h" />
+    <ClInclude Include="Animation.h" />
+    <ClInclude Include="BottomFilter.h" />
+    <ClInclude Include="ClipFilter.h" />
+    <ClInclude Include="ConnectPointsToLine.h" />
+    <ClInclude Include="CubeAxesActor.h" />
+    <ClInclude Include="ExtractSurfaceFilter.h" />
+    <ClInclude Include="FileReader.h" />
+    <ClInclude Include="FunctionFilter.h" />
+    <ClInclude Include="GcodeWriter.h" />
+    <ClInclude Include="GeneratePathFilter.h" />
+    <ClInclude Include="GeodeticFieldFilter.h" />
+    <ClInclude Include="IsoContourFilter.h" />
+    <ClInclude Include="OffsetFilter.h" />
+    <ClInclude Include="PathFilter.h" />
+    <ClInclude Include="PathPlanningFilter.h" />
+    <ClInclude Include="PlaneSlicer.h" />
+    <ClInclude Include="PrintPlatform.h" />
+    <ClInclude Include="ResamplePolyLineFilter.h" />
+    <ClInclude Include="Settings.h" />
+    <ClInclude Include="SliceFilter.h" />
+    <ClInclude Include="SupportStructure.h" />
+    <ClInclude Include="SupportStructureColumn.h" />
+    <ClInclude Include="SupportStructureGrid.h" />
+    <ClInclude Include="SupportStructurePlane.h" />
+    <ClInclude Include="SurfaceReconstructionFilter.h" />
+    <ClInclude Include="Utility.h" />
+    <ClInclude Include="vtkFastMarchingGeodesicDistance.h" />
+    <ClInclude Include="vtkFastMarchingGeodesicPath.h" />
+    <ClInclude Include="vtkIsotropicRemeshingFilter.h" />
+    <ClInclude Include="vtkPolyDataGeodesicDistance.h" />
+    <ClInclude Include="vtkPolygonalSurfaceContourLineInterpolator2.h" />
+    <ClInclude Include="Window.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.targets" Condition="Exists('..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>这台计算机上缺少此项目引用的 NuGet 程序包。使用“NuGet 程序包还原”可下载这些程序包。有关更多信息，请参见 http://go.microsoft.com/fwlink/?LinkID=322105。缺少的文件是 {0}。</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.props'))" />
+    <Error Condition="!Exists('..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\vcpkg.C.Users.JHL2021.vcpkg.1.0.0\build\native\vcpkg.C.Users.JHL2021.vcpkg.targets'))" />
+  </Target>
+</Project>

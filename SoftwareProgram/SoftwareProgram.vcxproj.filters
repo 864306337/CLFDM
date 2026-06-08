@@ -1,0 +1,231 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="源文件">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="头文件">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="资源文件">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="FileReader.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Window.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="FunctionFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Actor.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="ExtractSurfaceFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="OffsetFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="ClipFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="PathFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="BottomFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="GeodeticFieldFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="vtkFastMarchingGeodesicDistance.cxx">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="vtkFastMarchingGeodesicPath.cxx">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="vtkPolygonalSurfaceContourLineInterpolator2.cxx">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="vtkPolyDataGeodesicDistance.cxx">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="SoftwareProgram.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="ConnectPointsToLine.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="ResamplePolyLineFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="PrintPlatform.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="SurfaceReconstructionFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Utility.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="IsoContourFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="GeneratePathFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="GcodeWriter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="CubeAxesActor.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Settings.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="vtkIsotropicRemeshingFilter.cxx">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="SliceFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="PathPlanningFilter.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\..\vcglib-2022.02\vcglib-2022.02\wrap\ply\plylib.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="Animation.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="SupportStructure.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="SupportStructureColumn.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="SupportStructurePlane.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="PlaneSlicer.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="SupportStructureGrid.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="FileReader.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Window.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="FunctionFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Actor.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="ExtractSurfaceFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="OffsetFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="ClipFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="PathFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="BottomFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="GeodeticFieldFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="vtkFastMarchingGeodesicDistance.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="vtkFastMarchingGeodesicPath.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="vtkPolygonalSurfaceContourLineInterpolator2.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="vtkPolyDataGeodesicDistance.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="ConnectPointsToLine.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="ResamplePolyLineFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="PrintPlatform.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="SurfaceReconstructionFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Utility.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="IsoContourFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="GeneratePathFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="GcodeWriter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="CubeAxesActor.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Settings.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="vtkIsotropicRemeshingFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="SliceFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="PathPlanningFilter.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\..\vcglib-2022.02\vcglib-2022.02\wrap\ply\plylib.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="Animation.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="SupportStructure.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="SupportStructureColumn.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="SupportStructurePlane.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="PlaneSlicer.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="SupportStructureGrid.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+</Project>

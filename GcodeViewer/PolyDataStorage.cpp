@@ -1,0 +1,160 @@
+#include "PolyDataStorage.h"
+
+void PolyDataStorage::SetPolyData(vtkPolyData* input)
+{
+	polyData = input;
+}
+
+vtkPolyData* PolyDataStorage::GetPolyData()
+{
+	return polyData;
+}
+
+
+void PolyDataStorage::SetPolyDataCollection(vtkPolyDataCollection* input)
+{
+	polyDataCollection = input;
+}
+
+vtkPolyDataCollection* PolyDataStorage::GetPolyDataCollection()
+{
+	return polyDataCollection;
+}
+
+
+
+void PolyDataStorage::SetPolyDataVector(vector<vtkPolyData*> input)
+{
+	polyDataVector = input;
+}
+
+vector<vtkPolyData*> PolyDataStorage::GetPolyDataVector()
+{
+	return polyDataVector;
+}
+
+void PolyDataStorage::SetCurveLayers(vtkPolyDataCollection* input)
+{
+	curveLayers = input;
+	SetPolyDataCollection(input);
+}
+
+vtkPolyDataCollection* PolyDataStorage::GetCurveLayers()
+{
+	curveLayers->InitTraversal();
+	return curveLayers;
+}
+
+void PolyDataStorage::SetInputPolyData(vtkPolyData* input)
+{
+	inputPolyData = input;
+	SetPolyData(input);
+}
+
+vtkPolyData* PolyDataStorage::GetInputPolyData()
+{
+	return inputPolyData;
+}
+
+void PolyDataStorage::SetCurvePaths(vector<vtkPolyData*> input)
+{
+	curvePaths = input;
+	SetPolyDataVector(input);
+}
+
+vector<vtkPolyData*> PolyDataStorage::GetCurvePaths()
+{
+	return curvePaths;
+}
+
+void PolyDataStorage::SetCurveData(vector<vector<pathNode>> data)
+{
+	curveData = data;
+}
+
+vector<vector<pathNode>> PolyDataStorage::GetCurveData()
+{
+	return curveData;
+}
+
+void PolyDataStorage::SetPlaneData(vector<vector<vector<PlaneNode>>> data)
+{
+	planeData = data;
+}
+
+vector<vector<vector<PlaneNode>>> PolyDataStorage::GetPlaneData()
+{
+	return planeData;
+}
+
+void PolyDataStorage::Add(vtkPolyData* polydata)
+{
+	//数据清理(配合Undo和Redo)
+	if (curPointer > -1 && curPointer != (totalData - 1))
+	{
+		for (int i = totalData - 1; i > curPointer; i--)
+		{
+			polyDataContainer.pop_back();
+		}
+		totalData = curPointer + 1;
+	}
+	//数据存储
+	polyDataContainer.push_back(polydata);
+	//更新索引
+	totalData++;
+	curPointer = totalData - 1;
+}
+
+void PolyDataStorage::Add(vtkPolyDataCollection* collection)
+{
+	polyDataCollecitonContainer.push_back(collection);
+}
+
+void PolyDataStorage::Undo()
+{
+	curPointer = curPointer - 1;
+	if (curPointer < 0) { curPointer = 0; }
+}
+
+void PolyDataStorage::Redo()
+{
+	curPointer = curPointer + 1;
+	if (curPointer >= totalData) { curPointer = totalData - 1; }
+}
+
+vtkPolyData* PolyDataStorage::Get()
+{
+	return polyDataContainer[curPointer];
+}
+
+vtkPolyData* PolyDataStorage::Get(int index)
+{
+	return polyDataContainer[index];
+}
+
+vtkPolyDataCollection* PolyDataStorage::GetCollection()
+{
+	return polyDataCollecitonContainer[polyDataCollecitonContainer.size() - 1];
+}
+
+vtkPolyData* PolyDataStorage::GetCurrent()
+{
+	return cur;
+}
+
+
+void PolyDataStorage::Release()
+{
+	polyData->Delete();
+	polyDataCollection->Delete();
+	polyDataVector.clear();
+	
+	inputPolyData->Delete();
+	curveLayers->Delete();
+	curvePaths.clear();
+
+	curveData.clear();
+	planeData.clear();
+	polyDataContainer.clear();
+	polyDataCollecitonContainer.clear();
+}

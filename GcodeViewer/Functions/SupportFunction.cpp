@@ -1,0 +1,108 @@
+#include "SupportFunction.h"
+
+SupportFunction::SupportFunction()
+{
+	setting = Settings::GetInstance();
+	SetTypeName("支撑结构类型");
+	SetFirstButtonName("生成支撑结构");
+	//填充支撑结构类型
+	AddType("墙壁支撑结构", PlaneSupport);
+	AddType("网格支撑结构", GridSupport);
+	AddType("无支撑结构", NonSupport);
+
+	//初始化参数列表
+	SetIndex(PlaneSupport);
+	AddParameter("墙壁间隔", 2, CLFDM::spinbox, 1, 5, 1);
+	AddParameter("曲面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
+	AddParameter("平面层厚", 0.2, CLFDM::spinbox, 0.1, 0.6, 0.1);
+	AddParameter("支撑垫高", 2.0, CLFDM::spinbox, 0, 5, 1);
+	AddParameter("墙壁宽度", 1, CLFDM::spinbox, 1, 4, 1);
+	AddParameter("是否生成边缘支撑", 1, CLFDM::checkbox, 0, 0, 0);
+	AddParameter("墙壁支撑方向", 0, CLFDM::combobox, 0, 0, 0);
+	AddPatern("Y轴方向", 0);
+	AddPatern("X轴方向", 1);
+
+	SetIndex(GridSupport);
+	AddParameter("网格间隔", 2, CLFDM::spinbox, 1, 5, 0.1);
+	AddParameter("曲面层厚", 0.4, CLFDM::spinbox, 0.1, 0.6, 0.1);
+	AddParameter("平面层厚", 0.2, CLFDM::spinbox, 0.1, 0.6, 0.1);
+	AddParameter("支撑垫高", 2.0, CLFDM::spinbox, 0, 5, 1);
+	AddParameter("是否生成边缘支撑", 1, CLFDM::checkbox, 0, 0, 0);
+
+	//设置默认支撑结构
+	SetIndex(PlaneSupport);
+}
+
+SupportFunction::~SupportFunction()
+{
+	delete plane;
+	delete grid;
+	delete slicer;
+}
+
+void SupportFunction::Execute()
+{
+	switch (GetIndex())
+	{
+	case PlaneSupport:
+	{
+		ExecutePlane();
+		break;
+	}
+	case GridSupport:
+	{
+		ExecuteGrid();
+		break;
+	}
+	default:
+		break;
+	}
+	setting->SetEnableGcode(true);
+}
+
+void SupportFunction::Recover()
+{
+	BaseFunction::Recover();
+	setting->SetEnableGcode(false);
+}
+
+void SupportFunction::UpdateParameter(int index, double value)
+{
+	BaseFunction::UpdateParameter(index, value);
+}
+
+void SupportFunction::ExecutePlane()
+{
+	plane = new SupportStructurePlane();
+	slicer = new PlaneSlicer();
+	polyDataStorage = PolyDataStorage::GetInstance();
+	auto layers = polyDataStorage->GetCurveLayers();
+	//更新参数
+	plane->SetSettings(setting);
+	slicer->SetSettings(setting);
+	//生成支撑结构
+	plane->SetLayer(layers->GetNextItem());
+	plane->GenerateSupportStructure();
+	//支撑结构平面切片
+	slicer->Filter(plane->GetSupportStructure());
+	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
+	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
+}
+
+void SupportFunction::ExecuteGrid()
+{
+	grid = new SupportStructureGrid();
+	slicer = new PlaneSlicer();
+	polyDataStorage = PolyDataStorage::GetInstance();
+	auto layers = polyDataStorage->GetCurveLayers();
+	//更新参数
+	grid->SetSettings(setting);
+	slicer->SetSettings(setting);
+	//生成支撑结构
+	grid->SetLayer(layers->GetNextItem());
+	grid->GenerateSupportStructure();
+	//支撑结构平面切片
+	slicer->Filter(grid->GetSupportStructure());
+	polyDataStorage->SetPlaneData(slicer->GetPlanPaths());
+	polyDataStorage->Add(slicer->GetWholeSlicePolyData(polyDataStorage->GetCurvePaths(), setting->GetSupportStep()));
+}

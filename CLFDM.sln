@@ -1,0 +1,39 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 16
+VisualStudioVersion = 16.0.31424.327
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "FILTER_DEVELOPMENT", "SoftwareProgram\SoftwareProgram.vcxproj", "{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "CLFDM_QT_SOFTWARE", "GcodeViewer\GcodeViewer.vcxproj", "{48826E8E-9183-455F-AF59-50D026484807}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Debug|x64.ActiveCfg = Debug|x64
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Debug|x64.Build.0 = Debug|x64
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Debug|x86.ActiveCfg = Debug|Win32
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Debug|x86.Build.0 = Debug|Win32
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Release|x64.ActiveCfg = Release|x64
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Release|x64.Build.0 = Release|x64
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Release|x86.ActiveCfg = Release|Win32
+		{D4BFA951-325F-43BA-BEC4-D41DFFBD0AB3}.Release|x86.Build.0 = Release|Win32
+		{48826E8E-9183-455F-AF59-50D026484807}.Debug|x64.ActiveCfg = Debug|x64
+		{48826E8E-9183-455F-AF59-50D026484807}.Debug|x64.Build.0 = Debug|x64
+		{48826E8E-9183-455F-AF59-50D026484807}.Debug|x86.ActiveCfg = Debug|x64
+		{48826E8E-9183-455F-AF59-50D026484807}.Release|x64.ActiveCfg = Release|x64
+		{48826E8E-9183-455F-AF59-50D026484807}.Release|x64.Build.0 = Release|x64
+		{48826E8E-9183-455F-AF59-50D026484807}.Release|x86.ActiveCfg = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {238E02AF-6943-4223-A771-B3B38358ED9B}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>QMainTabWidgetClass</class>
+ <widget class="QWidget" name="QMainTabWidgetClass">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>286</width>
+    <height>526</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>QMainTabWidget</string>
+  </property>
+  <layout class="QGridLayout" name="gridLayout">
+   <item row="0" column="0">
+    <widget class="QTabWidget" name="QFunctionTab">
+     <property name="currentIndex">
+      <number>0</number>
+     </property>
+     <widget class="QWidget" name="paramTab">
+      <attribute name="title">
+       <string>打印参数</string>
+      </attribute>
+     </widget>
+     <widget class="QWidget" name="slicerTab">
+      <attribute name="title">
+       <string>曲面切片</string>
+      </attribute>
+     </widget>
+     <widget class="QWidget" name="plannerTab">
+      <attribute name="title">
+       <string>路径规划</string>
+      </attribute>
+     </widget>
+     <widget class="QWidget" name="supportTab">
+      <attribute name="title">
+       <string>支撑结构</string>
+      </attribute>
+     </widget>
+     <widget class="QWidget" name="gcodeTab">
+      <attribute name="title">
+       <string>生成Gcode</string>
+      </attribute>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <layoutdefault spacing="6" margin="11"/>
+ <resources/>
+ <connections/>
+</ui>
